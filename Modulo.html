@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="./images/logoMajorana.webp" type="image/x-icon">
+  <title>CVMajorana</title>
+  <link href="./bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-width: 310px;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar bg-body-tertiary">
+    <div class="container">
+      <div class="navbar-brand">
+        <img src="./images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30"
+          class="d-inline-block align-text-top" style="cursor: pointer;">
+        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold;">5@ Solutions</span>
+        <span class="d-none d-sm-inline"> - </span>
+        <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
+      </div>
+      <a class="btn btn-primary" href="./index.html">Home</a>
+    </div>
+  </nav>
+  <div class="container">
+
+    <style>
+      .custom-col {
+        flex: 0 0 auto;
+        width: 1000px;
+        max-width: 100%;
+      }
+
+      .custom-side {
+        flex-grow: 1;
+      }
+    </style>
+
+
+    <div class="row">
+      <div class="col custom-side"></div>
+      <div class="col custom-col">
+        <div class="py-3"></div>
+        <div class="row">
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Nome</label>
+              <input type="text" class="form-control" id="nome" placeholder="Nome">
+            </div>
+
+          </div>
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Cognome</label>
+              <input type="text" class="form-control" id="cognome" placeholder="Cognome">
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Regione</label>
+              <form>
+                <select id="regione" class="form-select" name="regione">
+                  <option value="Seleziona" selected="">Seleziona</option>
+                  <option value="abruzzo">Abruzzo</option>
+                  <option value="basilicata">Basilicata</option>
+                  <option value="calabria">Calabria</option>
+                  <option value="campania">Campania</option>
+                  <option value="emilia romagna">Emilia Romagna</option>
+                  <option value="friuli venezia giulia">Friuli Venezia Giulia</option>
+                  <option value="lazio">Lazio</option>
+                  <option value="liguria">Liguria</option>
+                  <option value="lombardia">Lombardia</option>
+                  <option value="marche">Marche</option>
+                  <option value="molise">Molise</option>
+                  <option value="piemonte">Piemonte</option>
+                  <option value="puglia">Puglia</option>
+                  <option value="sardegna">Sardegna</option>
+                  <option value="sicilia">Sicilia</option>
+                  <option value="toscana">Toscana</option>
+                  <option value="trentino alto adige">Trentino Alto Adige</option>
+                  <option value="umbria">Umbria</option>
+                  <option value="valleDaosta">Valle d'Aosta</option>
+                  <option value="veneto">Veneto</option>
+                </select>
+              </form>
+            </div>
+          </div>
+
+
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Provincia</label>
+              <form>
+                <select id="Provincia" class="form-select" name="Provincia">
+                  <option value="Seleziona" selected="">Seleziona</option>
+                  <option value="Agrigento">Agrigento</option>
+                  <option value="Alessandria">Alessandria</option>
+                  <option value="Ancona">Ancona</option>
+                  <option value="Aosta">Aosta</option>
+                  <option value="Arezzo">Arezzo</option>
+                  <option value="Ascoli Piceno">Ascoli Piceno</option>
+                  <option value="Asti">Asti</option>
+                  <option value="Avellino"> Avellino</option>
+                  <option value="Bari">Bari</option>
+                  <option value="Barletta-Andria-Trani">Barletta-Andria-Trani</option>
+                  <option value="Belluno">Belluno</option>
+                  <option value="Benevento">Benevento</option>
+                  <option value="Bergamo">Bergamo</option>
+                  <option value="Biella">Biella</option>
+                  <option value="Bologna">Bologna</option>
+                  <option value="Bolzano">Bolzano</option>
+                  <option value="Brescia">Brescia</option>
+                  <option value="Brindisi">Brindisi</option>
+                  <option value="Cagliari">Cagliari</option>
+                  <option value="	Caltanissetta"> Caltanissetta</option>
+                  <option value="Campobasso">Campobasso</option>
+                  <option value="Carbonia-Iglesias">Carbonia-Iglesias</option>
+                  <option value="Caserta">Caserta</option>
+                  <option value="Catania">Catania</option>
+                  <option value="Catanzaro">Catanzaro</option>
+                  <option value="Chieti">Chieti</option>
+                  <option value="Como">Como</option>
+                  <option value="Cosenza">Cosenza</option>
+                  <option value="Cremona">Cremona</option>
+                  <option value="Crotone">Crotone</option>
+                  <option value="Cuneo">Cuneo</option>
+                  <option value="Enna">Enna</option>
+                  <option value="Fermo">Fermo</option>
+                  <option value="Ferrara">Ferrara</option>
+                  <option value="Firenze">Firenze</option>
+                  <option value="Foggia">Foggia</option>
+                  <option value="Forlì-Cesena">Forlì-Cesena</option>
+                  <option value="Frosinone">Frosinone</option>
+                  <option value="Genova">Genova</option>
+                  <option value="Gorizia">Gorizia</option>
+                  <option value="Grosseto">Grosseto</option>
+                  <option value="Imperia">Imperia</option>
+                  <option value="Isernia">Isernia</option>
+                  <option value="La Spezia">La Spezia</option>
+                  <option value="L'Aquila">L'Aquila</option>
+                  <option value="Latina">Latina</option>
+                  <option value="Lecce">Lecce</option>
+                  <option value="Lecco">Lecco</option>
+                  <option value="Livorno">Livorno</option>
+                  <option value="Lodi">Lodi</option>
+                  <option value="Lucca">Lucca</option>
+                  <option value="Macerata">Macerata</option>
+                  <option value="Mantova">Mantova</option>
+                  <option value="Massa-Carrara">Massa-Carrara</option>
+                  <option value="Matera">Matera</option>
+                  <option value="Messina">Messina</option>
+                  <option value="Milano">Milano</option>
+                  <option value="Modena">Modena</option>
+                  <option value="Monza e della Brianza">Monza e della Brianza</option>
+                  <option value="Napoli">Napoli</option>
+                  <option value="Novara">Novara</option>
+                  <option value="Nuoro">Nuoro</option>
+                  <option value="Oristano">Oristano</option>
+                  <option value="Padova">Padova</option>
+                  <option value="Palermo">Palermo</option>
+                  <option value="Parma">Parma</option>
+                  <option value="Pavia">Pavia</option>
+                  <option value="Perugia">Perugia</option>
+                  <option value="Pesaro e Urbino">Pesaro e Urbino</option>
+                  <option value="Pescara">Pescara</option>
+                  <option value="Piacenza">Piacenza</option>
+                  <option value="Pisa">Pisa</option>
+                  <option value="Pistoia">Pistoia</option>
+                  <option value="Pordenone">Pordenone</option>
+                  <option value="Potenza">Potenza</option>
+                  <option value="Prato">Prato</option>
+                  <option value="Ragusa">Ragusa</option>
+                  <option value="Ravenna">Ravenna</option>
+                  <option value="Reggio Calabria">Reggio Calabria</option>
+                  <option value="Reggio Emilia">Reggio Emilia</option>
+                  <option value="Rieti">Rieti</option>
+                  <option value="Rimini">Rimini</option>
+                  <option value="Roma">Roma</option>
+                  <option value="Rovigo">Rovigo</option>
+                  <option value="Salerno">Salerno</option>
+                  <option value="Sassari">Sassari</option>
+                  <option value="Savona">Savona</option>
+                  <option value="Siena">Siena</option>
+                  <option value="Siracusa">Siracusa</option>
+                  <option value="Sondrio">Sondrio</option>
+                  <option value="Sud Sardegna">Sud Sardegna</option>
+                  <option value="Taranto">Taranto</option>
+                  <option value="Teramo">Teramo</option>
+                  <option value="Terni">Terni</option>
+                  <option value="Torino">Torino</option>
+                  <option value="Trapani">Trapani</option>
+                  <option value="Trento">Trento</option>
+                  <option value="Treviso">Treviso</option>
+                  <option value="Trieste">Trieste</option>
+                  <option value="Udine">Udine</option>
+                  <option value="Varese">Varese</option>
+                  <option value="Venezia">Venezia</option>
+                  <option value="Verbano-Cusio-Ossola">Verbano-Cusio-Ossola</option>
+                  <option value="Vercelli">Vercelli</option>
+                  <option value="Verona">Verona</option>
+                  <option value="Vibo Valentia">Vibo Valentia</option>
+                  <option value="Vicenza">Vicenza</option>
+                  <option value="Viterbo">Viterbo</option>
+                </select>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Email</label>
+              <input type="text" class="form-control" id="Email" placeholder="Email@">
+            </div>
+
+          </div>
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Numero Di Telefono</label>
+              <input type="text" class="form-control" id="telefono" placeholder="+39">
+            </div>
+          </div>
+        </div>
+
+
+
+        <div class="row">
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Lingua:</label>
+              <form>
+                <select id="Lingua" class="form-select" name="Lingua">
+                  <option value="Seleziona" selected="">Seleziona</option>
+                  <option value="Arabo">Arabo</option>
+                  <option value="Cinese(Mandarino)">Cinese(Mandarino)</option>
+                  <option value="Coreano">Coreano</option>
+                  <option value="Francese">Francese</option>
+                  <option value="Giapponese">Giapponese</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Inglese">Inglese</option>
+                  <option value="Italiano">Italiano</option>
+                  <option value="Olandese">Olandese</option>
+                  <option value="Portoghese">Portoghese</option>
+                  <option value="Rumeno">Rumeno</option>
+                  <option value="Russo">Russo</option>
+                  <option value="Spagnolo">Spagnolo</option>
+                  <option value="Svedese">Svedese</option>
+                  <option value="Tedesco">Tedesco</option>
+                </select>
+              </form>
+            </div>
+          </div>
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Livello:</label>
+              <form>
+                <select id="Livello" class="form-select" name="Livelllo">
+                  <option value="Seleziona" selected="">Seleziona</option>
+                  <option value="Principiante">Principiante</option>
+                  <option value="Elementare">Elementare</option>
+                  <option value="Intermedio">Intermedio</option>
+                  <option value="Intermedio Superiore">Intermedio Superiore</option>
+                  <option value="Avanzato">Avanzato</option>
+                  <option value="Maestria o Madre Lingua">Maestria o Madre Lingua</option>
+                </select>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col custom-side"></div>
+    </div>
+
+  </div>
+  <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="./javascript/script.js"></script>
+</body>
+
+</html>
