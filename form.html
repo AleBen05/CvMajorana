@@ -43,20 +43,20 @@
 
     <div class="row">
       <div class="col custom-side"></div>
-      <div class="col custom-col">
+      <form class="col custom-col needs-validation" novalidate>
         <div class="py-3"></div>
         <div class="row">
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Nome</label>
-              <input type="text" class="form-control" id="nome" placeholder="Nome">
+              <input type="text" class="form-control" id="nome" placeholder="Nome" required>
             </div>
 
           </div>
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Cognome</label>
-              <input type="text" class="form-control" id="cognome" placeholder="Cognome">
+              <input type="text" class="form-control" id="cognome" placeholder="Cognome" required>
             </div>
           </div>
         </div>
@@ -64,13 +64,13 @@
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Email Scolastica (@majorana.org)</label>
-              <input type="email" class="form-control" id="emailPersonale" placeholder="name@majorana.org">
+              <input type="email" class="form-control" id="emailScolastica" placeholder="name@majorana.org" required>
             </div>
           </div>
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Email di Contatto (username)</label>
-              <input type="email" class="form-control" id="emailPersonale" placeholder="name@example.com">
+              <input type="email" class="form-control" id="emailPersonale" placeholder="name@example.com" required>
             </div>
           </div>
         </div>
@@ -78,7 +78,7 @@
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Password</label>
-              <input type="password" class="form-control" id="password" aria-describedby="passwordHelpBlock">
+              <input type="password" class="form-control" id="password" aria-describedby="passwordHelpBlock" required>
               <div id="passwordHelpBlock" class="form-text">
                 La password deve essere di almeno 8 caratteri, contenere almeno un numero, una lettera maiuscola e un
                 carattere speciale. Non deve contenere spazi o emoji.
@@ -88,19 +88,19 @@
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Conferma Password</label>
-              <input type="password" class="form-control" id="confermaPassword" aria-describedby="passwordHelpBlock">
+              <input type="password" class="form-control" id="confermaPassword" aria-describedby="passwordHelpBlock" required>
               <div id="passwordHelpBlock" class="form-text">
                 La password deve essere di almeno 8 caratteri, contenere almeno un numero, una lettera maiuscola e un
                 carattere speciale. Non deve contenere spazi o emoji.
               </div>
             </div>
             <div class="py-5 text-end">
-              <a class="btn btn-primary mt-2" href="./form.html">Registrati</a>
+              <button class="btn btn-primary mt-2" href="./Modulo.html">Registrati</button>
             </div>
           </div>
         </div>
 
-      </div>
+      </form>
 
       <div class="col custom-side"></div>
     </div>
@@ -109,7 +109,8 @@
 
   </div>
   <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="./javascript/script.js"></script>
+  <script src="./javascript/linkNavBar.js"></script>
+  <script src="./javascript/formsValidation.js"></script>
 </body>
 
 </html>

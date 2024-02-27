@@ -48,18 +48,18 @@
         </div>
 
         <h1 class="text-center mt-3">CVMajorana - Login</h1>
-        <form class="border border-2 p-3">
+        <form class="border border-2 p-3 needs-validation" novalidate>
           <div class="py-2">
             <label class="form-label">Email scolastica</label>
-            <input type="email" class="form-control" id="emailScolastica" placeholder="name@example.com">
+            <input type="email" class="form-control" id="emailScolastica" placeholder="name@example.com" required>
           </div>
           <div class="py-2">
             <label class="form-label">Password</label>
-            <input type="password" class="form-control" id="password" aria-describedby="passwordHelpBlock">
+            <input type="password" class="form-control" id="password" required>
           </div>
           <div class="text-end">
-            <a class="btn btn-primary mt-2">Accedi</a>
-            <a class="btn btn-primary mt-2" href="./form.html">Registrati</a>
+            <button class="btn btn-primary mt-2" type="submit">Accedi</button>
+            <a class="btn btn-primary mt-2" href="./registration.html">Registrati</a>
           </div>
         </form>
       </div>
@@ -69,7 +69,8 @@
 
   </div>
   <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="./javascript/script.js"></script>
+  <script src="./javascript/linkNavBar.js"></script>
+  <script src="./javascript/formsValidation.js"></script>
 </body>
 
 </html>

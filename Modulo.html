@@ -9,7 +9,7 @@
   <link href="./bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body {
-      min-width: 310px;
+      min-width: 365;
     }
   </style>
 </head>
@@ -32,7 +32,7 @@
     <style>
       .custom-col {
         flex: 0 0 auto;
-        width: 1000px;
+        width: 1400px;
         max-width: 100%;
       }
 
@@ -46,7 +46,12 @@
       <div class="col custom-side"></div>
       <div class="col custom-col">
         <div class="py-3"></div>
+
+
+
+
         <div class="row">
+          <h5>Dati Anagrafici</h5>
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Nome</label>
@@ -61,6 +66,10 @@
             </div>
           </div>
         </div>
+
+
+
+
         <div class="row">
           <div class="col">
             <div class="py-2">
@@ -216,8 +225,8 @@
         <div class="row">
           <div class="col">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Email</label>
-              <input type="text" class="form-control" id="Email" placeholder="Email@">
+              <label class="form-label" style="font-weight: bold;">Data di Nascita</label>
+              <input type="date" class="form-control" id="dataNascita" >
             </div>
 
           </div>
@@ -230,11 +239,13 @@
         </div>
 
 
+        <hr width="100%" size="7" color="#228B22">
 
         <div class="row">
+          <h5>Competenze linguistiche</h5>
           <div class="col">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Lingua:</label>
+              <label class="form-label" style="font-weight: bold;">Lingua</label>
               <form>
                 <select id="Lingua" class="form-select" name="Lingua">
                   <option value="Seleziona" selected="">Seleziona</option>
@@ -259,28 +270,57 @@
           </div>
           <div class="col">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Livello:</label>
+              <label class="form-label" style="font-weight: bold;">Livello</label>
               <form>
-                <select id="Livello" class="form-select" name="Livelllo">
+                <select id="Livello" class="form-select" name="Livello">
                   <option value="Seleziona" selected="">Seleziona</option>
                   <option value="Principiante">Principiante</option>
-                  <option value="Elementare">Elementare</option>
                   <option value="Intermedio">Intermedio</option>
-                  <option value="Intermedio Superiore">Intermedio Superiore</option>
                   <option value="Avanzato">Avanzato</option>
-                  <option value="Maestria o Madre Lingua">Maestria o Madre Lingua</option>
+                  <option value="MadreLingua">Madre Lingua</option>
                 </select>
               </form>
             </div>
           </div>
+          <div class="text-end">
+            <button class="btn btn-success mt-2" type="submit">+</button>
+          </div>
         </div>
+
+        <hr width="100%" size="7" color="#228B22">
+
+        <div class="row">
+          <h5>PCTO</h5>
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Azienda</label>
+              <input type="text" class="form-control" id="azienda" placeholder="azienda">
+            </div>
+
+          </div>
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Periodo</label>
+              <form>
+                <select id="periodo" class="form-select" name="Periodo">
+                  <option value="inverno">Inverno</option>
+                  <option value="estate">Estate</option>
+                </select>
+              </form>
+            </div>
+          </div>
+          <div class="text-end">
+            <button class="btn btn-success mt-2" type="submit">+</button>
+          </div>
+        </div>
+
       </div>
       <div class="col custom-side"></div>
     </div>
 
   </div>
   <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="./javascript/script.js"></script>
+  <script src="./javascript/linkNavBar.js"></script>
 </body>
 
 </html>
