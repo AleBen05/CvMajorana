@@ -2,7 +2,7 @@
     session_start();
     if(!isset($_SESSION["user"]))
     {
-        header("location: ../login.html");
+        header("location: ../login.php");
         exit;
     }
    

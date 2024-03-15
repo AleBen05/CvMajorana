@@ -2,14 +2,15 @@
     session_start();
     if(!isset($_SESSION["user"]))
     {
-        header("location: ../login.html");
+        header("location: ../login.php");
         exit;
     }
    
 
 ?>
 
-<!DOCTYPE html>
+<!doctype html>
+<html lang="it">
     <body>
         <H2>Area Privata</H2>
         <?php
