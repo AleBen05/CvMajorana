@@ -131,6 +131,27 @@
           </div>
         </div>
 
+        <hr width="100%" size="7" color="#228B22">
+
+        <div class="row">
+          <h5>Valutazione</h5>
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Voto di uscita</label>
+              <div class="range-wrap">
+                <div class="range-value" id="rangeV" style="left: calc(100% - 10px);"><span>400</span></div>
+                <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60">
+              </div>
+            </div>
+
+          </div>
+          <div class="col">
+            <div class="py-2">
+              
+            </div>
+          </div>
+        </div>
+
 
         <hr width="100%" size="7" color="#228B22">
 
@@ -174,19 +195,9 @@
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Eventuali certificazioni</label>
-              <label class="form-label" style="font-weight: bold;">Lingua</label>
               <form id="myForm">
                 <select id="certificazioniLingua" class="form-select" name="Lingua" onchange="checkOther(this)">
-                  <option value="Seleziona" selected="">Seleziona</option>
-                  <option value="Arabo">Arabo</option>
-                  <option value="Francese">Francese</option>
-                  <option value="Hindi">Hindi</option>
-                  <option value="Inglese">Inglese</option>
-                  <option value="Italiano">Italiano</option>
-                  <option value="Russo">Russo</option>
-                  <option value="Spagnolo">Spagnolo</option>
-                  <option value="Tedesco">Tedesco</option>
-                  <option value="Altro">Altro...</option>
+                  
                 </select>
                 
               </form>
