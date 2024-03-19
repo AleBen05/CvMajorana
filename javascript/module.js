@@ -31,7 +31,7 @@ const provincePerRegione = {
 };
 
 const certificazioniPerLingua = {
-  Arabo: ['Nessuna', 'Certificazione Arabo 1', 'Certificazione Arabo 2', 'Altro'],
+  Arabo: ['Nessuna', 'Certificazione Arabo', 'Certificazione Arabo 2', 'Altro'],
   Francese: ['Nessuna', 'Certificazione Francese 1', 'Certificazione Francese 2', 'Altro'],
   Hindi: ['Nessuna', 'Certificazione Hindi 1', 'Certificazione Hindi 2', 'Altro'],
   Inglese: ['Nessuna', 'Certificazione Inglese 1', 'Certificazione Inglese 2', 'Altro'],
