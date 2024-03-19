@@ -31,14 +31,14 @@ const provincePerRegione = {
 };
 
 const certificazioniPerLingua = {
-  Arabo: ['Nessuna', 'Certificazione Arabo', 'Certificazione Arabo 2', 'Altro'],
-  Francese: ['Nessuna', 'Certificazione Francese 1', 'Certificazione Francese 2', 'Altro'],
-  Hindi: ['Nessuna', 'Certificazione Hindi 1', 'Certificazione Hindi 2', 'Altro'],
-  Inglese: ['Nessuna', 'Certificazione Inglese 1', 'Certificazione Inglese 2', 'Altro'],
-  Italiano: ['Nessuna', 'Certificazione Italiano 1', 'Certificazione Italiano 2', 'Altro'],
-  Russo: ['Nessuna', 'Certificazione Russo 1', 'Certificazione Russo 2', 'Altro'],
-  Spagnolo: ['Nessuna', 'Certificazione Spagnolo 1', 'Certificazione Spagnolo 2', 'Altro'],
-  Tedesco: ['Nessuna', 'Certificazione Tedesco 1', 'Certificazione Tedesco 2', 'Altro'],
+  Arabo: ['Nessuna', 'Ilà', 'Altro'], //http://www.certificazionearabo.com/
+  Francese: ['Nessuna', 'DALF', 'DELF', 'DILF'], //https://www.france-education-international.fr/hub/diplomes-tests
+  Hindi: ['Nessuna', 'Altro'],
+  Inglese: ['Nessuna', 'Cambridge KET', 'Cambridge PET', 'IELTS', 'TRINITY', 'TOEFL', 'Altro'], //https://www.ticonsiglio.com/certificazioni-lingua-inglese/
+  Italiano: ['Nessuna', 'CELI', 'Altro'], //https://www.icotea.it/certificazioni-linguistiche#:~:text=Certificazione%20lingua%3A%20tedesco%20A1%2C%20A2,B1%2C%20B2%2C%20C1%2C%20C2&text=Le%20certificazioni%20TELC%2C%20oltre%20ad,lavorare%20o%20studiare%20in%20Germania.
+  Russo: ['Nessuna', 'TORFL', 'Altro'], //https://www.icotea.it/russo
+  Spagnolo: ['Nessuna', 'DELE', 'Altro'], //https://it.indeed.com/guida-alla-carriera/crescita-professionale/certificazioni-di-spagnolo-riconosciute-dal-miur#:~:text=Il%20Diploma%20di%20Spagnolo%20DELE,Cultura%20e%20Sport%20della%20Spagna.
+  Tedesco: ['Nessuna', 'TELC', 'Altro'], //https://www.icotea.it/certificazioni-linguistiche#:~:text=Certificazione%20lingua%3A%20tedesco%20A1%2C%20A2,B1%2C%20B2%2C%20C1%2C%20C2&text=Le%20certificazioni%20TELC%2C%20oltre%20ad,lavorare%20o%20studiare%20in%20Germania.
 };
 
 // Aggiungi un event listener per il cambio nella select della regione
