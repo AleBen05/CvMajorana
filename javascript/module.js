@@ -3,6 +3,8 @@ const regioneSelect = document.getElementById('regione');
 const provinciaSelect = document.getElementById('provincia');
 const linguaSelect = document.getElementById('lingua');
 const certificazioniLinguaSelect = document.getElementById('certificazioniLingua');
+const range = document.getElementById('votoUscita');
+const rangeV = document.getElementById('rangeV');
 
 // Mappa delle province per ogni regione
 const provincePerRegione = {
@@ -29,14 +31,14 @@ const provincePerRegione = {
 };
 
 const certificazioniPerLingua = {
-  Arabo: ['Certificazione Arabo 1', 'Certificazione Arabo 2', 'Altro'],
-  Francese: ['Certificazione Francese 1', 'Certificazione Francese 2', 'Altro'],
-  Hindi: ['Certificazione Hindi 1', 'Certificazione Hindi 2', 'Altro'],
-  Inglese: ['Certificazione Inglese 1', 'Certificazione Inglese 2', 'Altro'],
-  Italiano: ['Certificazione Italiano 1', 'Certificazione Italiano 2', 'Altro'],
-  Russo: ['Certificazione Russo 1', 'Certificazione Russo 2', 'Altro'],
-  Spagnolo: ['Certificazione Spagnolo 1', 'Certificazione Spagnolo 2', 'Altro'],
-  Tedesco: ['Certificazione Tedesco 1', 'Certificazione Tedesco 2', 'Altro'],
+  Arabo: ['Nessuna', 'Certificazione Arabo 1', 'Certificazione Arabo 2', 'Altro'],
+  Francese: ['Nessuna', 'Certificazione Francese 1', 'Certificazione Francese 2', 'Altro'],
+  Hindi: ['Nessuna', 'Certificazione Hindi 1', 'Certificazione Hindi 2', 'Altro'],
+  Inglese: ['Nessuna', 'Certificazione Inglese 1', 'Certificazione Inglese 2', 'Altro'],
+  Italiano: ['Nessuna', 'Certificazione Italiano 1', 'Certificazione Italiano 2', 'Altro'],
+  Russo: ['Nessuna', 'Certificazione Russo 1', 'Certificazione Russo 2', 'Altro'],
+  Spagnolo: ['Nessuna', 'Certificazione Spagnolo 1', 'Certificazione Spagnolo 2', 'Altro'],
+  Tedesco: ['Nessuna', 'Certificazione Tedesco 1', 'Certificazione Tedesco 2', 'Altro'],
 };
 
 // Aggiungi un event listener per il cambio nella select della regione
@@ -91,3 +93,12 @@ function checkOther(select) {
       altro.style.display = 'none';
     }
 }
+
+
+votoUscita.addEventListener('input', function(){
+  let newValue = Number( (range.value - range.min) * 100 / (range.max - range.min) );
+
+  let newPosition = 10 - (Math.trunc(newValue) * 0.2);
+  rangeV.innerHTML = '<span>'+range.value+'</span>';
+  rangeV.style.left = 'calc('+Math.trunc(newValue)+'% + ('+newPosition+'px))';
+});
