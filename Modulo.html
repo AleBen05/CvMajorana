@@ -139,8 +139,18 @@
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Voto di uscita</label>
               <div class="range-wrap">
-                <div class="range-value" id="rangeV" style="left: calc(100% - 10px);"><span>400</span></div>
+                <div class="range-value" id="rangeV">60</div>
                 <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60">
+                <div class="row">
+                  <div class="col">
+                    <div class="range-value">60</div>
+                  </div>
+                  <div class="col">
+                    <div class="text-end">
+                      <div class="range-value">100</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -240,6 +250,55 @@
           </div>
           <div class="text-end">
             <button class="btn btn-success mt-2" type="submit">+</button>
+          </div>
+        </div>
+
+        <hr width="100%" size="7" color="#228B22">
+
+        <div class="row">
+          <h5>Percorso di studi</h5>
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Nome Università</label>
+              <form>
+                <select id="università" class="form-select" name="università">
+                  <option value="inverno">Inverno</option>
+                  <option value="estate">Estate</option>
+                </select>
+              </form>
+            </div>
+
+          </div>
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Indirizzo</label>
+              <form>
+                <select id="indirizzoUniversità" class="form-select" name="indirizzoUniversità">
+                  <option value="inverno">Inverno</option>
+                  <option value="estate">Estate</option>
+                </select>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Status</label>
+              <form>
+                <select id="statusUniversità" class="form-select" name="status">
+                  <option value="laureato">Laureato</option>
+                  <option value="inCorso">Laurea in corso</option>
+                </select>
+              </form>
+            </div>
+
+          </div>
+          <div class="col">
+            <div class="py-2">
+              
+            </div>
           </div>
         </div>
 
