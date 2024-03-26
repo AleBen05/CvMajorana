@@ -1,20 +1,30 @@
 <?php
-    $email=$_POST["emailScolastica"];
-    $password=$_POST["password"];
+    $email=strip_tags($_POST["emailScolastica"]);
+    $password=strip_tags($_POST["password"]);
 
-    if($email=="test" || $email=="volpo")
+    $conn=mysqli_connect("localhost", "root", "", "cvmajorana");
+
+    if(!$conn)
     {
-        if($password=="test")
-        {
-            session_start();
-            $_SESSION["user"]=$email;
-            header("location: ./privato.php");
-        }
-        else
-            echo "Password errata";
+        echo "Connessione al database fallita";
+        die();
+    }
 
+    $sql="SELECT * FROM studente WHERE email='".mysqli_real_escape_string($conn, $email)."' AND password='$password'";
+
+    $result=mysqli_query($conn,$sql);
+    
+    if(mysqli_num_rows($result)>0)
+    {
+        mysqli_close($conn);
+        session_start();
+        $_SESSION["user"]=$email;
+        header("location: ./privato.php");
     }
     else
-    echo "Email errata";
+    {
+        mysqli_close($conn);
+        echo"Credenziali non corrette, login non effettuato";
+    }
 
 ?>
