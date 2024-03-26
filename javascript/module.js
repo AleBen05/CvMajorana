@@ -95,10 +95,19 @@ function checkOther(select) {
 }
 
 
-votoUscita.addEventListener('input', function(){
+const newValue = Number((range.value - range.min) * 100 / (range.max - range.min));
+const newPosition = 10 - (newValue * 0.2);
+
+range.addEventListener('input', function(){
+  let newValue = Number( (range.value - range.min) * 100 / (range.max - range.min) );
+  let newPosition = 10 - (newValue * 0.2);
+  rangeV.innerHTML = `<div style="position: absolute; top: -50%; left: calc(0% + (200px))">${range.value}</div>`;
+});
+
+/*votoUscita.addEventListener('input', function(){
   let newValue = Number( (range.value - range.min) * 100 / (range.max - range.min) );
 
   //let newPosition = 10 - (Math.trunc(newValue) * 0.2);
   rangeV.innerHTML = range.value;
   //rangeV.style.left = 'calc('+Math.trunc(newValue)+'% + ('+newPosition+'px))';
-});
+});*/
