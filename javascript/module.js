@@ -61,7 +61,7 @@ regioneSelect.addEventListener('change', function() {
   });
 });
 
-// Aggiungi un event listener per il cambio nella select della regione
+// Aggiungi un event listener per il cambio nella select della lingua
 linguaSelect.addEventListener('change', function() {
   // Ottieni il valore della lingua selezionata
   const linguaSelezionata = this.value;
@@ -96,18 +96,16 @@ function checkOther(select) {
 
 
 const newValue = Number((range.value - range.min) * 100 / (range.max - range.min));
-const newPosition = 10 - (newValue * 0.2);
 
 range.addEventListener('input', function(){
   let newValue = Number( (range.value - range.min) * 100 / (range.max - range.min) );
-  let newPosition = 10 - (newValue * 0.2);
-  rangeV.innerHTML = `<div style="position: absolute; top: -50%; left: calc(0% + (200px))">${range.value}</div>`;
+  rangeV.innerHTML = range.value;
 });
 
-/*votoUscita.addEventListener('input', function(){
-  let newValue = Number( (range.value - range.min) * 100 / (range.max - range.min) );
 
-  //let newPosition = 10 - (Math.trunc(newValue) * 0.2);
-  rangeV.innerHTML = range.value;
-  //rangeV.style.left = 'calc('+Math.trunc(newValue)+'% + ('+newPosition+'px))';
-});*/
+document.addEventListener('DOMContentLoaded', function() {
+  // Simula un evento di cambio nella select della regione al caricamento della pagina
+  const event = new Event('change');
+  regioneSelect.dispatchEvent(event);
+  provinciaSelect.querySelector('option[value="Bergamo"]').selected = true;
+});

@@ -106,9 +106,6 @@
               <label class="form-label" style="font-weight: bold;">Provincia</label>
               <form>
                 <select id="provincia" class="form-select" name="provincia">
-                  <option value="abruzzo">Abruzzo</option>
-                  <option value="basilicata">Basilicata</option>
-                  <option value="Bergamo" selected>Bergamo</option>
                 </select>
               </form>
             </div>
@@ -154,9 +151,17 @@
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Voto di uscita</label>
               <div class="range-wrap">
-                <div class="range-value" id="rangeV">60</div>
-                <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60" style="left: calc(0% + 500px);">
                 <div class="row">
+                  <div class="col-8">
+                    <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60">
+                  </div>
+                  <div class="col">
+                    <div class="range-value" id="rangeV">60</div>
+                  </div>
+                </div>
+                <!--<div class="range-value" id="rangeV">60</div>
+                <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60">
+                 <div class="row">
                   <div class="col">
                     <div class="range-value">60</div>
                   </div>
@@ -165,7 +170,7 @@
                       <div class="range-value">100</div>
                     </div>
                   </div>
-                </div>
+                </div> -->
               </div>
             </div>
 
@@ -251,10 +256,10 @@
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Durata</label>
               <div class="row">
-                <div class="col-2">
+                <div class="col">
                   <input type="number" class="form-control" id="durata">
                 </div>
-                <div class="col-5">
+                <div class="col-auto">
                   <form>
                     <select id="periodo" class="form-select" name="periodo">
                       <option value="anno">Anno</option>
@@ -263,22 +268,15 @@
                     </select>
                   </form>
                 </div>
-                <div class="col-5">
-                  <!--<div class="form-check">
-                    <input class="form-check-input" style="height: 30px; width: 30px;" type="checkbox" value="" id="pcto" checked>
+                <div class="col">
+                  <div class="form-check ">
+                    <input class="form-check-input " style="height: 34px; width: 34px;" type="checkbox" value="" id="pcto" checked>
                     <div class="py-1">
                       <label class="form-check-label" style="margin-left: 10px;" for="pcto">
-                      PCTO
-                    </label>
-                    <label class="form-label">PCTO</label>
-                    </div> -->
-                    <form>
-                      <select id="pcto" class="form-select" name="pcto">
-                        <option value="true" selected>PCTO</option>
-                        <option value="false">Altro</option>
-                      </select>
-                    </form>
+                        PCTO
+                      </label>
                     
+                    </div>                    
                   </div>
                 </div>
               </div>
@@ -337,9 +335,13 @@
               
             </div>
           </div>
+          <div class="text-end">
+            <button class="btn btn-success mt-2" type="submit">+</button>
+          </div>
         </div>
 
       </div>
+      <div class="py-5"></div>
       <div class="col custom-side"></div>
     </div>
 
