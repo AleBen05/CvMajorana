@@ -2,7 +2,7 @@
     $email=strip_tags($_POST["emailScolastica"]);
     $password=strip_tags($_POST["password"]);
 
-    $conn=mysqli_connect("localhost", "root", "", "cvmajorana");
+    $conn=mysqli_connect("localhost", "cvmajorana", "", "my_cvmajorana");
 
     if(!$conn)
     {
