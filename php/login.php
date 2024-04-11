@@ -10,7 +10,7 @@
         die();
     }
 
-    $sql="SELECT * FROM studente WHERE email='".mysqli_real_escape_string($conn, $email)."' AND password='$password'";
+    $sql="SELECT * FROM studenti WHERE email='".mysqli_real_escape_string($conn, $email)."' AND password='$password'";
 
     $result=mysqli_query($conn,$sql);
     
