@@ -190,14 +190,14 @@ if (/*!empty($emailToken)*/true) {
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Data di nascita</label>
-              <input type="date" class="form-control" id="dataNascita" >
+              <input type="date" class="form-control" id="dataNascita" name="dataNascita">
             </div>
 
           </div>
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Numero di telefono</label>
-              <input type="text" class="form-control" id="telefono" placeholder="+39">
+              <input type="text" class="form-control" id="telefono" name="telefono" placeholder="+39">
             </div>
           </div>
         </div>
@@ -227,7 +227,7 @@ if (/*!empty($emailToken)*/true) {
               <div class="range-wrap">
                 <div class="row">
                   <div class="col-10">
-                    <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60">
+                    <input type="range" class="form-range" name="votoUscita" id="votoUscita" min="60" max="100" step="1" value="60">
                   </div>
                   <div class="col-2">
                     <div class="range-value" id="rangeV">60</div>
@@ -260,7 +260,7 @@ if (/*!empty($emailToken)*/true) {
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Lingua</label>
               <div>
-                <select id="lingua" class="form-select" name="Lingua">
+                <select id="lingua" class="form-select" name="lingua">
                   <option value="Seleziona" selected="">Seleziona</option>
                   <option value="Arabo">Arabo</option>
                   <option value="Francese">Francese</option>
@@ -278,7 +278,7 @@ if (/*!empty($emailToken)*/true) {
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Livello</label>
               <div>
-                <select id="Livello" class="form-select" name="Livello">
+                <select id="Livello" class="form-select" name="livello">
                   <option value="Seleziona" selected="">Seleziona</option>
                   <option value="Principiante">Principiante</option>
                   <option value="Intermedio">Intermedio</option>
@@ -295,7 +295,7 @@ if (/*!empty($emailToken)*/true) {
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Eventuali certificazioni</label>
               <div id="myForm">
-                <select id="certificazioniLingua" class="form-select" name="Lingua" onchange="checkOther(this)">
+                <select id="certificazioniLingua" class="form-select" name="certificazioniLingua" onchange="checkOther(this)">
                   
                 </select>
                 
@@ -307,7 +307,7 @@ if (/*!empty($emailToken)*/true) {
           <div class="col">
             <div class="py-2">
               <label class="form-label" id="altreCertificazioniLabel" style="font-weight: bold; display: none;">Altre certificazioni</label>
-              <input type="text" id="altreCertificazioni" name="altroInput" class="form-control" style="display: none;">
+              <input type="text" id="altreCertificazioni" name="altraCertificaziobeLingua" class="form-control" style="display: none;">
             </div>
           </div>
           <div class="text-end">
@@ -322,7 +322,7 @@ if (/*!empty($emailToken)*/true) {
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Azienda</label>
-              <input type="text" class="form-control" id="azienda" placeholder="Azienda">
+              <input type="text" class="form-control" id="azienda" name="azienda" placeholder="Azienda">
             </div>
 
           </div>
@@ -331,16 +331,16 @@ if (/*!empty($emailToken)*/true) {
               <div class="row">
                 <div class="col">
                   <label class="form-label" style="font-weight: bold;">Data di inizio</label>
-                  <input type="date" class="form-control" id="dataNascita" >
+                  <input type="date" class="form-control" name="dataInizioEsp" id="dataInizioEsp" >
                 </div>
                 <div class="col">
                   <label class="form-label" style="font-weight: bold;">Data di fine</label>
-                  <input type="date" class="form-control" id="dataNascita" >
+                  <input type="date" class="form-control" name="dataFineEsp" id="dataFineEsp" >
                 </div>
                 <div class="col">
                 <label class="form-label" style="font-weight: bold;">PCTO</label>
                   <div class="form-check ">
-                    <input class="form-check-input" style="height: 34px; width: 34px;" type="checkbox" value="" id="pcto" checked>
+                    <input class="form-check-input" style="height: 34px; width: 34px;" type="checkbox" value="" name="pcto" id="pcto" checked>
                                    
                   </div>
                 </div>
@@ -361,7 +361,7 @@ if (/*!empty($emailToken)*/true) {
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Nome università</label>
               <div>
-                <select id="università" class="form-select" name="università">
+                <select id="universita" class="form-select" name="universita">
                   <option value="inverno">Inverno</option>
                   <option value="estate">Estate</option>
                 </select>
@@ -373,7 +373,7 @@ if (/*!empty($emailToken)*/true) {
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Indirizzo</label>
               <div>
-                <select id="indirizzoUniversità" class="form-select" name="indirizzoUniversità">
+                <select id="indirizzoUniversita" class="form-select" name="indirizzoUniversita">
                   <option value="inverno">Inverno</option>
                   <option value="estate">Estate</option>
                 </select>
@@ -387,7 +387,7 @@ if (/*!empty($emailToken)*/true) {
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Status</label>
               <div>
-                <select id="statusUniversità" class="form-select" name="status">
+                <select id="statusUniversita" class="form-select" name="statusUniversita">
                   <option value="Laurea Triennale">Laurea Triennale</option>
                   <option value="Laurea in corso">Laurea Magistrale</option>
                 </select>

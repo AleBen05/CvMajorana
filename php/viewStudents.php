@@ -239,7 +239,7 @@
             }
 
             // Query per selezionare i dati degli studenti
-            $sql = "SELECT email, nome, cognome FROM studenti";
+            $sql = "SELECT email, nome, cognome, votoMaturita, annoUscita FROM studenti";
             $result = $conn->query($sql);
 
             if ($result->num_rows > 0) {
@@ -250,14 +250,14 @@
                     echo '<div class="accordion-item">';
                       echo '<h2 class="accordion-header">';
                         echo '<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse'.$cont.'" aria-expanded="false" aria-controls="collapse'.$cont.'">';
-                          echo '<span class="col-5">'.$row["nome"].'</span>';
-                          echo '<span class="col-3">Voto: '.$row["cognome"].'/100</span>';
-                          echo '<span class="col-3">Anno di uscita: '.$row["email"].'</span>';
+                          echo '<span class="col-5">'.$row["nome"].' '.$row["cognome"].'</span>';
+                          echo '<span class="col-3">Voto: '.$row["votoMaturita"].'/100</span>';
+                          echo '<span class="col-3">Anno di uscita: '.$row["annoUscita"].'</span>';
                         echo '</button>';
                       echo '</h2>';
                       echo '<div id="collapse'.$cont.'" class="accordion-collapse collapse">';
                         echo '<div class="accordion-body">';
-                          echo '<strong>Testo del corpo dell\'accordione per lo studente '.$row["nome"].'</strong>';
+                          echo '<strong>Testo del corpo per lo studente '.$row["nome"].'</strong>';
                         echo '</div>';
                       echo '</div>';
                     echo '</div>';
@@ -270,7 +270,7 @@
 
         </div>
 
-        <div class="accordion">
+        <!-- <div class="accordion">
           <div class="accordion-item">
             <h2 class="accordion-header">
               <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"
@@ -377,7 +377,7 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
 
 
 
@@ -406,4 +406,4 @@
   <script src="../javascript/filtri.js"></script>
 </body>
 
-</html>
+</html>
