@@ -23,7 +23,8 @@
             die();
         }
         
-        $sql="UPDATE studenti SET emailPersonale='$emailPersonale', password='$password', emailToken='$emailToken', nome='$nome', cognome='$cognome' WHERE email='$email';";
+        $sql="UPDATE studenti SET emailPersonale='$emailPersonale', password='$password', emailToken='$emailToken', nome='$nome', cognome='$cognome', regione='".$_POST['regione']."', provincia='".$_POST['provincia']."', dataNascita='".$_POST['dataNascita']."', telefono='".$_POST['telefono']."' WHERE email='$email';";
+
 
         //$sql = "INSERT INTO `studenti` (`email`, `password`, `emailPersonale`, `emailToken`, `nome`, `cognome`) VALUES ('$email', '', '', '$emailToken', '', '')";
 
