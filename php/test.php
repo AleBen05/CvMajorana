@@ -1,0 +1,20 @@
+<?php
+    session_start();
+    if(!isset($_SESSION["user"]))
+    {
+        header("location: ../login.php");
+        exit;
+    }
+   
+
+?>
+
+<!DOCTYPE html>
+    <body>
+        <H2>Area Test</H2>
+        <?php
+            echo $_SESSION["user"];
+        ?>
+        <a href=./logout.php>Logout</a>
+    </body>
+</html>
