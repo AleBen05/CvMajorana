@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.0
 -- https://www.phpmyadmin.net/
 --
--- Host: 127.0.0.1
--- Creato il: Apr 11, 2024 alle 21:13
--- Versione del server: 10.4.32-MariaDB
--- Versione PHP: 8.2.12
+-- Host: localhost
+-- Creato il: Apr 15, 2024 alle 13:30
+-- Versione del server: 8.0.30
+-- Versione PHP: 8.0.22
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `cvmajorana`
+-- Database: `my_cvmajorana`
 --
 
 -- --------------------------------------------------------
@@ -28,7 +28,7 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `indirizzi` (
-  `nomeIndirizzo` varchar(200) NOT NULL
+  `nomeIndirizzo` varchar(200) COLLATE utf8mb4_general_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -50,18 +50,24 @@ INSERT INTO `indirizzi` (`nomeIndirizzo`) VALUES
 --
 
 CREATE TABLE `studenti` (
-  `email` varchar(250) NOT NULL,
-  `password` varchar(50) NOT NULL,
-  `nome` varchar(250) NOT NULL,
-  `cognome` varchar(250) NOT NULL
+  `email` varchar(250) COLLATE utf8mb4_general_ci NOT NULL,
+  `password` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
+  `emailPersonale` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `emailToken` varchar(200) COLLATE utf8mb4_general_ci NOT NULL,
+  `nome` varchar(250) COLLATE utf8mb4_general_ci NOT NULL,
+  `cognome` varchar(250) COLLATE utf8mb4_general_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dump dei dati per la tabella `studenti`
 --
 
-INSERT INTO `studenti` (`email`, `password`, `nome`, `cognome`) VALUES
-('test', 'test', 'Test', 'test');
+INSERT INTO `studenti` (`email`, `password`, `emailPersonale`, `emailToken`, `nome`, `cognome`) VALUES
+('05@majorana.org', '', '', 'C79IilFR', '', ''),
+('alessandro.benigni05@majorana.org', '', '', 'Cub3ZANi', '', ''),
+('luca.finazzi05@majorana.org', '', '', '6DteB4hp', '', ''),
+('raul.scacchi04@majorana.org', '', '', '4w9aukDP', '', ''),
+('test', 'test', '', '', 'Test', 'test');
 
 --
 -- Indici per le tabelle scaricate
@@ -77,7 +83,8 @@ ALTER TABLE `indirizzi`
 -- Indici per le tabelle `studenti`
 --
 ALTER TABLE `studenti`
-  ADD PRIMARY KEY (`email`);
+  ADD PRIMARY KEY (`email`),
+  ADD UNIQUE KEY `emailToken` (`emailToken`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -1,12 +1,41 @@
+<?php
+    include "config.php";
+
+    $conn=mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+    if(!$conn)
+    {
+        echo "Connessione al database fallita";
+        die();
+    }
+
+    $sql="SELECT * FROM studenti WHERE emailPersonale='".mysqli_real_escape_string($conn, $email)."' AND password='$password'";
+
+    $result=mysqli_query($conn,$sql);
+    
+    if(mysqli_num_rows($result)>0)
+    {
+        mysqli_close($conn);
+        session_start();
+        $_SESSION["user"]=$email;
+        header("location: ./privato.php");
+    }
+    else
+    {
+        mysqli_close($conn);
+        echo"Credenziali non corrette, login non effettuato";
+    }
+
+?>
+
 <!doctype html>
 <html lang="it">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="./images/logoMajorana.webp" type="image/x-icon">
+  <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
   <title>CVMajorana</title>
-  <link href="./bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
 
 
   <style>
@@ -33,13 +62,13 @@
   <nav class="navbar bg-body-tertiary">
     <div class="container">
       <div class="navbar-brand">
-        <img src="./images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30"
+        <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30"
           class="d-inline-block align-text-top" style="cursor: pointer;">
         <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold;">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
-      <a class="btn btn-primary" href="./index.html">Home</a>
+      <a class="btn btn-primary" href="../home.html">Torna all'elenco</a>
     </div>
   </nav>
 
@@ -47,7 +76,7 @@
 
 
 
-  <div class="container">
+  <div class="container-fluid">
 
     <style>
       .custom-filtri {
@@ -66,75 +95,81 @@
     <div class="row">
       <div class="col custom-filtri">
         <!--Titolo-->
-        <h4><strong><i class="fa-solid fa-filter"></i> Filtri</strong></h4>
+        <h4><strong><img src="../images/iconaFiltri.webp" style="width:1.5rem">Filtri</strong></h4>
         <!--Filtri-->
 
         <div class="row">
-          <h5>Valutazione</h5>
           <div class="col-12">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Indirizzo</label>
-                <form>
-                  <select id="indirizzo" class="form-select" name="indirizzo">
-                    <option value="Informatica">Informatica</option>
-                    <option value="Liceo Scienze Applicate">Liceo Scienze Applicate</option>
-                    <option value="Trasporti e Logistica">Trasporti e Logistica</option>
-                    <option value="Elettronica Elettrotecnica">Elettronica Elettrotecnica</option>
-                    <option value="Economico Turistico">Economico Turistico</option>
-                    <option value="Istruzione Professionale">Istruzione Professionale</option>
-                  </select>
-                </form>
+              <form>
+                <select id="indirizzo" class="form-select" name="indirizzo">
+                  <option value="Informatica">Informatica</option>
+                  <option value="Liceo Scienze Applicate">Liceo Scienze Applicate</option>
+                  <option value="Trasporti e Logistica">Trasporti e Logistica</option>
+                  <option value="Elettronica Elettrotecnica">Elettronica Elettrotecnica</option>
+                  <option value="Economico Turistico">Economico Turistico</option>
+                  <option value="Istruzione Professionale">Istruzione Professionale</option>
+                </select>
+              </form>
             </div>
           </div>
           <div class="col-12">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Voto di uscita</label>
+              <label class="form-label" style="font-weight: bold;">Voto di maturità</label>
               <div class="range-wrap">
                 <div class="row">
                   <div class="col-8">
-                    <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60">
+                    <input type="range" class="form-range" id="range" min="60" max="100" step="1" value="≥60">
                   </div>
                   <div class="col">
-                    <div class="range-value" id="rangeV">60</div>
+                    <div class="range-value" id="votoUscita">60</div>
                   </div>
                 </div>
-                <!--<div class="range-value" id="rangeV">60</div>
-                <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60">
-                 <div class="row">
-                  <div class="col">
-                    <div class="range-value">60</div>
-                  </div>
-                  <div class="col">
-                    <div class="text-end">
-                      <div class="range-value">100</div>
-                    </div>
-                  </div>
-                </div> -->
               </div>
             </div>
 
           </div>
           <div class="col-12">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Anno di Uscita</label>
-                <form>
-                  <select id="anno" class="form-select" name="anno">
-                    <option value="Informatica">Informatica</option>
-                    <option value="Liceo Scienze Applicate">Liceo Scienze Applicate</option>
-                    <option value="Trasporti e Logistica">Trasporti e Logistica</option>
-                    <option value="Elettronica Elettrotecnica">Elettronica Elettrotecnica</option>
-                    <option value="Economico Turistico">Economico Turistico</option>
-                    <option value="Istruzione Professionale">Istruzione Professionale</option>
-                  </select>
-                </form>
+              
+
+            
             </div>
           </div>
           <div class="col">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Data di Nascita</label>
-              <input type="date" class="form-control" id="dataNascita" >
+              <label class="form-label" style="font-weight: bold;">Anno maturità</label>
+              <div>
+                <select id="lingua" class="form-select" name="lingua">
+                  <option value="?">Tutti</option>
+                  <?php
+
+                    $sql="SELECT DISTINCT annoUscita FROM studenti ORDER BY annoUscita DESC";    
+                    $result = mysqli_query($conn, $sql);
+                    while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
+                    {
+                      echo "<option value=\"{$row['annoUscita']}\">{$row['annoUscita']}</option>";
+                    }
+
+                  ?>
+
+                  <!-- <option value="Arabo">Arabo</option>
+                  <option value="Francese">Francese</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Inglese">Inglese</option>
+                  <option value="Italiano" selected>Italiano</option>
+                  <option value="Russo">Russo</option>
+                  <option value="Spagnolo">Spagnolo</option>
+                  <option value="Tedesco">Tedesco</option> -->
+                </select>
+              </div>
             </div>
 
+          </div>
+          <div class="text-end">
+            <button type="button" class="btn btn-sm btn-danger">Azzera</button>
+            <button type="button" class="btn btn-sm btn-success" id="applica">Applica</button>
           </div>
         </div>
 
@@ -156,7 +191,7 @@
               <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse"
                 data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false"
                 aria-label="Toggle navigation">
-                <img src="./images/iconaFiltri.webp" alt="Custom Icon" style="width: 30px; height: 30px;">
+                <img src="../images/iconaFiltri.webp" alt="Custom Icon" style="width: 30px; height: 30px;">
               </button>
             </div>
 
@@ -169,58 +204,57 @@
               <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
                   <div class="py-2">
-                  <label class="form-label" style="font-weight: bold;">Indirizzo</label>
-                  <form>
-                    <select id="indirizzo" class="form-select" name="indirizzo">
-                      <option value="Informatica">Informatica</option>
-                      <option value="Liceo Scienze Applicate">Liceo Scienze Applicate</option>
-                      <option value="Trasporti e Logistica">Trasporti e Logistica</option>
-                      <option value="Elettronica Elettrotecnica">Elettronica Elettrotecnica</option>
-                      <option value="Economico Turistico">Economico Turistico</option>
-                      <option value="Istruzione Professionale">Istruzione Professionale
-                        Manutenzione Ass. Tecnica</option>
-                    </select>
-                  </form>
+                    <label class="form-label" style="font-weight: bold;">Indirizzo</label>
+                    <form>
+                      <select id="indirizzo" class="form-select" name="indirizzo">
+                        <option value="Informatica">Informatica</option>
+                        <option value="Liceo Scienze Applicate">Liceo Scienze Applicate</option>
+                        <option value="Trasporti e Logistica">Trasporti e Logistica</option>
+                        <option value="Elettronica Elettrotecnica">Elettronica Elettrotecnica</option>
+                        <option value="Economico Turistico">Economico Turistico</option>
+                        <option value="Istruzione Professionale">Istruzione Professionale</option>
+                      </select>
+                    </form>
                   </div>
                 </li>
                 <li class="nav-item">
                   <div class="py-2">
-                  <label class="form-label" style="font-weight: bold;">Voto di uscita</label>
-                  <div class="range-wrap">
-                    <div class="row">
-                      <div class="col-11">
-                        <input type="range" class="form-range" id="votoUscita" min="60" max="100" step="1" value="60">
-                      </div>
-                      <div class="col">
-                        <div class="range-value" id="rangeV">60</div>
+                    <label class="form-label" style="font-weight: bold;">Voto di uscita</label>
+                    <div class="range-wrap">
+                      <div class="row">
+                        <div class="col-11">
+                          <input type="range" class="form-range" id="rangeM" min="60" max="100" step="1" value="60">
+                        </div>
+                        <div class="col">
+                          <div class="range-value" id="votoUscitaM">60</div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
                 </li>
                 <li class="nav-item">
                   <div class="py-2">
                     <label class="form-label" style="font-weight: bold;">Anno di Uscita</label>
-                      <form>
-                        <select id="anno" class="form-select" name="anno">
-                          <option value="Informatica">Informatica</option>
-                          <option value="Liceo Scienze Applicate">Liceo Scienze Applicate</option>
-                          <option value="Trasporti e Logistica">Trasporti e Logistica</option>
-                          <option value="Elettronica Elettrotecnica">Elettronica Elettrotecnica</option>
-                          <option value="Economico Turistico">Economico Turistico</option>
-                          <option value="Istruzione Professionale">Istruzione Professionale</option>
-                        </select>
-                      </form>
+                    <form>
+                      <select id="anno" class="form-select" name="anno">
+                        <option value="Informatica">Informatica</option>
+                        <option value="Liceo Scienze Applicate">Liceo Scienze Applicate</option>
+                        <option value="Trasporti e Logistica">Trasporti e Logistica</option>
+                        <option value="Elettronica Elettrotecnica">Elettronica Elettrotecnica</option>
+                        <option value="Economico Turistico">Economico Turistico</option>
+                        <option value="Istruzione Professionale">Istruzione Professionale</option>
+                      </select>
+                    </form>
                   </div>
                 </li>
                 <li class="nav-item">
                   <div class="py-2">
                     <label class="form-label" style="font-weight: bold;">Data di Nascita</label>
-                    <input type="date" class="form-control" id="dataNascita" >
+                    <input type="date" class="form-control" id="dataNascita">
                   </div>
-      
+
                 </li>
-                
+
 
               </ul>
             </div>
@@ -229,125 +263,39 @@
         </nav>
 
         <div class="accordion">
-          <div class="accordion-item">
-            <h2 class="accordion-header">
-              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"
-                aria-expanded="false" aria-controls="collapseOne">
 
-                <span class="col-5">
-                  Luca Finazzi
-                </span>
-                <span class="col-3">
-                  Voto: 80/100
-                </span>
-                <span class="col-3">
-                  Anno di uscita: 2023/2024
-                </span>
+          <script>
+            document.getElementById('applica').addEventListener('click', function() {
+              // Ottieni i valori dei campi del modulo
+              //var indirizzo = document.getElementById('indirizzo').value;
+              var votoUscita = document.getElementById('votoUscita').textContent;
+              //var annoUscita = document.getElementById('annoUscita').value;
+              //var dataNascita = document.getElementById('dataNascita').value;
 
-              </button>
-            </h2>
+              // Crea una stringa con i dati da inviare
+              var data = JSON.stringify({
+                //indirizzo: indirizzo,
+                votoUscita: votoUscita,
+                //annoUscita: annoUscita,
+                //dataNascita: dataNascita
+              });
+
+              // Invia la richiesta POST
+              var xhttp = new XMLHttpRequest();
+              xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                  // Aggiorna il contenuto della pagina con i dati ottenuti dalla risposta
+                  document.getElementsByClassName('accordion')[0].innerHTML = this.responseText;
+                }
+              };
+              xhttp.open("POST", "accordation.php", true);
+              xhttp.setRequestHeader("Content-type", "application/json; charset=UTF-8");
+              xhttp.send(data);
+            });
+          </script>
 
 
-
-
-
-
-
-
-            <div id="collapseOne" class="accordion-collapse collapse">
-              <div class="accordion-body">
-                <strong>This is the first item's accordion body.</strong>
-              </div>
-            </div>
-          </div>
-          <div class="accordion-item">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                Accordion Item #2
-              </button>
-            </h2>
-            <div id="collapseTwo" class="accordion-collapse collapse">
-              <div class="accordion-body">
-                <strong>This is the second item's accordion body.</strong>
-              </div>
-            </div>
-          </div>
-          <div class="accordion-item">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                Accordion Item #3
-              </button>
-            </h2>
-            <div id="collapseThree" class="accordion-collapse collapse">
-              <div class="accordion-body">
-                <strong>This is the third item's accordion body ffffffffffffffffffff ffffffffffffffffffffff
-                  fffffffffffffffffff fffffffffffffffffff fffffffffffffffffff ffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffffffffffffffffffffffff
-                  ffffffffffffffffffffff fffffffffffffffffff fffffffffffffffffff fffffffffffffffffff.</strong>
-              </div>
-            </div>
-          </div>
         </div>
-
-
-
-
-
-
-
-
-
-
-
-
       </div>
     </div>
 
@@ -359,9 +307,9 @@
 
 
   </div>
-  <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="./javascript/linkNavBar.js"></script>
-  <script src="./javascript/filtri.js"></script>
+  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../javascript/linkNavBar.js"></script>
+  <script src="../javascript/filtri.js"></script>
 </body>
 
 </html>
