@@ -4,10 +4,7 @@
     {
         header("location: ./php/privato.php");
     }
-   
-
 ?>
-
 
 <!doctype html>
 <html lang="it">
@@ -30,7 +27,7 @@
     <div class="container">
       <div class="navbar-brand">
         <img src="./images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold;">5@ Solutions</span>
+        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold;" style="cursor: pointer;">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span class="" id="home">CVMajorana</span>
       </div>
@@ -51,7 +48,7 @@
       }
     </style>
 
-    <div class="row ">
+    <div class="row">
       <div class="col custom-side"></div>
       <div class="col custom-col">
         <div class="d-flex justify-content-center">
@@ -59,29 +56,68 @@
         </div>
 
         <h1 class="text-center mt-3">CVMajorana - Login</h1>
-        <form action="./php/login.php" method="POST" class="border border-2 p-3 needs-validation" novalidate>
+        <form id="loginForm" class="border border-2 p-3 needs-validation" novalidate>
           <div class="py-2">
-            <label class="form-label">Email scolastica</label>
-            <input type="text" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="name@example.com" required>
+            <label class="form-label">Email</label>
+            <input type="text" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="@majorana.org" required>
+            <div id="emailFeedback" class="invalid-feedback">
+              Utente non esistente.
+            </div>
           </div>
           <div class="py-2">
             <label class="form-label">Password</label>
             <input type="password" class="form-control" id="password" name="password" required>
+            <div id="passwordFeedback" class="invalid-feedback">
+              Credenziali non corrette, login non effettuato.
+            </div>
           </div>
           <div class="text-end">
-            <button class="btn btn-primary mt-2" type="submit">Accedi</button>
+            <button id="loginButton" class="btn btn-primary mt-2" type="submit">Accedi</button>
             <a class="btn btn-primary mt-2" href="./registration.html">Registrati</a>
           </div>
         </form>
       </div>
       <div class="col custom-side"></div>
-
     </div>
-
   </div>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="./javascript/linkNavBar.js"></script>
-  <script src="./javascript/formsValidation.js"></script>
+  <script>
+    $(document).ready(function() {
+      $('#loginForm').submit(function(event) {
+        event.preventDefault();
+        var formData = $(this).serialize();
+        $.ajax({
+          type: 'POST',
+          url: './php/login.php',
+          data: formData,
+          dataType: 'json',
+          success: function(response) {
+            if (response.success) {
+              $('#emailScolastica').addClass('is-valid').removeClass('is-invalid');
+              window.location.href = response.redirectUrl;
+            } else {
+              if (response.userExists) {
+                $('#emailScolastica').addClass('is-valid').removeClass('is-invalid');
+                $('#password').addClass('is-invalid');
+                $('#passwordFeedback').text(response.message).show();
+                $('#emailFeedback').hide();
+              } else {
+                $('#emailScolastica').addClass('is-invalid').removeClass('is-valid');
+                $('#password').addClass('is-invalid');
+                $('#emailFeedback').text(response.message).show();
+                $('#passwordFeedback').hide();
+              }
+            }
+          },
+          error: function() {
+            alert('Errore durante l\'invio della richiesta. Riprova più tardi.');
+          }
+        });
+      });
+    });
+  </script>
 </body>
 
 </html>
