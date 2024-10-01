@@ -1,0 +1,226 @@
+<?php
+include "config.php";
+
+$conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+if (!$conn) {
+    echo "Connessione al database fallita";
+    die();
+}
+?>
+
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
+  <title>CVMajorana</title>
+  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-width: 310px;
+    }
+
+    @media (min-width: 1000px) {
+      .navbar-toggler {
+        display: none;
+      }
+    }
+
+    @media (max-width: 1000px) {
+      .custom-filtri {
+        display: none;
+      }
+    }
+
+    .custom-filtri {
+      flex: 0 0 auto;
+      width: 300px;
+      max-width: 100vh;
+      height: 94vh;
+      background-color: #f8f9fa;
+    }
+
+    .custom-col {
+      flex-grow: 1;
+    }
+
+    .accordion {
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+
+  </style>
+</head>
+
+<body>
+  <nav class="navbar bg-body-tertiary">
+    <div class="container">
+      <div class="navbar-brand">
+        <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
+        <span class="d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="d-none d-sm-inline"> - </span>
+        <span id="home" style="cursor: pointer;">CVMajorana</span>
+      </div>
+      <a class="btn btn-primary" href="../home.html">Torna all'elenco</a>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col custom-filtri">
+        <h4><strong><img src="../images/iconaFiltri.webp" style="width:1.5rem"> Filtri</strong></h4>
+        <div class="row">
+          <div class="col-12">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Voto di Maturità (≥)</label>
+              <div class="range-wrap">
+                <div class="row">
+                  <div class="col-8">
+                    <input type="range" class="form-range" id="range" min="60" max="100" step="1" value="60">
+                  </div>
+                  <div class="col">
+                    <div class="range-value" id="votoUscita">60</div>
+                  </div>
+                </div>
+              </div>
+              <label class="form-label" style="font-weight: bold;">Lode</label>
+              <div class="form-check">
+                <input class="form-check-input" style="height: 34px; width: 34px;" type="checkbox" value="" name="lode" id="lode" disabled>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="py-2">
+              <label class="form-label" style="font-weight: bold;">Anno maturità</label>
+              <div>
+                <select id="annoUscita" class="form-select" name="annoUscita">
+                  <option value="%">Tutti</option>
+                  <?php
+                    $sql = "SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL ORDER BY annoUscita DESC";
+                    $result = mysqli_query($conn, $sql);
+                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                      echo "<option value=\"{$row['annoUscita']}\">{$row['annoUscita']}</option>";
+                    }
+                  ?>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="text-end">
+            <button type="button" class="btn btn-sm btn-danger" id="azzera">Azzera</button>
+            <button type="button" class="btn btn-sm btn-success" id="applica">Applica</button>
+          </div>
+        </div>
+      </div>
+      <div class="col custom-col">
+        <nav class="navbar bg-body-tertiary mt-2 mb-2 rounded">
+          <div class="container-fluid">
+            <div class="d-flex w-100" role="search">
+              <input class="form-control me-2 flex-grow-1" type="search" placeholder="Nome Cognome" aria-label="Search" id="search">
+              <button class="btn btn-outline-success" type="button" id="searchB">Search</button>
+              <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle navigation">
+                <img src="../images/iconaFiltri.webp" alt="Custom Icon" style="width: 30px; height: 30px;">
+              </button>
+            </div>
+            <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
+              <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                  <div class="py-2">
+                    <label class="form-label" style="font-weight: bold;">Voto di Maturità (≥)</label>
+                    <div class="range-wrap">
+                      <div class="row">
+                        <div class="col-11">
+                          <input type="range" class="form-range" id="rangeM" min="60" max="100" step="1" value="60">
+                        </div>
+                        <div class="col">
+                          <div class="range-value" id="votoUscitaM">60</div>
+                        </div>
+                      </div>
+                    </div>
+                    <label class="form-label" style="font-weight: bold;">Lode</label>
+                    <div class="form-check">
+                      <input class="form-check-input" style="height: 34px; width: 34px;" type="checkbox" value="" name="lodeM" id="lodeM" disabled>
+                    </div>
+                  </div>
+                </li>
+                <li class="nav-item">
+                  <div class="py-2">
+                    <label class="form-label" style="font-weight: bold;">Anno maturità</label>
+                    <div>
+                      <select id="annoUscitaM" class="form-select" name="annoUscitaM">
+                        <option value="%">Tutti</option>
+                        <?php
+                          $sql = "SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL ORDER BY annoUscita DESC";
+                          $result = mysqli_query($conn, $sql);
+                          while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                            echo "<option value=\"{$row['annoUscita']}\">{$row['annoUscita']}</option>";
+                          }
+                        ?>
+                      </select>
+                    </div>
+                  </div>
+                </li>
+                <li class="nav-item">
+                  <div class="py-2">
+                    <div class="text-end">
+                      <button type="button" class="btn btn-sm btn-danger" id="azzeraM">Azzera</button>
+                      <button type="button" class="btn btn-sm btn-success" id="applicaM">Applica</button>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+        <div class="accordion">
+          <script>
+            function inviaRichiesta() {
+              var votoUscita = document.getElementById('votoUscita').textContent;
+              var annoUscita = document.getElementById('annoUscita').value;
+              var lode = document.getElementById('lode').checked ? 'true' : 'false';
+              var urlParams = new URLSearchParams(window.location.search);
+              var indirizzo = urlParams.get('i');
+              var search = document.getElementById('search').value;
+
+              var data = JSON.stringify({
+                votoUscita: votoUscita,
+                annoUscita: annoUscita,
+                lode: lode,
+                indirizzo: indirizzo,
+                search: search
+              });
+
+              var xhttp = new XMLHttpRequest();
+              xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                  document.getElementsByClassName('accordion')[0].innerHTML = this.responseText;
+                }
+              };
+              xhttp.open("POST", "accordation.php", true);
+              xhttp.setRequestHeader("Content-type", "application/json; charset=UTF-8");
+              xhttp.send(data);
+            }
+
+            window.addEventListener('load', inviaRichiesta);
+            document.getElementById('searchB').addEventListener('click', inviaRichiesta);
+            document.getElementById('applica').addEventListener('click', inviaRichiesta);
+            document.getElementById('applicaM').addEventListener('click', inviaRichiesta);
+            document.getElementById('search').addEventListener('input', inviaRichiesta);
+
+          </script>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../javascript/linkNavBar.js"></script>
+  <script src="../javascript/filtri.js"></script>
+</body>
+
+</html>
+
+<?php
+mysqli_close($conn);
+?>

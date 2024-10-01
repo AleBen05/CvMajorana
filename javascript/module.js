@@ -1,47 +1,118 @@
-// Ottieni riferimenti alle select
+// Ottieni riferimenti alle select e altri elementi
 const regioneSelect = document.getElementById('regione');
 const provinciaSelect = document.getElementById('provincia');
-const linguaSelect = document.getElementById('lingua');
-const certificazioniLinguaSelect = document.getElementById('certificazioniLingua');
 const range = document.getElementById('votoUscita');
 const rangeV = document.getElementById('rangeV');
 
 // Mappa delle province per ogni regione
 const provincePerRegione = {
-  abruzzo: ['L\'Aquila', 'Teramo', 'Pescara', 'Chieti'],
-  basilicata: ['Potenza', 'Matera'],
-  calabria: ['Cosenza', 'Catanzaro', 'Crotone', 'Reggio Calabria', 'Vibo Valentia'],
-  campania: ['Avellino', 'Benevento', 'Caserta', 'Napoli', 'Salerno'],
-  'emilia romagna': ['Piacenza', 'Parma', 'Reggio Emilia', 'Modena', 'Ferrara', 'Ravenna', 'Forlì-Cesena', 'Bologna', 'Rimini'],
-  'friuli venezia giulia': ['Udine', 'Gorizia', 'Trieste', 'Pordenone'],
-  lazio: ['Viterbo', 'Rieti', 'Roma', 'Latina', 'Frosinone'],
-  liguria: ['Genova', 'Imperia', 'La Spezia', 'Savona'],
-  lombardia: ['Milano', 'Bergamo', 'Brescia', 'Como', 'Cremona', 'Lecco', 'Lodi', 'Mantova', 'Pavia', 'Sondrio', 'Varese'],
-  marche: ['Ancona', 'Ascoli Piceno', 'Macerata', 'Pesaro e Urbino'],
-  molise: ['Campobasso', 'Isernia'],
-  piemonte: ['Torino', 'Alessandria', 'Asti', 'Biella', 'Cuneo', 'Novara', 'Vercelli'],
-  puglia: ['Bari', 'Barletta-Andria-Trani', 'Brindisi', 'Foggia', 'Lecce', 'Taranto'],
-  sardegna: ['Cagliari', 'Nuoro', 'Oristano', 'Sassari', 'Sud Sardegna'],
-  sicilia: ['Agrigento', 'Caltanissetta', 'Catania', 'Enna', 'Messina', 'Palermo', 'Ragusa', 'Siracusa', 'Trapani'],
-  toscana: ['Arezzo', 'Firenze', 'Grosseto', 'Livorno', 'Lucca', 'Massa-Carrara', 'Pisa', 'Pistoia', 'Prato', 'Siena'],
-  'trentino alto adige': ['Trento', 'Bolzano'],
-  umbria: ['Perugia', 'Terni'],
-  valleDaosta: ['Aosta'],
-  veneto: ['Belluno', 'Padova', 'Rovigo', 'Treviso', 'Venezia', 'Verona', 'Vicenza']
+  Abruzzo: ["L'Aquila", 'Teramo', 'Pescara', 'Chieti'],
+  Basilicata: ['Potenza', 'Matera'],
+  Calabria: ['Cosenza', 'Catanzaro', 'Crotone', 'Reggio Calabria', 'Vibo Valentia'],
+  Campania: ['Avellino', 'Benevento', 'Caserta', 'Napoli', 'Salerno'],
+  'Emilia Romagna': ['Piacenza', 'Parma', 'Reggio Emilia', 'Modena', 'Ferrara', 'Ravenna', 'Forlì-Cesena', 'Bologna', 'Rimini'],
+  'Friuli Venezia Giulia': ['Udine', 'Gorizia', 'Trieste', 'Pordenone'],
+  Lazio: ['Viterbo', 'Rieti', 'Roma', 'Latina', 'Frosinone'],
+  Liguria: ['Genova', 'Imperia', 'La Spezia', 'Savona'],
+  Lombardia: ['Milano', 'Bergamo', 'Brescia', 'Como', 'Cremona', 'Lecco', 'Lodi', 'Mantova', 'Pavia', 'Sondrio', 'Varese'],
+  Marche: ['Ancona', 'Ascoli Piceno', 'Macerata', 'Pesaro e Urbino'],
+  Molise: ['Campobasso', 'Isernia'],
+  Piemonte: ['Torino', 'Alessandria', 'Asti', 'Biella', 'Cuneo', 'Novara', 'Vercelli'],
+  Puglia: ['Bari', 'Barletta-Andria-Trani', 'Brindisi', 'Foggia', 'Lecce', 'Taranto'],
+  Sardegna: ['Cagliari', 'Nuoro', 'Oristano', 'Sassari', 'Sud Sardegna'],
+  Sicilia: ['Agrigento', 'Caltanissetta', 'Catania', 'Enna', 'Messina', 'Palermo', 'Ragusa', 'Siracusa', 'Trapani'],
+  Toscana: ['Arezzo', 'Firenze', 'Grosseto', 'Livorno', 'Lucca', 'Massa-Carrara', 'Pisa', 'Pistoia', 'Prato', 'Siena'],
+  'Trentino Alto Adige': ['Trento', 'Bolzano'],
+  Umbria: ['Perugia', 'Terni'],
+  'Valle D\'Aosta': ['Aosta'],
+  Veneto: ['Belluno', 'Padova', 'Rovigo', 'Treviso', 'Venezia', 'Verona', 'Vicenza']
 };
 
-const certificazioniPerLingua = {
-  Arabo: ['Nessuna', 'Ilà', 'Altro'], //http://www.certificazionearabo.com/
-  Francese: ['Nessuna', 'DALF', 'DELF', 'DILF'], //https://www.france-education-international.fr/hub/diplomes-tests
-  Hindi: ['Nessuna', 'Altro'],
-  Inglese: ['Nessuna', 'Cambridge KET', 'Cambridge PET', 'IELTS', 'TRINITY', 'TOEFL', 'Altro'], //https://www.ticonsiglio.com/certificazioni-lingua-inglese/
-  Italiano: ['Nessuna', 'CELI', 'Altro'], //https://www.icotea.it/certificazioni-linguistiche#:~:text=Certificazione%20lingua%3A%20tedesco%20A1%2C%20A2,B1%2C%20B2%2C%20C1%2C%20C2&text=Le%20certificazioni%20TELC%2C%20oltre%20ad,lavorare%20o%20studiare%20in%20Germania.
-  Russo: ['Nessuna', 'TORFL', 'Altro'], //https://www.icotea.it/russo
-  Spagnolo: ['Nessuna', 'DELE', 'Altro'], //https://it.indeed.com/guida-alla-carriera/crescita-professionale/certificazioni-di-spagnolo-riconosciute-dal-miur#:~:text=Il%20Diploma%20di%20Spagnolo%20DELE,Cultura%20e%20Sport%20della%20Spagna.
-  Tedesco: ['Nessuna', 'TELC', 'Altro'], //https://www.icotea.it/certificazioni-linguistiche#:~:text=Certificazione%20lingua%3A%20tedesco%20A1%2C%20A2,B1%2C%20B2%2C%20C1%2C%20C2&text=Le%20certificazioni%20TELC%2C%20oltre%20ad,lavorare%20o%20studiare%20in%20Germania.
-};
+// Variabile per memorizzare le certificazioni linguistiche
+let certificazioniPerLingua = null;
 
-// Aggiungi un event listener per il cambio nella select della regione
+// Funzione per caricare le certificazioni linguistiche dal server
+function caricaCertificazioniLingua() {
+  const xhr = new XMLHttpRequest();
+  xhr.open('GET', './php/getCertificazioniPerLingua.php', true);
+  xhr.onload = function() {
+    if (this.status == 200) {
+      // Memorizza le certificazioni linguistiche nella variabile
+      certificazioniPerLingua = JSON.parse(this.responseText);
+
+      // Aggiungi le certificazioni linguistiche alla select solo dopo il caricamento completato
+      aggiornaCertificazioniLingua();
+    }
+  };
+  xhr.send();
+}
+
+// Funzione per aggiornare le opzioni della select delle certificazioni linguistiche
+function aggiornaCertificazioniLingua() {
+  document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
+    const certificazioniLinguaSelect = linguaSelect.closest('.competenzaLinguistica').querySelector('.form-select[name="certificazioniLingua[]"]');
+    aggiornaCertificazioniLinguaInBlocco(linguaSelect, certificazioniLinguaSelect);
+  });
+}
+
+// Funzione per aggiornare le opzioni della select delle certificazioni linguistiche in un blocco specifico
+function aggiornaCertificazioniLinguaInBlocco(linguaSelect, certificazioniLinguaSelect) {
+  // Ottieni il valore della lingua selezionata nel blocco specifico
+  const linguaSelezionata = linguaSelect.value;
+
+  // Verifica se l'elemento certificazioniLinguaSelect esiste
+  if (certificazioniLinguaSelect) {
+    // Rimuovi tutte le opzioni precedenti
+    certificazioniLinguaSelect.innerHTML = '';
+
+    // Verifica se la lingua selezionata ha certificazioni associate
+    if (certificazioniPerLingua && certificazioniPerLingua.hasOwnProperty(linguaSelezionata)) {
+      // Ottieni le certificazioni corrispondenti alla lingua selezionata
+      const certificazioni = certificazioniPerLingua[linguaSelezionata];
+
+      // Aggiungi le nuove opzioni
+      certificazioni.forEach(function (certificazione) {
+        const option = document.createElement('option');
+        option.textContent = certificazione;
+        option.value = certificazione;
+        certificazioniLinguaSelect.appendChild(option);
+      });
+    } else {
+      // Se la lingua selezionata non ha certificazioni associate, aggiungi un'opzione di default
+      const option = document.createElement('option');
+      option.textContent = "Nessuna";
+      option.value = "Nessuna";
+      certificazioniLinguaSelect.appendChild(option);
+    }
+
+    // Verifica se Nessuna è già selezionata, altrimenti selezionala
+    if (!certificazioniLinguaSelect.querySelector('option[selected]')) {
+      certificazioniLinguaSelect.querySelector('option[value="Nessuna"]').selected = true;
+    }
+  }
+}
+
+// Carica le certificazioni linguistiche non appena la pagina viene caricata
+caricaCertificazioniLingua();
+
+// Event listener per il cambio nella select della lingua
+document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
+  linguaSelect.addEventListener('change', function() {
+    const certificazioniLinguaSelect = this.closest('.competenzaLinguistica').querySelector('.form-select[name="certificazioniLingua[]"]');
+    aggiornaCertificazioniLinguaInBlocco(this, certificazioniLinguaSelect);
+    checkOther(this);
+  });
+});
+
+// Event listener per il cambio nella select dell'università
+document.addEventListener('change', function(event) {
+  const target = event.target;
+  if (target && target.classList.contains('universita')) {
+    bloccaAltriCampi();
+  }
+});
+
+// Event listener per il cambio nella select della regione
 regioneSelect.addEventListener('change', function() {
   // Ottieni il valore della regione selezionata
   const regioneSelezionata = this.value;
@@ -59,53 +130,169 @@ regioneSelect.addEventListener('change', function() {
     option.value = provincia;
     provinciaSelect.appendChild(option);
   });
-});
-
-// Aggiungi un event listener per il cambio nella select della lingua
-linguaSelect.addEventListener('change', function() {
-  // Ottieni il valore della lingua selezionata
-  const linguaSelezionata = this.value;
-
-  // Ottieni le certificazioni corrispondenti alla lingua selezionata
-  const certificazioni = certificazioniPerLingua[linguaSelezionata];
-
-  // Rimuovi tutte le opzioni precedenti
-  certificazioniLinguaSelect.innerHTML = '';
-
-  // Aggiungi le nuove opzioni
-  certificazioni.forEach(function(certificazione) {
-    const option = document.createElement('option');
-    option.textContent = certificazione;
-    option.value = certificazione;
-    certificazioniLinguaSelect.appendChild(option);
-  });
+  provinciaSelect.querySelector('option[value="Bergamo"]').selected = true;
 });
 
 // Funzione per controllare se è stata selezionata l'opzione "Altro" e visualizzare il campo "altreCertificazioni"
 function checkOther(select) {
-    var altroLabel = document.getElementById('altreCertificazioniLabel');
-    var altro = document.getElementById('altreCertificazioni');
-    if (select.value === 'Altro') {
-      altroLabel.style.display = 'block';
-      altro.style.display = 'block';
-    } else {
-      altroLabel.style.display = 'none';
-      altro.style.display = 'none';
-    }
+  const altroLabel = select.closest('.competenzaLinguistica').querySelector('.altreCertificazioniLabel');
+  const altro = select.closest('.competenzaLinguistica').querySelector('.altreCertificazioni');
+  if (select.value === 'Altro') {
+    altroLabel.style.display = 'block';
+    altro.style.display = 'block';
+  } else {
+    altroLabel.style.display = 'none';
+    altro.style.display = 'none';
+  }
 }
 
-
-const newValue = Number((range.value - range.min) * 100 / (range.max - range.min));
-
+// Event listener per il cambio del range di voto
 range.addEventListener('input', function(){
-  let newValue = Number( (range.value - range.min) * 100 / (range.max - range.min) );
   rangeV.innerHTML = range.value;
+
+  // Ottieni il riferimento al campo con id=lode
+  let lodeField = document.getElementById('lode');
+
+  if(range.value == 100) {
+    // Abilita il campo e deseleziona la checkbox
+    lodeField.disabled = false;
+  } else {
+    // Disabilita il campo e deseleziona la checkbox
+    lodeField.checked = false;
+    lodeField.disabled = true;
+  }
 });
 
-
+// Simula un evento di cambio nella select della regione e della lingua al caricamento della pagina
 document.addEventListener('DOMContentLoaded', function() {
-  // Simula un evento di cambio nella select della regione al caricamento della pagina
   const event = new Event('change');
   regioneSelect.dispatchEvent(event);
-  provinciaSelect.querySelector('option[value="Bergamo"]').selected = true;
+  document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
+    linguaSelect.dispatchEvent(event);
+  });
+  //provinciaSelect.querySelector('option[value="Bergamo"]').selected = true;
+  document.querySelectorAll('.form-select[name="certificazioniLingua[]"]').forEach(function(certificazioniLinguaSelect) {
+    certificazioniLinguaSelect.querySelector('option[value="Nessuna"]').selected = true;
+  });
+  document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
+    linguaSelect.querySelector('option[value="Inglese"]').selected = true;
+  });
+  
+  loadCompetenze();
+  bloccaAltriCampi();
 });
+
+document.querySelector('.addExperienceBtn').addEventListener('click', function() {
+  // Clona il blocco per l'esperienza lavorativa
+  let container = document.getElementById('esperienzaLavorativaContainer');
+  let newExperience = container.querySelector('.esperienzaLavorativa').cloneNode(true);
+
+  // Aggiungi il nuovo blocco clonato al container
+  container.appendChild(newExperience);
+
+  // Mostra il pulsante "-" nel nuovo blocco clonato
+  let removeButton = newExperience.querySelector('.removeExperienceBtn');
+  removeButton.style.display = 'block';
+  removeButton.addEventListener('click', function() {
+    newExperience.remove();
+  });
+});
+
+// Assicurati che il primo pulsante "-" non sia visibile all'inizio
+document.querySelector('.removeExperienceBtn').style.display = 'none';
+
+document.querySelector('.addPercorsoBtn').addEventListener('click', function() {
+  // Clona il blocco per il percorso di studi universitario
+  let container = document.getElementById('percorsoStudiContainer');
+  let newPercorsoStudi = container.querySelector('.percorsoStudi').cloneNode(true);
+
+  // Aggiungi il nuovo blocco clonato al container
+  container.appendChild(newPercorsoStudi);
+
+  // Mostra il pulsante "-" nel nuovo blocco clonato
+  let removeButton = newPercorsoStudi.querySelector('.removePercorsoBtn');
+  removeButton.style.display = 'block';
+  removeButton.addEventListener('click', function() {
+    newPercorsoStudi.remove();
+  });
+  bloccaAltriCampi();
+});
+
+// Assicurati che il primo pulsante "-" non sia visibile all'inizio
+document.querySelector('.removePercorsoBtn').style.display = 'none';
+
+document.querySelector('.addCompetenzaBtn').addEventListener('click', function() {
+  // Clona il blocco per le competenze linguistiche
+  let container = document.querySelector('.competenzeLinguisticheContainer');
+  let newCompetenzaLinguistica = container.querySelector('.competenzaLinguistica').cloneNode(true);
+
+  // Aggiungi il nuovo blocco clonato al container
+  container.appendChild(newCompetenzaLinguistica);
+
+  // Mostra il pulsante "-" nel nuovo blocco clonato
+  let removeButton = newCompetenzaLinguistica.querySelector('.removeCompetenzaBtn');
+  removeButton.style.display = 'block';
+  removeButton.addEventListener('click', function() {
+    newCompetenzaLinguistica.remove();
+  });
+
+  // Aggiungi event listener per il cambiamento nella select della lingua
+  let linguaSelect = newCompetenzaLinguistica.querySelector('.form-select[name="lingua[]"]');
+  linguaSelect.addEventListener('change', function() {
+    const certificazioniLinguaSelect = this.closest('.competenzaLinguistica').querySelector('.form-select[name="certificazioniLingua[]"]');
+    aggiornaCertificazioniLinguaInBlocco(this, certificazioniLinguaSelect);
+    checkOther(this);
+  });
+
+  // Simula un evento di cambio per impostare i valori iniziali
+  linguaSelect.dispatchEvent(new Event('change'));
+});
+
+// Assicurati che il primo pulsante "-" non sia visibile all'inizio
+document.querySelector('.removeCompetenzaBtn').style.display = 'none';
+
+function loadCompetenze() {
+  var indirizzo = document.getElementById("indirizzo").value;
+
+  // Esegui una richiesta AJAX POST per ottenere le competenze tecniche in base all'indirizzo selezionato
+  var xhr = new XMLHttpRequest();
+  xhr.open("POST", "../php/getCompetenze.php", true);
+  xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+  xhr.onreadystatechange = function() {
+      if (xhr.readyState == 4 && xhr.status == 200) {
+          // Aggiorna il contenuto delle competenze tecniche
+          document.getElementById("competenzeContainer").innerHTML = xhr.responseText;
+      }
+  };
+  xhr.send("indirizzo=" + encodeURIComponent(indirizzo));
+}
+
+// Funzione per bloccare gli altri campi quando l'università è impostata su "Nessuna"
+function bloccaAltriCampi() {
+  const universitaSelects = document.querySelectorAll('.universita');
+
+  universitaSelects.forEach(function(select) {
+    const facoltaInput = select.closest('.percorsoStudi').querySelector('.facoltaUniversita');
+    const statusSelect = select.closest('.percorsoStudi').querySelector('.statusUniversita');
+      
+    if (select.value === 'Nessuna') {
+      facoltaInput.value = ''; // Resetta il valore
+      facoltaInput.setAttribute('readonly', 'readonly');
+      facoltaInput.removeAttribute('required');
+    
+      statusSelect.value = ''; // Resetta il valore
+      statusSelect.setAttribute('readonly', 'readonly');
+      statusSelect.removeAttribute('required');
+      statusSelect.disabled = true; // Disabilita la select dello status
+      }
+      else {
+      facoltaInput.removeAttribute('readonly');
+      facoltaInput.setAttribute('required', 'required');
+      
+      statusSelect.removeAttribute('readonly');
+      statusSelect.setAttribute('required', 'required');
+      statusSelect.disabled = false; // Abilita la select dello status
+    }
+
+  });
+}
