@@ -32,5 +32,8 @@ $RECYCLE.BIN/
 .ftpconfig
 sftp-config.json
 
+# Appunti locali
+Bug.txt
+
 # Dipendenze esterne eventuali (es. Composer)
 /vendor/

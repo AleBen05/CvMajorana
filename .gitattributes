@@ -24,4 +24,3 @@
 
 # Librerie di terze parti (escluse dalle statistiche linguistiche di GitHub)
 bootstrap/** linguist-vendored
-bootstrap_old/** linguist-vendored
