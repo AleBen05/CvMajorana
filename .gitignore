@@ -1,0 +1,36 @@
+# File di sistema operativo
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+.DS_Store
+._*
+$RECYCLE.BIN/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# Log e file temporanei
+*.log
+*.tmp
+*.bak
+*.orig
+
+# Variabili d'ambiente locali (per configurazioni future)
+.env
+.env.*
+!.env.example
+
+# File di servizio FTP / hosting
+.ftpquota
+.ftpconfig
+sftp-config.json
+
+# Dipendenze esterne eventuali (es. Composer)
+/vendor/

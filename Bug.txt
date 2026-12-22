@@ -1,0 +1,21 @@
+Se campo Altre Certificazioni Linguistiche viene lasciato vuoto, viene inserito Altro come certificazione
+
+modificaFormValidation.js was-validated dopo tutto mette tutti i campi verdi anche se sbagliati		--> Mette was-validated nelle classi di form
+
+Se percorso universitario == Nessuno lasciare percorso con nessuno o rimuovere campo??
+
+precomp.js vs test.js simula evento di cambio della lingua al posto che reimpostare tutto a mano
+
+possibile bug in modificaModulo.php hederlocation prima di aver inviato email x conferma 
+
+Pulsante annulla che non funziona nei moduli
+
+Aggiungere indirizzo su viewStudent tutti gli indirizzi
+
+Piccola modifica ad una grandezza del pulsante cambia password
+
+Finire la pagina di admin e bugfix di ajax
+
+Ajax sui moduli (Pesanti modifiche)
+
+Requisito di complessità password

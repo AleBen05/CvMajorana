@@ -1,0 +1,243 @@
+<?php
+session_start();
+if (!isset($_SESSION["user"]) || $_SESSION["user"] != "admin") {
+    header("location: ../login.php");
+    exit;
+}
+
+include "./config.php";
+
+$conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+if (!$conn) {
+    die("Connessione al database fallita: " . mysqli_connect_error());
+}
+?>
+
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
+  <title>CVMajorana</title>
+  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-width: 365px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar bg-body-tertiary">
+    <div class="container">
+      <div class="navbar-brand">
+        <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
+        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold;" style="cursor: pointer;">5@ Solutions</span>
+        <span class="d-none d-sm-inline"> - </span>
+        <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
+      </div>
+      <div>
+        <a class="btn btn-primary" href="./logout.php">Logout</a>
+        <a class="btn btn-primary" href="../index.html">Home</a>
+      </div>
+    </div>
+  </nav>
+  <div class="container">
+    <style>
+      .custom-col {
+        flex: 0 0 auto;
+        width: 1400px;
+        max-width: 100%;
+      }
+      .custom-side {
+        flex-grow: 1;
+      }
+    </style>
+    <div class="row">
+      <div class="col custom-side"></div>
+      <div class="col custom-col">
+        <div class="py-3"></div>
+        <div class="accordion">
+
+          </div>
+
+
+
+
+        </div>
+      </div>
+      <div class="col custom-side"></div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modificaModalCertificazioni" tabindex="-1" aria-labelledby="modificaModalCertificazioniLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modificaModalLabel">Modifica Certificazione</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" class="form-control" id="nomeCertificazioneInput" placeholder="Nuovo certificazione">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+          <button type="button" class="btn btn-primary" onclick="salvaModificheCertificazione()">Salva modifiche</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modificaModalUniversita" tabindex="-1" aria-labelledby="modificaModalUniversitaLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modificaModalLabel">Modifica Università</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" class="form-control" id="nomeUniversitaInput" placeholder="Nuova università">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+          <button type="button" class="btn btn-primary" onclick="salvaModificheUniversita()">Salva modifiche</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modificaModalLingue" tabindex="-1" aria-labelledby="modificaModalUniversitaLingue" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modificaModalLabel">Modifica Lingua</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" class="form-control" id="nomeLinguaInput" placeholder="Nuova lingua">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+          <button type="button" class="btn btn-primary" onclick="salvaModificheLingua()">Salva modifiche</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
+    <div id="liveToast" class="toast bg-success text-white" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="3000">
+      <div class="toast-header">
+        <strong class="me-auto">Successo</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+      <div class="toast-body">
+        Modifica salvata con successo
+      </div>
+    </div>
+  </div>
+
+  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../javascript/linkNavBar.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+
+    const toastLive = new bootstrap.Toast(document.getElementById('liveToast'));
+
+    var old;
+    var certificazioniModal = new bootstrap.Modal(document.getElementById('modificaModalCertificazioni'));
+    var universitaModal = new bootstrap.Modal(document.getElementById('modificaModalUniversita'));
+
+    document.addEventListener('DOMContentLoaded', function() {
+      aggiornaAccordation();
+    });
+
+    function apriModificaModalCertificazioni(nomeCertificazione) {
+        old = nomeCertificazione;
+        var input = document.getElementById('nomeCertificazioneInput');
+        input.value = nomeCertificazione;
+        certificazioniModal.show();
+    }
+
+    function apriModificaModalUniversita(nomeUniversita) {
+        old = nomeUniversita;
+        var input = document.getElementById('nomeUniversitaInput');
+        input.value = nomeUniversita;
+        universitaModal.show();
+    }
+
+    function salvaModificheCertificazione() {
+      var nomeCertificazione = $('#nomeCertificazioneInput').val();
+      var nomeCertificazioneOld = old;
+      $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: nomeCertificazioneOld })
+          .done(function(response) {
+            aggiornaAccordation();
+            toastLive.show();
+          })
+          .fail(function(xhr, status, error) {
+            console.log("false");
+          });
+          certificazioniModal.hide();
+          
+    }
+
+    function salvaModificheUniversita() {
+    var nomeUniversita = $('#nomeUniversitaInput').val();
+    var nomeUniversitaOld = old;
+    $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
+        .done(function(response) {
+          toastLive.show();
+          aggiornaAccordation();
+        })
+        .fail(function(xhr, status, error) {
+          console.log("false");
+        });
+        universitaModal.hide();
+        
+  }
+
+    function eliminaCertificazioni(nomeCertificazione) {
+      var nomeCertificazione = nomeCertificazione;
+      var nomeCertificazioneOld = "del";
+      $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: nomeCertificazioneOld })
+          .done(function(response) {
+            toastLive.show();
+          })
+          .fail(function(xhr, status, error) {
+            console.log("false");
+          });
+          certificazioniModal.hide();
+          aggiornaAccordation();
+    }
+
+    function eliminaUniversita(nomeUniversita) {
+    var nomeUniversita = nomeUniversita;
+    var nomeUniversitaOld = "del";
+    $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
+        .done(function(response) {
+          toastLive.show();
+        })
+        .fail(function(xhr, status, error) {
+          console.log("false");
+        });
+        universitaModal.hide();
+        aggiornaAccordation();
+    }
+
+    function aggiornaAccordation() {
+      $.ajax({
+          url: './aggiorna/aggiornaAccordation.php',
+          type: 'POST',
+          success: function(data) {
+              $('.accordion').html(data);
+          },
+          error: function(xhr, status, error) {
+              console.error('Errore durante il caricamento dei dati dell\'accordione:', error);
+          }
+      });
+    }
+
+
+
+  </script>
+</body>
+</html>
