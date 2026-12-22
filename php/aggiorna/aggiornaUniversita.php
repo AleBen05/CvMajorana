@@ -1,51 +1,63 @@
 <?php
-session_start();
-if (!isset($_SESSION["user"]) || $_SESSION["user"] != "admin") {
-    header("location: ../../login.php");
-    exit;
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../security.php';
+
+startSecureSession();
+if (!isset($_SESSION['user']) || $_SESSION['user'] !== 'admin') {
+    http_response_code(403);
+    exit('Accesso non consentito.');
 }
 
-include "../config.php";
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Metodo non consentito.');
+}
 
-$conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+requireValidCsrf(false);
+
+if (!isset($_POST['nomeUniversita'], $_POST['nomeUniversitaOld'])) {
+    http_response_code(400);
+    exit('Parametri mancanti.');
+}
+
+$nomeUniversita = trim((string)$_POST['nomeUniversita']);
+$nomeUniversitaOld = trim((string)$_POST['nomeUniversitaOld']);
+
+if ($nomeUniversita === '') {
+    http_response_code(400);
+    exit("Il nome dell'università non può essere vuoto.");
+}
+
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    die("Connessione al database fallita: " . mysqli_connect_error());
+    http_response_code(500);
+    exit('Connessione al database fallita.');
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    if (isset($_POST["nomeUniversita"]) && isset($_POST["nomeUniversitaOld"])) {
-        $nomeUniversita = $_POST["nomeUniversita"];
-        $nomeUniversitaOld = $_POST["nomeUniversitaOld"];
-        $nomeUniversita = mysqli_real_escape_string($conn, $nomeUniversita);
-        $nomeUniversitaOld = mysqli_real_escape_string($conn, $nomeUniversitaOld);
-        if($nomeUniversitaOld=="add")
-        {
-            $sql = "INSERT INTO universita (nomeUniversita) VALUES ('$nomeUniversita')";
-            if (mysqli_query($conn, $sql)) {
-                echo "Inserimento avvenuto con successo.";
-            } else {
-                echo "Errore durante l'inserimento': " . mysqli_error($conn);
-            }
-        }
-        else
-            if($nomeUniversitaOld=="del")
-            {
-                $sql = "DELETE FROM universita WHERE `nomeUniversita` = '$nomeUniversita'";
-                if (mysqli_query($conn, $sql)) {
-                    echo "Cancellazione avvenuta con successo.";
-                } else {
-                    echo "Errore durante la cancellazione: " . mysqli_error($conn);
-                }
-            }
-            else
-            {
-                $sql = "UPDATE universita SET nomeUniversita = '$nomeUniversita' WHERE nomeUniversita = '$nomeUniversitaOld'";
-                if (mysqli_query($conn, $sql)) {
-                    echo "Modifica avvenuta con successo.";
-                } else {
-                    echo "Errore durante la modifica: " . mysqli_error($conn);
-                }
-            }
-    }
+if ($nomeUniversitaOld === 'add') {
+    $stmt = $conn->prepare('INSERT INTO universita (nomeUniversita) VALUES (?)');
+    $stmt->bind_param('s', $nomeUniversita);
+    $ok = $stmt->execute();
+    $msg = $ok ? 'Inserimento avvenuto con successo.' : "Errore durante l'inserimento.";
+} elseif ($nomeUniversitaOld === 'del') {
+    $stmt = $conn->prepare('DELETE FROM universita WHERE nomeUniversita = ?');
+    $stmt->bind_param('s', $nomeUniversita);
+    $ok = $stmt->execute();
+    $msg = $ok ? 'Cancellazione avvenuta con successo.' : 'Errore durante la cancellazione.';
+} else {
+    $stmt = $conn->prepare('UPDATE universita SET nomeUniversita = ? WHERE nomeUniversita = ?');
+    $stmt->bind_param('ss', $nomeUniversita, $nomeUniversitaOld);
+    $ok = $stmt->execute();
+    $msg = $ok ? 'Modifica avvenuta con successo.' : 'Errore durante la modifica.';
 }
-?>
+
+$stmt->close();
+mysqli_close($conn);
+
+if (!$ok) {
+    http_response_code(500);
+}
+echo $msg;

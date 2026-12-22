@@ -1,32 +1,63 @@
 <?php
-    include "./config.php";
-    $conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
-    if (!$conn) {
-        die("Connessione al database fallita: " . mysqli_connect_error());
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
+
+startSecureSession();
+
+if (!isset($_SESSION['user']) || $_SESSION['user'] === 'admin') {
+    http_response_code(401);
+    exit('Sessione non valida.');
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Metodo non consentito.');
+}
+
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
+if (!$conn) {
+    http_response_code(500);
+    exit('Connessione al database fallita.');
+}
+
+$indirizzo = trim((string)($_POST['indirizzo'] ?? ''));
+// Usa sempre l'email dalla sessione autenticata (impedisce IDOR)
+$email = (string)$_SESSION['user'];
+
+$stmtp = $conn->prepare('SELECT nomeCompetenza FROM possiede WHERE email = ?');
+$stmtp->bind_param('s', $email);
+$stmtp->execute();
+$resultp = $stmtp->get_result();
+$competenzeUtente = [];
+if ($resultp) {
+    while ($rowp = $resultp->fetch_assoc()) {
+        $competenzeUtente[] = $rowp['nomeCompetenza'];
     }
+}
+$stmtp->close();
 
-    $indirizzo = mysqli_real_escape_string($conn, $_POST['indirizzo']);
-    $email = mysqli_real_escape_string($conn, $_POST['email']);
+$stmt = $conn->prepare('SELECT nomeCompetenza, descrizioneCompetenza FROM competenze WHERE nomeIndirizzo = ?');
+$stmt->bind_param('s', $indirizzo);
+$stmt->execute();
+$result = $stmt->get_result();
 
-    $sqlp = "SELECT nomeCompetenza FROM possiede WHERE email = '$email'";
-    $resultp = mysqli_query($conn, $sqlp);
-    $certificazioniUtente = [];
-    while ($rowp = mysqli_fetch_array($resultp, MYSQLI_ASSOC)) {
-        $certificazioniUtente[] = $rowp['nomeCompetenza'];
-    }
-
-    // Modifica la query per selezionare le competenze in base all'indirizzo
-    $sql = "SELECT nomeCompetenza, descrizioneCompetenza 
-            FROM competenze 
-            WHERE nomeIndirizzo = '$indirizzo'";
-            
-    $result = mysqli_query($conn, $sql);
-    $cont = 0;
-    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+$cont = 0;
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $nomeRaw = $row['nomeCompetenza'];
+        $nome = e($nomeRaw);
+        $desc = e($row['descrizioneCompetenza']);
+        $checked = in_array($nomeRaw, $competenzeUtente, true) ? ' checked' : '';
         echo "<div class=\"form-check\">";
-        echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$row['nomeCompetenza']}\" id=\"competenza$cont\" name=\"competenze[]\""; if(in_array($row['nomeCompetenza'], $certificazioniUtente)) echo " checked"; echo ">";
-        echo "<label class=\"form-check-label\" for=\"competenza$cont\">{$row['descrizioneCompetenza']}</label>";
+        echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$nome}\" id=\"competenza{$cont}\" name=\"competenze[]\"{$checked}>";
+        echo "<label class=\"form-check-label\" for=\"competenza{$cont}\">{$desc}</label>";
         echo "</div>";
         $cont++;
     }
-?>
+}
+
+$stmt->close();
+mysqli_close($conn);

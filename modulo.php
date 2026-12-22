@@ -1,35 +1,41 @@
 <?php
-$emailToken = $_GET["token"];
+require_once __DIR__ . '/php/config.php';
+require_once __DIR__ . '/php/security.php';
 
-if (/*!empty($emailToken)*/true) {
-    include "./php/config.php";
+startSecureSession();
 
-    $conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
-    if (!$conn) {
-        die("Connessione al database fallita: " . mysqli_connect_error());
-    }
+$emailToken = trim((string)($_GET['token'] ?? ''));
 
-    $sql = "SELECT email FROM studenti WHERE emailToken='$emailToken'";
-    
-    $result = mysqli_query($conn, $sql);
-    
-    if ($result) {
-        if (mysqli_num_rows($result) > 0) {
-            $row = mysqli_fetch_assoc($result);
-            $email = $row['email'];
-            //mysqli_close($conn);
-        } else {
-            mysqli_close($conn);
-            header("location: ../registration.html");
-            exit;
-        }
-    } else {
-        echo "Errore nella query: " . mysqli_error($conn);
-    }
-} else {
-    header("location: ../registration.html");
+if ($emailToken === '') {
+    header('Location: ./registration.html');
     exit;
 }
+
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
+if (!$conn) {
+    http_response_code(500);
+    exit('Connessione al database fallita.');
+}
+
+$stmt = $conn->prepare('SELECT email FROM studenti WHERE emailToken = ? LIMIT 1');
+if (!$stmt) {
+    mysqli_close($conn);
+    http_response_code(500);
+    exit('Errore interno del server.');
+}
+$stmt->bind_param('s', $emailToken);
+$stmt->execute();
+$result = $stmt->get_result();
+$row = $result ? $result->fetch_assoc() : null;
+$stmt->close();
+
+if (!$row) {
+    mysqli_close($conn);
+    header('Location: ./registration.html');
+    exit;
+}
+
+$email = $row['email'];
 ?>
 
 
@@ -80,6 +86,8 @@ if (/*!empty($emailToken)*/true) {
     <div class="row">
       <div class="col custom-side"></div>
       <form class="col custom-col needs-validation" novalidate action="./php/salvaModulo.php" method="POST">
+        <?php echo csrfField(); ?>
+        <input type="hidden" name="token" value="<?php echo e($emailToken); ?>">
         <div class="py-3"></div>
 
         <div class="row">
@@ -87,7 +95,7 @@ if (/*!empty($emailToken)*/true) {
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Email scolastica</label>
-              <input type="email" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="name@majorana.org" value="<?php echo $email; ?>" required readonly>
+              <input type="email" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="name@majorana.org" value="<?php echo e($email); ?>" required readonly>
 
             </div>
           </div>
@@ -216,9 +224,9 @@ if (/*!empty($emailToken)*/true) {
 
                     $sql="SELECT nomeIndirizzo FROM indirizzi";    
                     $result = mysqli_query($conn, $sql);
-                    while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
-                    {
-                      echo "<option value=\"{$row['nomeIndirizzo']}\">{$row['nomeIndirizzo']}</option>";
+                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                      $val = e($row['nomeIndirizzo']);
+                      echo "<option value=\"{$val}\">{$val}</option>";
                     }
                   
                   ?>
@@ -290,22 +298,21 @@ if (/*!empty($emailToken)*/true) {
                   <?php
                       $sql="SELECT nomeCertificazione FROM certificazioniTecniche";    
                       $result = mysqli_query($conn, $sql);
-                      $cont=1;
-                      $id=0;
-                      if(mysqli_num_rows($result)%2==0)
-                        $riga=mysqli_num_rows($result)/2;
-                      else
-                        $riga=mysqli_num_rows($result)/2+1;
+                      $totalCert = $result ? mysqli_num_rows($result) : 0;
+                      $riga = (int)ceil($totalCert / 2);
+                      $cont = 1;
+                      $id = 0;
 
-                      
-                      while(($row=mysqli_fetch_array($result, MYSQLI_ASSOC)) && ($cont<=$riga))
-                      {
-                          echo "<div class=\"form-check\">";
-                          echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$row['nomeCertificazione']}\" id=\"certificazione$id\" name=\"certificazione[]\">";
-                          echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$row['nomeCertificazione']}</label>";
-                          echo "</div>";
-                          $cont++;
-                          $id++;
+                      if ($result && $totalCert > 0) {
+                          while (($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) && ($cont <= $riga)) {
+                              $cert = e($row['nomeCertificazione']);
+                              echo "<div class=\"form-check\">";
+                              echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\">";
+                              echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
+                              echo "</div>";
+                              $cont++;
+                              $id++;
+                          }
                       }
                       
                   ?>
@@ -316,14 +323,16 @@ if (/*!empty($emailToken)*/true) {
           <div class="col">
             <div class="py-2">
               <?php
-                mysqli_data_seek($result, $riga);
-                while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
-                {
-                    echo "<div class=\"form-check\">";
-                    echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$row['nomeCertificazione']}\" id=\"certificazione$id\" name=\"certificazione[]\">";
-                    echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$row['nomeCertificazione']}</label>";
-                    echo "</div>";
-                    $id++;
+                if ($result && $totalCert > $riga) {
+                    mysqli_data_seek($result, $riga);
+                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                        $cert = e($row['nomeCertificazione']);
+                        echo "<div class=\"form-check\">";
+                        echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\">";
+                        echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
+                        echo "</div>";
+                        $id++;
+                    }
                 }
               ?>
             </div>
@@ -349,7 +358,8 @@ if (/*!empty($emailToken)*/true) {
                           $sql = "SELECT nomeLingua FROM lingue";    
                           $result = mysqli_query($conn, $sql);
                           while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-                            echo "<option value=\"{$row['nomeLingua']}\">{$row['nomeLingua']}</option>";
+                            $linguaVal = e($row['nomeLingua']);
+                            echo "<option value=\"{$linguaVal}\">{$linguaVal}</option>";
                           }
                         ?>
 
@@ -465,9 +475,9 @@ if (/*!empty($emailToken)*/true) {
                         <?php
                           $sql="SELECT nomeUniversita FROM universita";    
                           $result = mysqli_query($conn, $sql);
-                          while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
-                          {
-                            echo "<option value=\"{$row['nomeUniversita']}\">{$row['nomeUniversita']}</option>";
+                          while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                            $uniVal = e($row['nomeUniversita']);
+                            echo "<option value=\"{$uniVal}\">{$uniVal}</option>";
                           }
                         ?>
                       </select>
@@ -519,7 +529,7 @@ if (/*!empty($emailToken)*/true) {
         </div>
         <div class="py-3"></div>
 
-      </div>
+      </form>
       
       <div class="col custom-side"></div>
     </div>

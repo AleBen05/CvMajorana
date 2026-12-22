@@ -1,8 +1,9 @@
 <?php
-    session_start();
-    if(isset($_SESSION["user"]))
-    {
-        header("location: ./php/privato.php");
+    require_once __DIR__ . '/php/security.php';
+    startSecureSession();
+    if (isset($_SESSION['user'])) {
+        header('Location: ' . ($_SESSION['user'] === 'admin' ? './php/admin.php' : './php/privato.php'));
+        exit;
     }
 ?>
 
@@ -57,6 +58,7 @@
 
         <h1 class="text-center mt-3">CVMajorana - Login</h1>
         <form id="loginForm" class="border border-2 p-3 needs-validation" novalidate>
+          <?php echo csrfField(); ?>
           <div class="py-2">
             <label class="form-label">Email</label>
             <input type="text" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="@majorana.org" required>
@@ -98,17 +100,10 @@
               $('#emailScolastica').addClass('is-valid').removeClass('is-invalid');
               window.location.href = response.redirectUrl;
             } else {
-              if (response.userExists) {
-                $('#emailScolastica').addClass('is-valid').removeClass('is-invalid');
-                $('#password').addClass('is-invalid');
-                $('#passwordFeedback').text(response.message).show();
-                $('#emailFeedback').hide();
-              } else {
-                $('#emailScolastica').addClass('is-invalid').removeClass('is-valid');
-                $('#password').addClass('is-invalid');
-                $('#emailFeedback').text(response.message).show();
-                $('#passwordFeedback').hide();
-              }
+              $('#emailScolastica').addClass('is-invalid').removeClass('is-valid');
+              $('#password').addClass('is-invalid');
+              $('#passwordFeedback').text(response.message || 'Credenziali non corrette.').show();
+              $('#emailFeedback').hide();
             }
           },
           error: function() {

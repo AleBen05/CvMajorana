@@ -1,24 +1,45 @@
 <?php
-include "./config.php";
-$conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Metodo non consentito.');
+}
+
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    die("Connessione al database fallita: " . mysqli_connect_error());
+    http_response_code(500);
+    exit('Connessione al database fallita.');
 }
 
-$indirizzo = mysqli_real_escape_string($conn, $_POST['indirizzo']);
+$indirizzo = trim((string)($_POST['indirizzo'] ?? ''));
 
-// Modifica la query per selezionare le competenze in base all'indirizzo
-$sql = "SELECT nomeCompetenza, descrizioneCompetenza 
-        FROM competenze 
-        WHERE nomeIndirizzo = '$indirizzo'";
-        
-$result = mysqli_query($conn, $sql);
+$stmt = $conn->prepare('SELECT nomeCompetenza, descrizioneCompetenza FROM competenze WHERE nomeIndirizzo = ?');
+if (!$stmt) {
+    mysqli_close($conn);
+    http_response_code(500);
+    exit('Errore interno del server.');
+}
+$stmt->bind_param('s', $indirizzo);
+$stmt->execute();
+$result = $stmt->get_result();
+
 $cont = 0;
-while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-    echo "<div class=\"form-check\">";
-    echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$row['nomeCompetenza']}\" id=\"competenza$cont\" name=\"competenze[]\">";
-    echo "<label class=\"form-check-label\" for=\"competenza$cont\">{$row['descrizioneCompetenza']}</label>";
-    echo "</div>";
-    $cont++;
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $nome = e($row['nomeCompetenza']);
+        $desc = e($row['descrizioneCompetenza']);
+        echo "<div class=\"form-check\">";
+        echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$nome}\" id=\"competenza{$cont}\" name=\"competenze[]\">";
+        echo "<label class=\"form-check-label\" for=\"competenza{$cont}\">{$desc}</label>";
+        echo "</div>";
+        $cont++;
+    }
 }
-?>
+
+$stmt->close();
+mysqli_close($conn);

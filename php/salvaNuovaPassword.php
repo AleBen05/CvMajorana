@@ -1,53 +1,91 @@
 <?php
-    session_start();
-    if (!isset($_SESSION["user"])) {
-        header("location: ../login.php");
-        exit;
-    } else if ($_SESSION["user"] == "admin") {
-        header("location: ./admin.php");
-        exit;
-    }
 
-    include "./config.php";
+declare(strict_types=1);
 
-    $conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
-    if (!$conn) {
-        echo "Connessione al database fallita";
-        die();
-    }
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
 
-    $oldPassword = md5($_POST["oldPassword"]);
-    $newPassword = md5($_POST["newPassword"]);
-    $confermaPassword = md5($_POST["confermaPassword"]);
+startSecureSession();
+header('Content-Type: application/json; charset=UTF-8');
 
-    // Query per ottenere la password attuale dell'utente
-    $sql = "SELECT password FROM studenti WHERE email='{$_SESSION["user"]}'";
-    $result = mysqli_query($conn, $sql);
+if (!isset($_SESSION['user']) || $_SESSION['user'] === 'admin') {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Sessione non valida. Effettua nuovamente il login.']);
+    exit;
+}
 
-    if ($result && mysqli_num_rows($result) > 0) {
-        $row = mysqli_fetch_assoc($result);
-        $password = $row["password"];  // Ottiene la password attuale
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Metodo non consentito.']);
+    exit;
+}
 
-        // Verifica che la vecchia password sia corretta e che la nuova password e la conferma coincidano
-        if ($password == $oldPassword) {
-            if ($newPassword == $confermaPassword) {
-                // Query per aggiornare la password
-                $sql = "UPDATE studenti SET password='$newPassword' WHERE email='{$_SESSION["user"]}'";
+requireValidCsrf(true);
 
-                if (mysqli_query($conn, $sql)) {
-                    echo json_encode(["success" => true, "message" => "Password cambiata con successo!"]);
-                } else {
-                    echo json_encode(["success" => false, "message" => "Errore durante il cambio password: " . mysqli_error($conn)]);
-                }
-            } else {
-                echo json_encode(["success" => false, "message" => "Le nuove password non coincidono."]);
-            }
-        } else {
-            echo json_encode(["success" => false, "message" => "La vecchia password non è corretta."]);
-        }
-    } else {
-        echo json_encode(["success" => false, "message" => "Errore durante la verifica della password attuale."]);
-    }
+$oldPassword = (string)($_POST['oldPassword'] ?? '');
+$newPassword = (string)($_POST['newPassword'] ?? '');
+$confermaPassword = (string)($_POST['confermaPassword'] ?? '');
 
+if ($newPassword !== $confermaPassword) {
+    echo json_encode(['success' => false, 'message' => 'Le nuove password non coincidono.']);
+    exit;
+}
+
+if (!isValidPassword($newPassword)) {
+    echo json_encode(['success' => false, 'message' => 'La nuova password deve avere almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio.']);
+    exit;
+}
+
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
+if (!$conn) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Connessione al database fallita.']);
+    exit;
+}
+
+$email = (string)$_SESSION['user'];
+$stmt = $conn->prepare('SELECT password FROM studenti WHERE email = ? LIMIT 1');
+if (!$stmt) {
     mysqli_close($conn);
-?>
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Errore interno del server.']);
+    exit;
+}
+$stmt->bind_param('s', $email);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+if (!$row) {
+    mysqli_close($conn);
+    echo json_encode(['success' => false, 'message' => 'Errore durante la verifica della password attuale.']);
+    exit;
+}
+
+if (!verifyPasswordWithLegacyUpgrade($conn, $email, $oldPassword, $row['password'])) {
+    mysqli_close($conn);
+    echo json_encode(['success' => false, 'message' => 'La vecchia password non è corretta.']);
+    exit;
+}
+
+$newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+$updStmt = $conn->prepare('UPDATE studenti SET password = ? WHERE email = ?');
+if (!$updStmt) {
+    mysqli_close($conn);
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Errore durante il cambio password.']);
+    exit;
+}
+$updStmt->bind_param('ss', $newHash, $email);
+$ok = $updStmt->execute();
+$updStmt->close();
+mysqli_close($conn);
+
+if ($ok) {
+    session_regenerate_id(true);
+    echo json_encode(['success' => true, 'message' => 'Password cambiata con successo!']);
+} else {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Errore durante il cambio password.']);
+}
+exit;

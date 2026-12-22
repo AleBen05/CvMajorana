@@ -1,29 +1,40 @@
 <?php
-$emailToken=$_GET['token'];
 
-include "./config.php";
+declare(strict_types=1);
 
-$conn=mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
-if(!$conn)
-{
-    echo "Connessione al database fallita";
-    die();
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
+
+$emailToken = trim((string)($_GET['token'] ?? ''));
+
+if ($emailToken === '') {
+    http_response_code(400);
+    exit('Token di verifica mancante.');
 }
 
-$sql="UPDATE studenti SET emailToken='' WHERE emailToken='$emailToken';";
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
+if (!$conn) {
+    http_response_code(500);
+    exit('Connessione al database fallita.');
+}
 
-
-if(mysqli_query($conn,$sql))
-{
+$stmt = $conn->prepare("UPDATE studenti SET emailToken = '' WHERE emailToken = ?");
+if (!$stmt) {
     mysqli_close($conn);
-}
-else
-{
-    mysqli_close($conn);
-    echo"Errore, registrazione non effettuata";
-    die();
+    http_response_code(500);
+    exit('Errore interno del server.');
 }
 
+$stmt->bind_param('s', $emailToken);
+$ok = $stmt->execute();
+$affected = $stmt->affected_rows;
+$stmt->close();
+mysqli_close($conn);
+
+if (!$ok || $affected !== 1) {
+    http_response_code(400);
+    exit('Token di verifica non valido o già utilizzato.');
+}
 ?>
 
 <!doctype html>
@@ -47,7 +58,7 @@ else
     <div class="container">
       <div class="navbar-brand">
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold;" style="cursor: pointer;">5@ Solutions</span>
+        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span class="" id="home">CVMajorana</span>
       </div>

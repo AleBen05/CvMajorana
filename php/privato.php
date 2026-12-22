@@ -1,29 +1,36 @@
 <?php
-  session_start();
-  if(!isset($_SESSION["user"]))
-  {
-      header("location: ../login.php");
+  require_once __DIR__ . '/config.php';
+  require_once __DIR__ . '/security.php';
+
+  startSecureSession();
+  if (!isset($_SESSION['user'])) {
+      header('Location: ../login.php');
       exit;
   }
-  else if($_SESSION["user"]=="admin")
-  {
-    header("location: ./admin.php");
-    exit;
+  if ($_SESSION['user'] === 'admin') {
+      header('Location: ./admin.php');
+      exit;
   }
 
-  include "./config.php";
-
-  $conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+  $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
   if (!$conn) {
-      die("Connessione al database fallita: " . mysqli_connect_error());
+      http_response_code(500);
+      exit('Connessione al database fallita.');
   }
 
-  $sql = "SELECT * FROM studenti WHERE email='{$_SESSION["user"]}'";
-  $result = mysqli_query($conn, $sql);
+  $stmt = $conn->prepare('SELECT email, emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode FROM studenti WHERE email = ? LIMIT 1');
+  if (!$stmt) {
+      mysqli_close($conn);
+      http_response_code(500);
+      exit('Errore interno del server.');
+  }
+  $stmt->bind_param('s', $_SESSION['user']);
+  $stmt->execute();
+  $result = $stmt->get_result();
 
-  if ($result && mysqli_num_rows($result) > 0) {
-      $row = mysqli_fetch_assoc($result);
-      // Recupera i dati dal risultato della query
+  if ($result && $result->num_rows > 0) {
+      $row = $result->fetch_assoc();
+      $stmt->close();
       $email = $row['email'];
       $emailPersonale = $row['emailPersonale'];
       $nome = $row['nome'];
@@ -35,10 +42,10 @@
       $indirizzo = $row['indirizzoScolastico'];
       $votoUscita = $row['votoMaturita'];
       $lode = $row['lode'];
-
   } else {
+      $stmt->close();
       mysqli_close($conn);
-      header("location: ../login.php");
+      header('Location: ../login.php');
       exit;
   }
 ?>
@@ -77,7 +84,7 @@
               <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"></path>
               <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"></path>
             </svg>
-              <?php echo $nome; ?>
+              <?php echo e($nome); ?>
           </button>
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="./cambiaPassword.php">Cambia password</a></li>
@@ -107,6 +114,7 @@
     <div class="row">
       <div class="col custom-side"></div>
       <form class="col custom-col needs-validation" novalidate action="../php/modificaModulo.php" method="POST">
+        <?php echo csrfField(); ?>
         <div class="py-3"></div>
 
         <div class="row">
@@ -114,14 +122,14 @@
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Email scolastica</label>
-              <input type="email" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="name@majorana.org" value="<?php echo $email; ?>" required readonly>
+              <input type="email" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="name@majorana.org" value="<?php echo e($email); ?>" required readonly>
               <div class="invalid-feedback" id="emailScolasticaFeedback">L'email personale deve essere diversa da quella scolastica</div>
             </div>
           </div>
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Email di contatto</label>
-              <input type="email" class="form-control" id="emailPersonale" name="emailPersonale" placeholder="name@example.com" value="<?php echo $emailPersonale; ?>" required>
+              <input type="email" class="form-control" id="emailPersonale" name="emailPersonale" placeholder="name@example.com" value="<?php echo e($emailPersonale); ?>" required>
               <div class="invalid-feedback" id="emailPersonaleFeedback">L'email personale deve essere diversa da quella scolastica</div>
             </div>
           </div>
@@ -136,14 +144,14 @@
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Nome</label>
-              <input type="text" class="form-control" id="nome" name="nome" placeholder="Nome" value="<?php echo $nome; ?>" required>
+              <input type="text" class="form-control" id="nome" name="nome" placeholder="Nome" value="<?php echo e($nome); ?>" required>
             </div>
 
           </div>
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Cognome</label>
-              <input type="text" class="form-control" id="cognome" name="cognome" placeholder="Cognome" value="<?php echo $cognome; ?>" required>
+              <input type="text" class="form-control" id="cognome" name="cognome" placeholder="Cognome" value="<?php echo e($cognome); ?>" required>
             </div>
           </div>
         </div>
@@ -197,7 +205,7 @@
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Data di nascita</label>
-              <input type="date" class="form-control" id="dataNascita" name="dataNascita" value="<?php echo $dataNascita; ?>" required>
+              <input type="date" class="form-control" id="dataNascita" name="dataNascita" value="<?php echo e($dataNascita); ?>" required>
               <div class="invalid-feedback" id="dataNascitaFeedback">Inserire la data di nascita corretta</div>
             </div>
 
@@ -205,7 +213,7 @@
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Telefono</label>
-              <input type="text" class="form-control" id="telefono" name="telefono" placeholder="+39" value="<?php echo $telefono; ?>">
+              <input type="text" class="form-control" id="telefono" name="telefono" placeholder="+39" value="<?php echo e($telefono); ?>">
             </div>
           </div>
         </div>
@@ -223,9 +231,9 @@
 
                     $sql="SELECT nomeIndirizzo FROM indirizzi";    
                     $result = mysqli_query($conn, $sql);
-                    while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
-                    {
-                      echo "<option value=\"{$row['nomeIndirizzo']}\">{$row['nomeIndirizzo']}</option>";
+                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                      $indVal = e($row['nomeIndirizzo']);
+                      echo "<option value=\"{$indVal}\">{$indVal}</option>";
                     }
                   
                   ?>
@@ -249,10 +257,10 @@
                   <div class="range-wrap">
                     <div class="row">
                       <div class="col-10">
-                        <input type="range" class="form-range" name="votoUscita" id="votoUscita" min="60" max="100" step="1" value="<?php echo $votoUscita; ?>">
+                        <input type="range" class="form-range" name="votoUscita" id="votoUscita" min="60" max="100" step="1" value="<?php echo e($votoUscita); ?>">
                       </div>
                       <div class="col-2">
-                        <div class="range-value" id="rangeV"><?php echo $votoUscita; ?></div>
+                        <div class="range-value" id="rangeV"><?php echo e($votoUscita); ?></div>
                       </div>
                     </div>
 
@@ -296,31 +304,35 @@
             <div class="py-2">
               <div>
                   <?php
-                      $sqlp = "SELECT nomeCertificazione FROM ha WHERE email = '$email'";
-                      $resultp = mysqli_query($conn, $sqlp);
+                      $stmtp = $conn->prepare('SELECT nomeCertificazione FROM ha WHERE email = ?');
+                      $stmtp->bind_param('s', $email);
+                      $stmtp->execute();
+                      $resultp = $stmtp->get_result();
                       $certificazioniUtente = [];
-                      while ($rowp = mysqli_fetch_array($resultp, MYSQLI_ASSOC)) {
+                      while ($rowp = $resultp->fetch_assoc()) {
                           $certificazioniUtente[] = $rowp['nomeCertificazione'];
                       }
+                      $stmtp->close();
                       
-                      $sql="SELECT nomeCertificazione FROM certificazioniTecniche";    
+                      $sql = "SELECT nomeCertificazione FROM certificazioniTecniche";    
                       $result = mysqli_query($conn, $sql);
-                      $cont=1;
-                      $id=0;
-                      if(mysqli_num_rows($result)%2==0)
-                        $riga=mysqli_num_rows($result)/2;
-                      else
-                        $riga=mysqli_num_rows($result)/2+1;
+                      $totalCert = $result ? mysqli_num_rows($result) : 0;
+                      $riga = (int)ceil($totalCert / 2);
+                      $cont = 1;
+                      $id = 0;
 
-                      
-                      while(($row=mysqli_fetch_array($result, MYSQLI_ASSOC)) && ($cont<=$riga))
-                      {
-                          echo "<div class=\"form-check\">";
-                          echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$row['nomeCertificazione']}\" id=\"certificazione$id\" name=\"certificazione[]\""; if(in_array($row['nomeCertificazione'], $certificazioniUtente)) echo " checked"; echo ">";
-                          echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$row['nomeCertificazione']}</label>";
-                          echo "</div>";
-                          $cont++;
-                          $id++;
+                      if ($result && $totalCert > 0) {
+                          while (($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) && ($cont <= $riga)) {
+                              $certRaw = $row['nomeCertificazione'];
+                              $cert = e($certRaw);
+                              $checked = in_array($certRaw, $certificazioniUtente, true) ? ' checked' : '';
+                              echo "<div class=\"form-check\">";
+                              echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\"{$checked}>";
+                              echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
+                              echo "</div>";
+                              $cont++;
+                              $id++;
+                          }
                       }
                       
                   ?>
@@ -331,13 +343,17 @@
           <div class="col">
             <div class="py-2">
               <?php
-                while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
-                {
-                    echo "<div class=\"form-check\">";
-                    echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$row['nomeCertificazione']}\" id=\"certificazione$id\" name=\"certificazione[]\""; if(in_array($row['nomeCertificazione'], $certificazioniUtente)) echo "checked"; echo ">";
-                    echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$row['nomeCertificazione']}</label>";
-                    echo "</div>";
-                    $id++;
+                if ($result && $totalCert > $riga) {
+                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                        $certRaw = $row['nomeCertificazione'];
+                        $cert = e($certRaw);
+                        $checked = in_array($certRaw, $certificazioniUtente, true) ? ' checked' : '';
+                        echo "<div class=\"form-check\">";
+                        echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\"{$checked}>";
+                        echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
+                        echo "</div>";
+                        $id++;
+                    }
                 }
               ?>
             </div>
@@ -351,26 +367,30 @@
           <h5>Competenze linguistiche</h5>
           <div class="competenzeLinguisticheContainer">
           <?php
-            $sql = "SELECT * FROM parla WHERE email = '$email'";
-                
-            $result = mysqli_query($conn, $sql);
+            $stmt = $conn->prepare('SELECT * FROM parla WHERE email = ?');
+            $stmt->bind_param('s', $email);
+            $stmt->execute();
+            $result = $stmt->get_result();
 
-            if (mysqli_num_rows($result) > 0)
-              while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
+            if ($result && $result->num_rows > 0)
+              while ($row = $result->fetch_assoc())
               {
+                $certLinguaEsc = e($row['certificazioni']);
                 echo "
                   <div class=\"row competenzaLinguistica\">
                     <div class=\"row\">
                       <div class=\"col\">
                         <div class=\"py-2\">
-                          <label class=\"form-label\" style=\"font-weight: bold;\">Lingua</label required>
+                          <label class=\"form-label\" style=\"font-weight: bold;\">Lingua</label>
                           <div>
                             <select class=\"form-select lingua\" name=\"lingua[]\">";
                               
                                 $sqll = "SELECT nomeLingua FROM lingue";    
                                 $resultl = mysqli_query($conn, $sqll);
                                 while ($rowl = mysqli_fetch_array($resultl, MYSQLI_ASSOC)) {
-                                  echo "<option value=\"{$rowl['nomeLingua']}\" "; if($row['nomeLingua']==$rowl['nomeLingua']) echo "selected"; echo ">{$rowl['nomeLingua']}</option>";
+                                  $linguaEsc = e($rowl['nomeLingua']);
+                                  $selected = ($row['nomeLingua'] === $rowl['nomeLingua']) ? 'selected' : '';
+                                  echo "<option value=\"{$linguaEsc}\" {$selected}>{$linguaEsc}</option>";
                                 }
                               
                 echo "
@@ -383,10 +403,10 @@
                           <label class=\"form-label\" style=\"font-weight: bold;\">Livello</label>
                           <div>
                             <select class=\"form-select livello\" name=\"livello[]\" required>
-                              <option value=\"Principiante\" "; if($row['livello']=="Principiante") echo "selected"; echo ">Principiante</option>
-                              <option value=\"Intermedio\" "; if($row['livello']=="Intermedio") echo "selected"; echo ">Intermedio</option>
-                              <option value=\"Avanzato\" "; if($row['livello']=="Avanzato") echo "selected"; echo ">Avanzato</option>
-                              <option value=\"Madrelingua\" "; if($row['livello']=="Madrelingua") echo "selected"; echo ">Madrelingua</option>
+                              <option value=\"Principiante\" " . ($row['livello'] === 'Principiante' ? 'selected' : '') . ">Principiante</option>
+                              <option value=\"Intermedio\" " . ($row['livello'] === 'Intermedio' ? 'selected' : '') . ">Intermedio</option>
+                              <option value=\"Avanzato\" " . ($row['livello'] === 'Avanzato' ? 'selected' : '') . ">Avanzato</option>
+                              <option value=\"Madrelingua\" " . ($row['livello'] === 'Madrelingua' ? 'selected' : '') . ">Madrelingua</option>
                             </select>
                           </div>
                         </div>
@@ -399,13 +419,7 @@
                           <label class=\"form-label\" style=\"font-weight: bold;\">Certificazioni</label>
                           <div id=\"myForm\">
                             <select class=\"form-select certificazioniLingua\" name=\"certificazioniLingua[]\" onchange=\"checkOther(this)\" required>";
-                              echo "<option value=\"{$row['certificazioni']}\" selected>{$row['certificazioni']}</option>";
-                              /*$sqll = "SELECT nomeCertificazione FROM certificazioniLingua WHERE nomeLingua='{$row['nomeLingua']}'";   
-                              $resultl = mysqli_query($conn, $sqll);
-                              while ($rowl = mysqli_fetch_array($resultl, MYSQLI_ASSOC)) {
-                                echo "<option value=\"{$rowl['nomeCertificazione']}\" "; if($row['certificazioni']==$rowl['nomeCertificazione']) echo "selected"; echo ">{$rowl['nomeCertificazione']}</option>";
-                              }*/
-
+                              echo "<option value=\"{$certLinguaEsc}\" selected>{$certLinguaEsc}</option>";
                 echo "
                               
                             </select>
@@ -415,7 +429,7 @@
                       <div class=\"col\">
                         <div class=\"py-2\">
                           <label class=\"form-label altreCertificazioniLabel\" style=\"font-weight: bold; display: none;\">Altre certificazioni</label>
-                          <input type=\"text\" class=\"form-control altreCertificazioni\" name=\"altraCertificazioneLingua[]\" value=\"{$row['certificazioni']}\" style=\"display: none;\">
+                          <input type=\"text\" class=\"form-control altreCertificazioni\" name=\"altraCertificazioneLingua[]\" value=\"{$certLinguaEsc}\" style=\"display: none;\">
                         </div>
                       </div>
                     </div>
@@ -425,6 +439,7 @@
                   </div>
                 ";
               }
+            $stmt->close();
           ?>
 
 
@@ -481,18 +496,23 @@
 
 
             <?php
-              $sql = "SELECT * FROM esperienzeLavorative WHERE email = '$email'";
-                  
-              $result = mysqli_query($conn, $sql);
+              $stmt = $conn->prepare('SELECT * FROM esperienzeLavorative WHERE email = ?');
+              $stmt->bind_param('s', $email);
+              $stmt->execute();
+              $result = $stmt->get_result();
 
-              while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
+              while ($row = $result->fetch_assoc())
               {
+                $azEsc = e($row['nomeAzienda']);
+                $diEsc = e($row['dataInizio']);
+                $dfEsc = e($row['dataFine']);
+                $pctoChecked = ((int)$row['pcto'] === 1) ? 'checked' : '';
                 echo "<div class=\"row esperienzaLavorativa\">
                         <div class=\"col\">
                           <div class=\"py-2\">
                             <label class=\"form-label\" style=\"font-weight: bold;\">Azienda</label>
                             <input type=\"text\" class=\"form-control azienda\" name=\"azienda[]\" placeholder=\"Azienda\" required
-                              value=\"{$row['nomeAzienda']}\">
+                              value=\"{$azEsc}\">
                           </div>
                         </div>
 
@@ -500,7 +520,7 @@
                           <div class=\"py-2\">
                             <label class=\"form-label\" style=\"font-weight: bold;\">Data di inizio</label>
                             <input type=\"date\" class=\"form-control dataInizio\" name=\"dataInizio[]\" required
-                              value=\"{$row['dataInizio']}\">
+                              value=\"{$diEsc}\">
                               <div class=\"invalid-feedback\" id=\"dataFeedback[]\">Error</div>
                           </div>
                         </div>
@@ -509,7 +529,7 @@
                           <div class=\"py-2\">
                             <label class=\"form-label\" style=\"font-weight: bold;\">Data di fine</label>
                             <input type=\"date\" class=\"form-control dataFine\" name=\"dataFine[]\" required
-                              value=\"{$row['dataFine']}\">
+                              value=\"{$dfEsc}\">
                           </div>
                         </div>
                         
@@ -518,7 +538,7 @@
                             <label class=\"form-label\" style=\"font-weight: bold;\">PCTO</label>
                             <div class=\"form-check\">
                               <input class=\"form-check-input pcto\" style=\"height: 34px; width: 34px;\" type=\"checkbox\" value=\"1\"
-                                name=\"pcto[]\" " ; if($row['pcto']==1) echo "checked"; echo ">
+                                name=\"pcto[]\" {$pctoChecked}>
                             </div>
                           </div>
                         </div>
@@ -529,6 +549,7 @@
                 ";
                 
               }
+              $stmt->close();
             ?>
           </div>
           <div class="text-end">
@@ -543,13 +564,15 @@
           <div id="percorsoStudiContainer">
 
           <?php
-            $sql = "SELECT * FROM frequenta WHERE email = '$email'";
-                
-            $result = mysqli_query($conn, $sql);
+            $stmt = $conn->prepare('SELECT * FROM frequenta WHERE email = ?');
+            $stmt->bind_param('s', $email);
+            $stmt->execute();
+            $result = $stmt->get_result();
 
-            if (mysqli_num_rows($result) > 0)
-              while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
+            if ($result && $result->num_rows > 0)
+              while ($row = $result->fetch_assoc())
               {
+                $facEsc = e($row['facoltaUniversita']);
                 echo "<div class=\"percorsoStudi\">
                         <div class=\"row\">
                           <div class=\"col\">
@@ -558,11 +581,12 @@
                               <select class=\"form-select universita\" name=\"universita[]\" required>
                                 <option value=\"Nessuna\">Nessuna</option>";
                     
-                                $sqll="SELECT nomeUniversita FROM universita";    
+                                $sqll = "SELECT nomeUniversita FROM universita";    
                                 $resultl = mysqli_query($conn, $sqll);
-                                while($rowl=mysqli_fetch_array($resultl, MYSQLI_ASSOC))
-                                {
-                                  echo "<option value=\"{$rowl['nomeUniversita']}\" "; if($row['nomeUniversita']==$rowl['nomeUniversita']) echo "selected"; echo ">{$rowl['nomeUniversita']}</option>";
+                                while ($rowl = mysqli_fetch_array($resultl, MYSQLI_ASSOC)) {
+                                  $uniEsc = e($rowl['nomeUniversita']);
+                                  $selected = ($row['nomeUniversita'] === $rowl['nomeUniversita']) ? 'selected' : '';
+                                  echo "<option value=\"{$uniEsc}\" {$selected}>{$uniEsc}</option>";
                                 }
                                 echo "
                               </select>
@@ -572,7 +596,7 @@
                             <div class=\"py-2\">
                               <label class=\"form-label\" style=\"font-weight: bold;\">Facoltà</label>
                               <input type=\"text\" class=\"form-control facoltaUniversita\" name=\"facoltaUniversita[]\" placeholder=\"Facoltà\" required
-                                value=\"{$row['facoltaUniversita']}\">
+                                value=\"{$facEsc}\">
                             </div>
                           </div>
                         </div>
@@ -582,9 +606,9 @@
                             <div class=\"py-2\">
                               <label class=\"form-label\" style=\"font-weight: bold;\">Status</label>
                               <select class=\"form-select statusUniversita\" name=\"statusUniversita[]\" required>
-                                <option value=\"Laurea Triennale\" "; if($row['statusUniversita']=="Laurea Triennale") echo "selected"; echo ">Laurea Triennale</option>
-                                <option value=\"Laurea Magistrale\" "; if($row['statusUniversita']=="Laurea Magistrale") echo "selected"; echo ">Laurea Magistrale</option>
-                                <option value=\"Laurea in corso\" "; if($row['statusUniversita']=="Laurea in corso") echo "selected"; echo ">Laurea in corso</option>
+                                <option value=\"Laurea Triennale\" " . ($row['statusUniversita'] === 'Laurea Triennale' ? 'selected' : '') . ">Laurea Triennale</option>
+                                <option value=\"Laurea Magistrale\" " . ($row['statusUniversita'] === 'Laurea Magistrale' ? 'selected' : '') . ">Laurea Magistrale</option>
+                                <option value=\"Laurea in corso\" " . ($row['statusUniversita'] === 'Laurea in corso' ? 'selected' : '') . ">Laurea in corso</option>
                               </select>
                             </div>
                           </div>
@@ -610,11 +634,11 @@
                           <select class=\"form-select universita\" name=\"universita[]\" required>
                           <option value=\"Nessuna\" selected>Nessuna</option>";
                             
-                              $sql="SELECT nomeUniversita FROM universita";    
-                              $result = mysqli_query($conn, $sql);
-                              while($row=mysqli_fetch_array($result, MYSQLI_ASSOC))
-                              {
-                                echo "<option value=\"{$row['nomeUniversita']}\">{$row['nomeUniversita']}</option>";
+                              $sql = "SELECT nomeUniversita FROM universita";    
+                              $resultUni = mysqli_query($conn, $sql);
+                              while ($rowUni = mysqli_fetch_array($resultUni, MYSQLI_ASSOC)) {
+                                $uniEsc = e($rowUni['nomeUniversita']);
+                                echo "<option value=\"{$uniEsc}\">{$uniEsc}</option>";
                               }
                             echo "
                           </select>
@@ -654,6 +678,7 @@
                 </div>
               ";
             }
+            $stmt->close();
           ?>
           </div>
           <div class="text-end">
@@ -669,7 +694,7 @@
         </div>
         <div class="py-3"></div>
 
-      </div>
+      </form>
       
       <div class="col custom-side"></div>
     </div>
@@ -681,17 +706,28 @@
   <script src="../javascript/modificaFormsValidation.js"></script>
   <script>
     const indirizzoSelect = document.getElementById('indirizzo');
+    const savedRegione = <?php echo json_encode((string)$regione, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    const savedProvincia = <?php echo json_encode((string)$provincia, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    const savedIndirizzo = <?php echo json_encode((string)$indirizzo, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+
+    function selectOptionByValue(selectEl, value) {
+      if (!selectEl) return;
+      for (let i = 0; i < selectEl.options.length; i++) {
+        if (selectEl.options[i].value === value) {
+          selectEl.selectedIndex = i;
+          return;
+        }
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
       const changeEvent = new Event('change');
-      regioneSelect.querySelector('option[value="<?php echo $regione; ?>"]').selected = true;
+      selectOptionByValue(regioneSelect, savedRegione);
       regioneSelect.dispatchEvent(changeEvent);
-      provinciaSelect.querySelector('option[value="<?php echo $provincia; ?>"]').selected = true;
-      indirizzoSelect.querySelector('option[value="<?php echo $indirizzo; ?>"]').selected = true;
+      selectOptionByValue(provinciaSelect, savedProvincia);
+      selectOptionByValue(indirizzoSelect, savedIndirizzo);
       indirizzoSelect.dispatchEvent(changeEvent);
-      //certificazioniLinguisticheSelect.querySelector('option[value="<?php echo $indirizzo; ?>"]').selected = true;
-      //certificazioniLinguisticheSelect.dispatchEvent(changeEvent);
       loadCompetenze();
-      
     });
 
     // Event listener per il cambio dell'indirizzo

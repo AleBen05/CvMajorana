@@ -1,212 +1,253 @@
 <?php
-    //Destinatario
-    $emailPersonale = $_POST['emailPersonale'];
-    $email = $_POST['emailScolastica'];
-    $password=md5($_POST['password']);
-    $nome=$_POST['nome'];
-    $cognome=$_POST['cognome'];
-    // Verifica se l'email è stata inviata correttamente
-    if (!empty($email))
-    {
-        function generateRandomString($length = 10) {
-            return substr(str_shuffle(str_repeat($x='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', ceil($length/strlen($x)) )),1,$length);
-        }
 
-        include "./config.php";
+declare(strict_types=1);
 
-        $conn=mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
-        if(!$conn)
-        {
-            echo "Connessione al database fallita";
-            die();
-        }
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
 
-        $emailToken=generateRandomString(15);
+startSecureSession();
 
-        do {
-            // Controlla se il token generato esiste già nel database
-            $checkTokenSql = "SELECT COUNT(*) as count FROM studenti WHERE emailToken='$emailToken'";
-            $checkTokenResult = mysqli_query($conn, $checkTokenSql);
-    
-            if ($checkTokenResult) {
-                $row = mysqli_fetch_assoc($checkTokenResult);
-                $tokenCount = $row['count'];
-    
-                if ($tokenCount > 0) {
-                    // Se il token esiste già, genera un nuovo token
-                    $emailToken = generateRandomString(15);
-                } else {
-                    // Se il token è univoco, procedi con l'inserimento
-                    break;
-                }
-            } else {
-                // Gestione dell'errore nel controllo del token
-                echo "Errore durante il controllo del token: " . mysqli_error($conn);
-                break;
-            }
-        } while (true);
-        
-        $sql="UPDATE studenti SET emailPersonale='$emailPersonale', password='$password', emailToken='$emailToken', nome='$nome', cognome='$cognome', regione='".$_POST['regione']."', provincia='".$_POST['provincia']."', dataNascita='".$_POST['dataNascita']."', telefono='".$_POST['telefono']."', indirizzoScolastico='".$_POST['indirizzo']."', votoMaturita='".$_POST['votoUscita']."', annoUscita=YEAR(CURRENT_DATE())";
-        if (isset($_POST["lode"]))
-            $sql .= ", lode = 1";
-        else
-            $sql .= ", lode = 0";
-        
-        $sql.=" WHERE email='$email';";
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../registration.html');
+    exit;
+}
 
-        if(mysqli_query($conn, $sql)) {
-            // Inserimento avvenuto con successo
-        } else {
-            echo "Errore durante l'inserimento del dati dello studente: " . mysqli_error($conn) . "<br>";
-        }
+requireValidCsrf(false);
 
-        // Cancella le vecchie associazioni tra email e esperienze lavorative dal database
-        $deleteQuery = "DELETE FROM esperienzeLavorative WHERE email = '$email'";
-        mysqli_query($conn, $deleteQuery);
+$email = trim(strtolower((string)($_POST['emailScolastica'] ?? '')));
+$providedToken = trim((string)($_POST['token'] ?? ''));
+$emailPersonaleRaw = trim(strtolower((string)($_POST['emailPersonale'] ?? '')));
+$emailPersonale = filter_var($emailPersonaleRaw, FILTER_VALIDATE_EMAIL);
+$plainPassword = (string)($_POST['password'] ?? '');
+$nome = ucwords(strtolower(trim((string)($_POST['nome'] ?? ''))));
+$cognome = ucwords(strtolower(trim((string)($_POST['cognome'] ?? ''))));
+$regione = trim((string)($_POST['regione'] ?? ''));
+$provincia = trim((string)($_POST['provincia'] ?? ''));
+$dataNascita = trim((string)($_POST['dataNascita'] ?? ''));
+$telefono = trim((string)($_POST['telefono'] ?? ''));
+$indirizzoScolastico = trim((string)($_POST['indirizzo'] ?? ''));
+$votoMaturita = max(60, min(100, (int)($_POST['votoUscita'] ?? 60)));
+$lode = ($votoMaturita === 100 && isset($_POST['lode'])) ? 1 : 0;
 
-        // Inserisci le nuove esperienze lavorative nel database
+if ($email === '' || $providedToken === '') {
+    http_response_code(403);
+    exit('Token di registrazione mancante o non valido.');
+}
+
+if ($emailPersonale === false || $emailPersonale === $email) {
+    http_response_code(400);
+    exit('Email personale non valida o uguale a quella scolastica.');
+}
+
+if (!isValidPassword($plainPassword)) {
+    http_response_code(400);
+    exit('La password non rispetta i requisiti minimi di sicurezza.');
+}
+
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
+if (!$conn) {
+    http_response_code(500);
+    exit('Connessione al database fallita.');
+}
+
+// Verifica che email e token corrispondano a un account in attesa di completamento
+$authStmt = $conn->prepare('SELECT email FROM studenti WHERE email = ? AND emailToken = ? LIMIT 1');
+if (!$authStmt) {
+    mysqli_close($conn);
+    http_response_code(500);
+    exit('Errore interno del server.');
+}
+$authStmt->bind_param('ss', $email, $providedToken);
+$authStmt->execute();
+$authRow = $authStmt->get_result()->fetch_assoc();
+$authStmt->close();
+
+if (!$authRow) {
+    mysqli_close($conn);
+    http_response_code(403);
+    exit('Token di registrazione non valido o già utilizzato.');
+}
+
+// Genera nuovo token crittografico univoco per la verifica dell'email personale
+$checkTokenStmt = $conn->prepare('SELECT COUNT(*) AS count FROM studenti WHERE emailToken = ?');
+do {
+    $newEmailToken = generateSecureToken(32);
+    $checkTokenStmt->bind_param('s', $newEmailToken);
+    $checkTokenStmt->execute();
+    $countRow = $checkTokenStmt->get_result()->fetch_assoc();
+    $tokenCount = (int)($countRow['count'] ?? 0);
+} while ($tokenCount > 0);
+$checkTokenStmt->close();
+
+$passwordHash = password_hash($plainPassword, PASSWORD_DEFAULT);
+
+$conn->begin_transaction();
+
+try {
+    $stmt = $conn->prepare(
+        'UPDATE studenti
+         SET emailPersonale = ?, password = ?, emailToken = ?, nome = ?, cognome = ?,
+             regione = ?, provincia = ?, dataNascita = ?, telefono = ?,
+             indirizzoScolastico = ?, votoMaturita = ?, annoUscita = YEAR(CURRENT_DATE()), lode = ?
+         WHERE email = ?'
+    );
+    $stmt->bind_param(
+        'ssssssssssiis',
+        $emailPersonale,
+        $passwordHash,
+        $newEmailToken,
+        $nome,
+        $cognome,
+        $regione,
+        $provincia,
+        $dataNascita,
+        $telefono,
+        $indirizzoScolastico,
+        $votoMaturita,
+        $lode,
+        $email
+    );
+    $stmt->execute();
+    $stmt->close();
+
+    // Esperienze lavorative
+    $delStmt = $conn->prepare('DELETE FROM esperienzeLavorative WHERE email = ?');
+    $delStmt->bind_param('s', $email);
+    $delStmt->execute();
+    $delStmt->close();
+
+    if (isset($_POST['azienda']) && is_array($_POST['azienda'])) {
+        $insStmt = $conn->prepare(
+            'INSERT INTO esperienzeLavorative (email, nomeAzienda, dataInizio, dataFine, pcto)
+             VALUES (?, ?, ?, ?, ?)'
+        );
         foreach ($_POST['azienda'] as $key => $azienda) {
-            $azienda = mysqli_real_escape_string($conn, $azienda);
-            $dataInizio = mysqli_real_escape_string($conn, $_POST['dataInizio'][$key]);
-            $dataFine = mysqli_real_escape_string($conn, $_POST['dataFine'][$key]);
+            $aziendaVal = trim((string)$azienda);
+            if ($aziendaVal === '') {
+                continue;
+            }
+            $dataInizio = trim((string)($_POST['dataInizio'][$key] ?? ''));
+            $dataFine = trim((string)($_POST['dataFine'][$key] ?? ''));
             $pcto = isset($_POST['pcto'][$key]) ? 1 : 0;
-        
-            // Esegui la query di inserimento per l'esperienza lavorativa corrente
-            $sql = "INSERT INTO esperienzeLavorative (email, nomeAzienda, dataInizio, dataFine, pcto) 
-                    VALUES ('$email', '$azienda', '$dataInizio', '$dataFine', $pcto)";
-            
-            if(mysqli_query($conn, $sql)) {
-                // Inserimento avvenuto con successo
-            } else {
-                echo "Errore durante l'inserimento dell'esperienza lavorativa: " . mysqli_error($conn) . "<br>";
-            }
+            $insStmt->bind_param('ssssi', $email, $aziendaVal, $dataInizio, $dataFine, $pcto);
+            $insStmt->execute();
         }
-        
+        $insStmt->close();
+    }
 
-        // Cancella le vecchie associazioni tra email e certificazioni dal database
-        $deleteQuery = "DELETE FROM ha WHERE email = '$email'";
-        mysqli_query($conn, $deleteQuery);
+    // Certificazioni tecniche
+    $delStmt = $conn->prepare('DELETE FROM ha WHERE email = ?');
+    $delStmt->bind_param('s', $email);
+    $delStmt->execute();
+    $delStmt->close();
 
-        if(!isset($_POST['certificazione']))
-            echo "vuoto";
-
-        $certificazioni = $_POST['certificazione'];
-
-        // Inserisci solo le certificazioni selezionate nel database
-        foreach ($certificazioni as $certificazione)
-        {
-            echo $certificazione;
-            // Prepara la query di inserimento solo se la checkbox è stata selezionata
-            $insertQuery = "INSERT INTO ha (email, nomeCertificazione) VALUES ('$email', '$certificazione')";
-            if(mysqli_query($conn, $insertQuery)) {
-                // Inserimento avvenuto con successo
-            } else {
-                echo "Errore durante l'aggiunta della certificazione '$certificazione': " . mysqli_error($conn) . "<br>";
+    if (isset($_POST['certificazione']) && is_array($_POST['certificazione'])) {
+        $insStmt = $conn->prepare('INSERT INTO ha (email, nomeCertificazione) VALUES (?, ?)');
+        foreach ($_POST['certificazione'] as $certificazione) {
+            $certVal = trim((string)$certificazione);
+            if ($certVal === '') {
+                continue;
             }
+            $insStmt->bind_param('ss', $email, $certVal);
+            $insStmt->execute();
         }
-        
-        // Cancella le vecchie associazioni tra email e competenze dalla tabella "possiede"
-        $deleteQuery = "DELETE FROM possiede WHERE email = '$email'";
-        mysqli_query($conn, $deleteQuery);
+        $insStmt->close();
+    }
 
-        // Inserisci le nuove competenze possedute nel database
+    // Competenze tecniche
+    $delStmt = $conn->prepare('DELETE FROM possiede WHERE email = ?');
+    $delStmt->bind_param('s', $email);
+    $delStmt->execute();
+    $delStmt->close();
+
+    if (isset($_POST['competenze']) && is_array($_POST['competenze'])) {
+        $insStmt = $conn->prepare('INSERT INTO possiede (email, nomeCompetenza) VALUES (?, ?)');
         foreach ($_POST['competenze'] as $competenza) {
-            $nomeCompetenza = mysqli_real_escape_string($conn, $competenza);
-
-            // Prepara la query di inserimento per ogni competenza posseduta
-            $insertQuery = "INSERT INTO possiede (email, nomeCompetenza) VALUES ('$email', '$nomeCompetenza')";
-            if(mysqli_query($conn, $insertQuery)) {
-                // Inserimento avvenuto con successo
-            } else {
-                echo "Errore durante l'inserimento della competenza '$nomeCompetenza': " . mysqli_error($conn) . "<br>";
+            $compVal = trim((string)$competenza);
+            if ($compVal === '') {
+                continue;
             }
+            $insStmt->bind_param('ss', $email, $compVal);
+            $insStmt->execute();
         }
+        $insStmt->close();
+    }
 
-        // Verifica se è stato inviato un array di università
-        if(isset($_POST['universita']) && is_array($_POST['universita'])) {
-            // Elimina le vecchie associazioni tra email e università dal database per evitare duplicati
-            $deleteQuery = "DELETE FROM frequenta WHERE email = '$email'";
-            mysqli_query($conn, $deleteQuery);
+    // Percorsi universitari
+    if (isset($_POST['universita']) && is_array($_POST['universita'])) {
+        $delStmt = $conn->prepare('DELETE FROM frequenta WHERE email = ?');
+        $delStmt->bind_param('s', $email);
+        $delStmt->execute();
+        $delStmt->close();
 
-            // Itera su ogni università inviata dal form
-            foreach($_POST['universita'] as $key => $universita) {
-                // Esegui l'operazione di inserimento per ciascuna università
-                $nomeUniversita = mysqli_real_escape_string($conn, $universita);
-                $facoltaUniversita = mysqli_real_escape_string($conn, $_POST['facoltaUniversita'][$key]);
-                $statusUniversita = mysqli_real_escape_string($conn, $_POST['statusUniversita'][$key]);
-                
-                    // Costruisci e esegui la query di inserimento
-                if($nomeUniversita!="Nessuna")
-                {
-                    $insertQuery = "INSERT INTO frequenta (email, nomeUniversita, facoltaUniversita, statusUniversita) 
-                                    VALUES ('$email', '$nomeUniversita', '$facoltaUniversita', '$statusUniversita')";
-                    if(mysqli_query($conn, $insertQuery)) {
-                        // Inserimento avvenuto con successo
-                    } else {
-                        echo "Errore durante l'inserimento dell'università: " . mysqli_error($conn) . "<br>";
-                    }
-                }
-                    
+        $insStmt = $conn->prepare(
+            'INSERT INTO frequenta (email, nomeUniversita, facoltaUniversita, statusUniversita)
+             VALUES (?, ?, ?, ?)'
+        );
+        foreach ($_POST['universita'] as $key => $universita) {
+            $nomeUniversita = trim((string)$universita);
+            if ($nomeUniversita === '' || $nomeUniversita === 'Nessuna') {
+                continue;
             }
+            $facoltaUniversita = trim((string)($_POST['facoltaUniversita'][$key] ?? ''));
+            $statusUniversita = trim((string)($_POST['statusUniversita'][$key] ?? ''));
+            $insStmt->bind_param('ssss', $email, $nomeUniversita, $facoltaUniversita, $statusUniversita);
+            $insStmt->execute();
         }
+        $insStmt->close();
+    }
 
-        // Prima di eseguire l'inserimento delle competenze linguistiche, elimina tutte le righe con la stessa email
-        $deleteQuery = "DELETE FROM parla WHERE email = '$email'";
-        mysqli_query($conn, $deleteQuery);
+    // Competenze linguistiche
+    $delStmt = $conn->prepare('DELETE FROM parla WHERE email = ?');
+    $delStmt->bind_param('s', $email);
+    $delStmt->execute();
+    $delStmt->close();
 
-        // Per ogni lingua fornita dal modulo
+    if (isset($_POST['lingua']) && is_array($_POST['lingua'])) {
+        $insStmt = $conn->prepare(
+            'INSERT INTO parla (email, nomeLingua, livello, certificazioni)
+             VALUES (?, ?, ?, ?)'
+        );
         foreach ($_POST['lingua'] as $key => $lingua) {
-            // Recupera i valori per la competenza linguistica corrente
-            $lingua = mysqli_real_escape_string($conn, $lingua);
-            $livello = mysqli_real_escape_string($conn, $_POST['livello'][$key]);
-            $certificazioniLingua = isset($_POST['certificazioniLingua'][$key]) ? mysqli_real_escape_string($conn, $_POST['certificazioniLingua'][$key]) : '';
-            $altreCertificazioni = isset($_POST['altraCertificazioneLingua'][$key]) ? mysqli_real_escape_string($conn, $_POST['altraCertificazioneLingua'][$key]) : '';
-
-            // Sostituisci il valore "Altro" con il contenuto di altreCertificazioni, se presente
-            if ($certificazioniLingua === 'Altro' && !empty($altreCertificazioni)) {
+            $linguaVal = trim((string)$lingua);
+            if ($linguaVal === '') {
+                continue;
+            }
+            $livello = trim((string)($_POST['livello'][$key] ?? ''));
+            $certificazioniLingua = trim((string)($_POST['certificazioniLingua'][$key] ?? ''));
+            $altreCertificazioni = trim((string)($_POST['altraCertificazioneLingua'][$key] ?? ''));
+            if ($certificazioniLingua === 'Altro' && $altreCertificazioni !== '') {
                 $certificazioniLingua = $altreCertificazioni;
             }
-
-            // Inserisci i nuovi dati
-            $insertQuery = "INSERT INTO parla (email, nomeLingua, livello, certificazioni) 
-                            VALUES ('$email', '$lingua', '$livello', '$certificazioniLingua')";
-
-            // Esegui la query di inserimento
-            if (mysqli_query($conn, $insertQuery)) {
-                // Inserimento avvenuto con successo
-            } else {
-                echo "Errore durante l'inserimento della competenza linguistica '$lingua': " . mysqli_error($conn) . "<br>";
-            }
+            $insStmt->bind_param('ssss', $email, $linguaVal, $livello, $certificazioniLingua);
+            $insStmt->execute();
         }
-
-        mysqli_close($conn);
-
-        //Oggetto
-        $oggetto = "Registrazione CVMajorana";
-
-        //Corpo dell'email
-        $messaggio = "Verifica la tua email cliccando questo link:\n";
-        $messaggio .= "https://cvmajorana.altervista.org/php/checkMail.php?token=".$emailToken;
-
-        // Intestazioni dell'email
-        $intestazioni = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
-        $intestazioni .= "MIME-Version: 1.0\r\n";
-        $intestazioni .= "Content-type: text/plain; charset=UTF-8\r\n";
-        $intestazioni .= "Content-Language: it-IT\r\n"; // Imposta la lingua dell'email su italiano
-
-        // Invia l'email
-        if (mail($emailPersonale, $oggetto, $messaggio, $intestazioni)) {
-            echo "Email inviata con successo!";
-            header("location: ../email.html");
-        } else {
-            echo "Si è verificato un errore durante l'invio dell'email.";
-        }
-    
+        $insStmt->close();
     }
-    else
-    {
-        echo "empty";
-        header("location: ../registration.html");
-    }
-    
-?>
+
+    $conn->commit();
+} catch (Throwable $e) {
+    $conn->rollback();
+    mysqli_close($conn);
+    http_response_code(500);
+    exit('Errore durante il salvataggio dei dati.');
+}
+
+mysqli_close($conn);
+
+$oggetto = 'Registrazione CVMajorana';
+$messaggio = "Verifica la tua email cliccando questo link:\n";
+$messaggio .= 'https://cvmajorana.altervista.org/php/checkMail.php?token=' . urlencode($newEmailToken);
+
+$intestazioni = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
+$intestazioni .= "MIME-Version: 1.0\r\n";
+$intestazioni .= "Content-type: text/plain; charset=UTF-8\r\n";
+$intestazioni .= "Content-Language: it-IT\r\n";
+
+if (mail($emailPersonale, $oggetto, $messaggio, $intestazioni)) {
+    header('Location: ../email.html');
+    exit;
+}
+
+http_response_code(500);
+exit("Si è verificato un errore durante l'invio dell'email.");

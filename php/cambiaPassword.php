@@ -1,33 +1,41 @@
 <?php
-  session_start();
-  if(!isset($_SESSION["user"]))
-  {
-      header("location: ../login.php");
+  require_once __DIR__ . '/config.php';
+  require_once __DIR__ . '/security.php';
+
+  startSecureSession();
+  if (!isset($_SESSION['user'])) {
+      header('Location: ../login.php');
       exit;
   }
-  else if($_SESSION["user"]=="admin")
-  {
-    header("location: ./admin.php");
-    exit;
+  if ($_SESSION['user'] === 'admin') {
+      header('Location: ./admin.php');
+      exit;
   }
 
-  include "./config.php";
-
-  $conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+  $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
   if (!$conn) {
-      die("Connessione al database fallita: " . mysqli_connect_error());
+      http_response_code(500);
+      exit('Connessione al database fallita.');
   }
 
-  $sql = "SELECT nome FROM studenti WHERE email='{$_SESSION["user"]}'";
-  $result = mysqli_query($conn, $sql);
-
-  if ($result && mysqli_num_rows($result) > 0) {
-      $row = mysqli_fetch_assoc($result);
-      // Recupera i dati dal risultato della query
-      $nome = $row['nome'];
-  } else {
+  $stmt = $conn->prepare('SELECT nome FROM studenti WHERE email = ? LIMIT 1');
+  if (!$stmt) {
       mysqli_close($conn);
-      header("location: ../login.php");
+      http_response_code(500);
+      exit('Errore interno del server.');
+  }
+  $stmt->bind_param('s', $_SESSION['user']);
+  $stmt->execute();
+  $result = $stmt->get_result();
+
+  if ($result && $result->num_rows > 0) {
+      $row = $result->fetch_assoc();
+      $nome = $row['nome'];
+      $stmt->close();
+  } else {
+      $stmt->close();
+      mysqli_close($conn);
+      header('Location: ../login.php');
       exit;
   }
 ?>
@@ -66,7 +74,7 @@
               <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"></path>
               <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"></path>
             </svg>
-              <?php echo $nome; ?>
+              <?php echo e($nome); ?>
           </button>
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="./privato.php">Gestione dati</a></li>
@@ -97,9 +105,10 @@
 
         <h1 class="text-center mt-3">CVMajorana - Cambio password</h1>
         <form class="border border-2 p-3 needs-validation" novalidate>
+            <?php echo csrfField(); ?>
             <div class="py-2">
                 <label class="form-label">Email</label>
-                <input type="text" class="form-control" id="email" name="email" placeholder="Email" value="<?php echo $_SESSION["user"]; ?>" readonly>
+                <input type="text" class="form-control" id="email" name="email" placeholder="Email" value="<?php echo e($_SESSION['user']); ?>" readonly>
             
             </div>
             <!-- <div class="py-2">
@@ -119,7 +128,7 @@
                     <label class="form-label">Vecchia password</label>
                     <div class="input-group">
                         <input type="password" class="form-control" id="oldPassword" name="oldPassword" required>
-                        <button class="input-group-text" onclick="togglePasswordVisibility('oldPassword')">
+                        <button type="button" class="input-group-text" onclick="togglePasswordVisibility(event, 'oldPassword')">
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16">
                             <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/>
                             <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/>
@@ -134,7 +143,7 @@
                   <label class="form-label">Nuova password</label>
                   <div class="input-group">
                       <input type="password" class="form-control" id="newPassword" name="newPassword" required>
-                      <button class="input-group-text" onclick="togglePasswordVisibility('newPassword')">
+                      <button type="button" class="input-group-text" onclick="togglePasswordVisibility(event, 'newPassword')">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16">
                           <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/>
                           <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/>
@@ -148,7 +157,7 @@
                 <label class="form-label">Conferma password</label>
                 <div class="input-group">
                     <input type="password" class="form-control" id="confermaPassword" name="confermaPassword" required>
-                      <button class="input-group-text" onclick="togglePasswordVisibility('confermaPassword')">
+                      <button type="button" class="input-group-text" onclick="togglePasswordVisibility(event, 'confermaPassword')">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16">
                           <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/>
                           <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/>
@@ -187,7 +196,7 @@
         }
     });*/
 
-    function togglePasswordVisibility(id) {
+    function togglePasswordVisibility(event, id) {
       event.preventDefault();
       var input = document.getElementById(id);
       if (input.type === "password") {
@@ -266,7 +275,7 @@
                               oldPasswordField.classList.add('is-invalid');
                               oldPasswordFeedback.textContent = response.message;
                               oldPasswordFeedback.style.display = "block";
-                          } else if (response.message.includes('password non coincidono')) {
+                          } else {
                               newPasswordField.classList.add('is-invalid');
                               confermaPasswordField.classList.add('is-invalid');
                               newPasswordFeedback.textContent = response.message;
@@ -286,7 +295,9 @@
                   }
               }
           };
-          xhr.send(`oldPassword=${encodeURIComponent(oldPasswordField.value)}&newPassword=${encodeURIComponent(newPassword)}&confermaPassword=${encodeURIComponent(confermaPassword)}`);
+          const csrfInput = document.querySelector('input[name="csrf_token"]');
+          const csrfValue = csrfInput ? csrfInput.value : '';
+          xhr.send(`csrf_token=${encodeURIComponent(csrfValue)}&oldPassword=${encodeURIComponent(oldPasswordField.value)}&newPassword=${encodeURIComponent(newPassword)}&confermaPassword=${encodeURIComponent(confermaPassword)}`);
       }
     });
 

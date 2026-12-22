@@ -1,0 +1,183 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Avvia una sessione PHP con impostazioni di sicurezza per il cookie.
+ */
+function startSecureSession(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+
+    $isHttps = (
+        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+        || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+    );
+
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'domain' => '',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+
+    session_start();
+}
+
+/**
+ * Escape sicuro per output HTML/attributi contro XSS.
+ */
+function e(mixed $value): string
+{
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * Restituisce (o genera) il token CSRF associato alla sessione corrente.
+ */
+function csrfToken(): string
+{
+    startSecureSession();
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * Restituisce il campo HTML hidden contenente il token CSRF.
+ */
+function csrfField(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . e(csrfToken()) . '">';
+}
+
+/**
+ * Verifica il token CSRF inviato via POST o header X-CSRF-Token.
+ */
+function verifyCsrfToken(?string $token = null): bool
+{
+    startSecureSession();
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        return false;
+    }
+
+    if ($token === null) {
+        $token = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    }
+
+    if (!is_string($token) || $token === '') {
+        return false;
+    }
+
+    return hash_equals($_SESSION['csrf_token'], $token);
+}
+
+/**
+ * Termina la richiesta con 403 se il token CSRF non è valido.
+ */
+function requireValidCsrf(bool $asJson = false): void
+{
+    if (verifyCsrfToken()) {
+        return;
+    }
+
+    http_response_code(403);
+    if ($asJson) {
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(['success' => false, 'message' => 'Token di sicurezza non valido. Ricarica la pagina e riprova.']);
+    } else {
+        echo 'Richiesta non valida (token CSRF mancante o scaduto). Ricarica la pagina e riprova.';
+    }
+    exit;
+}
+
+/**
+ * Genera un token casuale crittograficamente sicuro (esadecimale).
+ */
+function generateSecureToken(int $bytes = 32): string
+{
+    return bin2hex(random_bytes($bytes));
+}
+
+/**
+ * Verifica i requisiti minimi di complessità della password.
+ * Almeno 8 caratteri, una maiuscola, un numero, un carattere speciale, nessuno spazio.
+ */
+function isValidPassword(string $password): bool
+{
+    if (strlen($password) < 8) {
+        return false;
+    }
+    if (preg_match('/\s/', $password)) {
+        return false;
+    }
+    if (!preg_match('/[A-Z]/', $password)) {
+        return false;
+    }
+    if (!preg_match('/[0-9]/', $password)) {
+        return false;
+    }
+    if (!preg_match('/[^a-zA-Z0-9]/', $password)) {
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Verifica una password supportando password_hash() e migrando automaticamente
+ * eventuali vecchi hash MD5 legacy al primo accesso valido.
+ * Nota DB: la colonna studenti.password deve essere VARCHAR(255).
+ */
+function verifyPasswordWithLegacyUpgrade(mysqli $conn, string $email, string $plainPassword, ?string $storedHash): bool
+{
+    if ($storedHash === null || $storedHash === '') {
+        return false;
+    }
+
+    if (password_verify($plainPassword, $storedHash)) {
+        if (password_needs_rehash($storedHash, PASSWORD_DEFAULT)) {
+            $newHash = password_hash($plainPassword, PASSWORD_DEFAULT);
+            $stmt = $conn->prepare('UPDATE studenti SET password = ? WHERE email = ?');
+            if ($stmt) {
+                $stmt->bind_param('ss', $newHash, $email);
+                $stmt->execute();
+                $stmt->close();
+            }
+        }
+        return true;
+    }
+
+    // Compatibilità temporanea con vecchi hash MD5 (32 caratteri esadecimali)
+    if (preg_match('/^[a-f0-9]{32}$/i', $storedHash) && hash_equals(strtolower($storedHash), md5($plainPassword))) {
+        $newHash = password_hash($plainPassword, PASSWORD_DEFAULT);
+        $stmt = $conn->prepare('UPDATE studenti SET password = ? WHERE email = ?');
+        if ($stmt) {
+            $stmt->bind_param('ss', $newHash, $email);
+            $stmt->execute();
+            $stmt->close();
+        }
+        return true;
+    }
+
+    return false;
+}
+
+/**
+ * Apre una connessione mysqli con charset utf8mb4.
+ */
+function openDbConnection(string $dbhost, string $dbuser, string $dbpwd, string $dbname): ?mysqli
+{
+    mysqli_report(MYSQLI_REPORT_OFF);
+    $conn = @mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+    if (!$conn) {
+        return null;
+    }
+    mysqli_set_charset($conn, 'utf8mb4');
+    return $conn;
+}

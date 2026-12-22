@@ -1,11 +1,14 @@
 <?php
-include "config.php";
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
 
-$conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    echo "Connessione al database fallita";
-    die();
+    http_response_code(500);
+    exit('Connessione al database fallita.');
 }
+
+$indirizzoParam = (string)($_GET['i'] ?? '%');
 ?>
 
 <!doctype html>
@@ -70,7 +73,7 @@ if (!$conn) {
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
         <span class="d-none d-sm-inline" id="home" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
-        <span id="" style=""><?php if($_GET["i"]=="%") echo "Tutti gli indirizzi"; else echo $_GET["i"]; ?></span>
+        <span id="" style=""><?php echo ($indirizzoParam === '%') ? 'Tutti gli indirizzi' : e($indirizzoParam); ?></span>
       </div>
       <a class="btn btn-primary" href="../home.html">Torna all'elenco</a>
     </div>
@@ -112,7 +115,8 @@ if (!$conn) {
                     $sql = "SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL ORDER BY annoUscita DESC";
                     $result = mysqli_query($conn, $sql);
                     while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-                      echo "<option value=\"{$row['annoUscita']}\">{$row['annoUscita']}</option>";
+                      $anno = e($row['annoUscita']);
+                      echo "<option value=\"{$anno}\">{$anno}</option>";
                     }
                   ?>
                 </select>
@@ -189,7 +193,8 @@ if (!$conn) {
                           $sql = "SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL ORDER BY annoUscita DESC";
                           $result = mysqli_query($conn, $sql);
                           while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-                            echo "<option value=\"{$row['annoUscita']}\">{$row['annoUscita']}</option>";
+                            $anno = e($row['annoUscita']);
+                            echo "<option value=\"{$anno}\">{$anno}</option>";
                           }
                         ?>
                       </select>

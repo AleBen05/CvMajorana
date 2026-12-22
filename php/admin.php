@@ -1,16 +1,14 @@
 <?php
-session_start();
-if (!isset($_SESSION["user"]) || $_SESSION["user"] != "admin") {
-    header("location: ../login.php");
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
+
+startSecureSession();
+if (!isset($_SESSION['user']) || $_SESSION['user'] !== 'admin') {
+    header('Location: ../login.php');
     exit;
 }
 
-include "./config.php";
-
-$conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
-if (!$conn) {
-    die("Connessione al database fallita: " . mysqli_connect_error());
-}
+$csrf = csrfToken();
 ?>
 
 <!doctype html>
@@ -18,6 +16,7 @@ if (!$conn) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<?php echo e($csrf); ?>">
   <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
   <title>CVMajorana</title>
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -141,6 +140,13 @@ if (!$conn) {
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script>
 
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    $.ajaxSetup({
+      headers: {
+        'X-CSRF-Token': csrfToken
+      }
+    });
+
     const toastLive = new bootstrap.Toast(document.getElementById('liveToast'));
 
     var old;
@@ -151,17 +157,38 @@ if (!$conn) {
       aggiornaAccordation();
     });
 
+    $(document).on('click', '.admin-action-btn', function() {
+      const action = this.dataset.action;
+      const entity = this.dataset.entity;
+      const name = this.dataset.name;
+
+      if (action === 'edit' || action === 'add') {
+        const value = action === 'add' ? 'add' : name;
+        if (entity === 'Certificazione') {
+          apriModificaModalCertificazioni(value);
+        } else if (entity === 'Universita') {
+          apriModificaModalUniversita(value);
+        }
+      } else if (action === 'delete') {
+        if (entity === 'Certificazione') {
+          eliminaCertificazioni(name);
+        } else if (entity === 'Universita') {
+          eliminaUniversita(name);
+        }
+      }
+    });
+
     function apriModificaModalCertificazioni(nomeCertificazione) {
         old = nomeCertificazione;
         var input = document.getElementById('nomeCertificazioneInput');
-        input.value = nomeCertificazione;
+        input.value = nomeCertificazione === 'add' ? '' : nomeCertificazione;
         certificazioniModal.show();
     }
 
     function apriModificaModalUniversita(nomeUniversita) {
         old = nomeUniversita;
         var input = document.getElementById('nomeUniversitaInput');
-        input.value = nomeUniversita;
+        input.value = nomeUniversita === 'add' ? '' : nomeUniversita;
         universitaModal.show();
     }
 
@@ -169,58 +196,52 @@ if (!$conn) {
       var nomeCertificazione = $('#nomeCertificazioneInput').val();
       var nomeCertificazioneOld = old;
       $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: nomeCertificazioneOld })
-          .done(function(response) {
+          .done(function() {
             aggiornaAccordation();
             toastLive.show();
           })
-          .fail(function(xhr, status, error) {
-            console.log("false");
+          .fail(function() {
+            console.error('Errore durante il salvataggio della certificazione.');
           });
-          certificazioniModal.hide();
-          
+      certificazioniModal.hide();
     }
 
     function salvaModificheUniversita() {
-    var nomeUniversita = $('#nomeUniversitaInput').val();
-    var nomeUniversitaOld = old;
-    $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
-        .done(function(response) {
-          toastLive.show();
-          aggiornaAccordation();
-        })
-        .fail(function(xhr, status, error) {
-          console.log("false");
-        });
-        universitaModal.hide();
-        
-  }
-
-    function eliminaCertificazioni(nomeCertificazione) {
-      var nomeCertificazione = nomeCertificazione;
-      var nomeCertificazioneOld = "del";
-      $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: nomeCertificazioneOld })
-          .done(function(response) {
+      var nomeUniversita = $('#nomeUniversitaInput').val();
+      var nomeUniversitaOld = old;
+      $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
+          .done(function() {
+            aggiornaAccordation();
             toastLive.show();
           })
-          .fail(function(xhr, status, error) {
-            console.log("false");
+          .fail(function() {
+            console.error("Errore durante il salvataggio dell'università.");
           });
-          certificazioniModal.hide();
-          aggiornaAccordation();
+      universitaModal.hide();
+    }
+
+    function eliminaCertificazioni(nomeCertificazione) {
+      $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: 'del' })
+          .done(function() {
+            aggiornaAccordation();
+            toastLive.show();
+          })
+          .fail(function() {
+            console.error("Errore durante l'eliminazione della certificazione.");
+          });
+      certificazioniModal.hide();
     }
 
     function eliminaUniversita(nomeUniversita) {
-    var nomeUniversita = nomeUniversita;
-    var nomeUniversitaOld = "del";
-    $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
-        .done(function(response) {
-          toastLive.show();
-        })
-        .fail(function(xhr, status, error) {
-          console.log("false");
-        });
-        universitaModal.hide();
-        aggiornaAccordation();
+      $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: 'del' })
+          .done(function() {
+            aggiornaAccordation();
+            toastLive.show();
+          })
+          .fail(function() {
+            console.error("Errore durante l'eliminazione dell'università.");
+          });
+      universitaModal.hide();
     }
 
     function aggiornaAccordation() {

@@ -1,46 +1,69 @@
 <?php
-    session_start();
-    if(isset($_SESSION["user"]))
-    {
-        header("location: ./php/privato.php");
-    }
 
-    include "config.php";
+declare(strict_types=1);
 
-    $response = array();
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
 
-    $email = strip_tags($_POST["emailScolastica"]);
-    $password = md5($_POST["password"]);
+startSecureSession();
+header('Content-Type: application/json; charset=UTF-8');
 
-    $conn = mysqli_connect($dbhost, $dbuser, $dbpwd, $dbname);
-    if (!$conn) {
-        $response['success'] = false;
-        $response['message'] = "Connessione al database fallita";
-        echo json_encode($response);
-        die();
-    }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Metodo non consentito.']);
+    exit;
+}
 
-    $sql = "SELECT * FROM studenti WHERE email='" . mysqli_real_escape_string($conn, $email) . "' OR emailPersonale='" . mysqli_real_escape_string($conn, $email) . "'";
-    $result = mysqli_query($conn, $sql);
+if (isset($_SESSION['user'])) {
+    echo json_encode([
+        'success' => true,
+        'redirectUrl' => ($_SESSION['user'] === 'admin') ? './php/admin.php' : './php/privato.php',
+    ]);
+    exit;
+}
 
-    if (mysqli_num_rows($result) > 0) {
-        $row = mysqli_fetch_assoc($result);
-        if ($row['password'] == $password) {
-            session_start();
-            $_SESSION["user"] = $row['email'];
-            mysqli_close($conn);
-            $response['success'] = true;
-            $response['redirectUrl'] = ($email == "admin") ? './php/admin.php' : './php/privato.php';
-        } else {
-            $response['success'] = false;
-            $response['userExists'] = true;
-            $response['message'] = "Password errata";
-        }
-    } else {
-        $response['success'] = false;
-        $response['userExists'] = false;
-        $response['message'] = "Utente non esistente";
-    }
+requireValidCsrf(true);
 
-    echo json_encode($response);
-?>
+$email = trim((string)($_POST['emailScolastica'] ?? ''));
+$password = (string)($_POST['password'] ?? '');
+
+if ($email === '' || $password === '') {
+    echo json_encode(['success' => false, 'message' => 'Inserisci email e password.']);
+    exit;
+}
+
+$conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
+if (!$conn) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Connessione al database fallita.']);
+    exit;
+}
+
+$stmt = $conn->prepare('SELECT email, password FROM studenti WHERE email = ? OR emailPersonale = ? LIMIT 1');
+if (!$stmt) {
+    mysqli_close($conn);
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Errore interno del server.']);
+    exit;
+}
+
+$stmt->bind_param('ss', $email, $email);
+$stmt->execute();
+$result = $stmt->get_result();
+$row = $result ? $result->fetch_assoc() : null;
+$stmt->close();
+
+if ($row && verifyPasswordWithLegacyUpgrade($conn, $row['email'], $password, $row['password'])) {
+    session_regenerate_id(true);
+    $_SESSION['user'] = $row['email'];
+    mysqli_close($conn);
+    echo json_encode([
+        'success' => true,
+        'redirectUrl' => ($row['email'] === 'admin') ? './php/admin.php' : './php/privato.php',
+    ]);
+    exit;
+}
+
+mysqli_close($conn);
+echo json_encode(['success' => false, 'message' => 'Credenziali non corrette.']);
+exit;
