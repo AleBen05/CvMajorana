@@ -1,9 +1,12 @@
 // Logica condivisa tra modulo.php (module.js) e php/privato.php (precomp.js)
+
+// Ottieni riferimenti alle select e altri elementi
 const regioneSelect = document.getElementById('regione');
 const provinciaSelect = document.getElementById('provincia');
 const range = document.getElementById('votoUscita');
 const rangeV = document.getElementById('rangeV');
 
+// Mappa delle province per ogni regione
 const provincePerRegione = {
   Abruzzo: ["L'Aquila", 'Teramo', 'Pescara', 'Chieti'],
   Basilicata: ['Potenza', 'Matera'],
@@ -27,21 +30,32 @@ const provincePerRegione = {
   Veneto: ['Belluno', 'Padova', 'Rovigo', 'Treviso', 'Venezia', 'Verona', 'Vicenza']
 };
 
+// Variabile per memorizzare le certificazioni linguistiche caricate dal server
 let certificazioniPerLingua = null;
 
+// Funzione per aggiornare le opzioni della select delle certificazioni linguistiche in un blocco specifico
 function aggiornaCertificazioniLinguaInBlocco(linguaSelect, certificazioniLinguaSelect, preserveSelected) {
+  // Verifica se l'elemento certificazioniLinguaSelect esiste
   if (!certificazioniLinguaSelect) {
     return;
   }
 
+  // Ottieni il valore della lingua selezionata nel blocco specifico
   const linguaSelezionata = linguaSelect.value;
+  // Salva l'eventuale valore già selezionato (utile in modalità modifica/precomp)
   const previousValue = preserveSelected ? certificazioniLinguaSelect.value : '';
   certificazioniLinguaSelect.dataset.linguaSelezionataPrecedente = linguaSelezionata;
   certificazioniLinguaSelect.dataset.selectedValue = previousValue;
+
+  // Rimuovi tutte le opzioni precedenti
   certificazioniLinguaSelect.innerHTML = '';
 
+  // Variabile per tracciare se la vecchia opzione è disponibile nella nuova lingua
   let opzioneDisponibile = false;
+
+  // Verifica se la lingua selezionata ha certificazioni associate
   if (certificazioniPerLingua && Object.prototype.hasOwnProperty.call(certificazioniPerLingua, linguaSelezionata)) {
+    // Aggiungi le nuove opzioni corrispondenti alla lingua selezionata
     certificazioniPerLingua[linguaSelezionata].forEach(function(certificazione) {
       const option = document.createElement('option');
       option.textContent = certificazione;
@@ -52,12 +66,14 @@ function aggiornaCertificazioniLinguaInBlocco(linguaSelect, certificazioniLingua
       }
     });
   } else {
+    // Se la lingua selezionata non ha certificazioni associate, aggiungi un'opzione di default
     const option = document.createElement('option');
     option.textContent = 'Nessuna';
     option.value = 'Nessuna';
     certificazioniLinguaSelect.appendChild(option);
   }
 
+  // Ripristina la selezione precedente oppure ripiega su "Altro" / "Nessuna"
   if (preserveSelected && previousValue) {
     if (opzioneDisponibile) {
       certificazioniLinguaSelect.value = previousValue;
@@ -74,9 +90,11 @@ function aggiornaCertificazioniLinguaInBlocco(linguaSelect, certificazioniLingua
     }
   }
 
+  // Aggiorna la visibilità del campo libero "Altre certificazioni"
   checkOther(certificazioniLinguaSelect);
 }
 
+// Funzione per controllare se è stata selezionata l'opzione "Altro" e visualizzare il campo "altreCertificazioni"
 function checkOther(select) {
   const container = select.closest('.competenzaLinguistica');
   if (!container) {
@@ -93,6 +111,7 @@ function checkOther(select) {
   }
 }
 
+// Funzione generica per gestire la visibilità dei pulsanti "-" in base al numero di righe
 function toggleRemoveButtons(selector) {
   const removeButtons = document.querySelectorAll(selector);
   const display = removeButtons.length > 1 ? 'block' : 'none';
@@ -101,18 +120,22 @@ function toggleRemoveButtons(selector) {
   });
 }
 
+// Gestione visibilità pulsante "-" per esperienze lavorative
 function toggleRemoveExperienceBtnVisibility() {
   toggleRemoveButtons('.removeExperienceBtn');
 }
 
+// Gestione visibilità pulsante "-" per percorsi universitari
 function toggleRemovePercorsoBtnVisibility() {
   toggleRemoveButtons('.removePercorsoBtn');
 }
 
+// Gestione visibilità pulsante "-" per competenze linguistiche
 function toggleRemoveCompetenzaBtnVisibility() {
   toggleRemoveButtons('.removeCompetenzaBtn');
 }
 
+// Funzione per bloccare gli altri campi quando l'università è impostata su "Nessuna"
 function bloccaAltriCampi() {
   const universitaSelects = document.querySelectorAll('.universita');
 
@@ -122,6 +145,7 @@ function bloccaAltriCampi() {
     const statusSelect = percorso.querySelector('.statusUniversita');
 
     if (select.value === 'Nessuna') {
+      // Resetta e disabilita facoltà e status
       facoltaInput.value = '';
       facoltaInput.setAttribute('readonly', 'readonly');
       facoltaInput.removeAttribute('required');
@@ -131,6 +155,7 @@ function bloccaAltriCampi() {
       statusSelect.removeAttribute('required');
       statusSelect.disabled = true;
 
+      // Aggiunge un campo nascosto per inviare un valore vuoto
       let hiddenInput = percorso.querySelector('.hiddenStatusInput');
       if (!hiddenInput) {
         hiddenInput = document.createElement('input');
@@ -141,6 +166,7 @@ function bloccaAltriCampi() {
         percorso.appendChild(hiddenInput);
       }
     } else {
+      // Abilita e imposta i requisiti dei campi facoltà e status
       facoltaInput.removeAttribute('readonly');
       facoltaInput.setAttribute('required', 'required');
 
@@ -148,6 +174,7 @@ function bloccaAltriCampi() {
       statusSelect.setAttribute('required', 'required');
       statusSelect.disabled = false;
 
+      // Rimuove il campo nascosto se il select è attivo
       const hiddenInput = percorso.querySelector('.hiddenStatusInput');
       if (hiddenInput) {
         hiddenInput.remove();
@@ -156,12 +183,14 @@ function bloccaAltriCampi() {
   });
 }
 
+// Inizializza la logica comune dei form CV (registrazione e modifica)
 function initCvFormCommon(options) {
   const certificazioniUrl = options.certificazioniUrl;
   const preserveSelectedCert = Boolean(options.preserveSelectedCert);
   const defaultLingua = options.defaultLingua || null;
   const onReady = typeof options.onReady === 'function' ? options.onReady : null;
 
+  // Carica le certificazioni linguistiche dal server al caricamento della pagina
   fetch(certificazioniUrl)
     .then(function(response) {
       if (!response.ok) {
@@ -170,7 +199,9 @@ function initCvFormCommon(options) {
       return response.json();
     })
     .then(function(data) {
+      // Memorizza le certificazioni linguistiche nella variabile globale
       certificazioniPerLingua = data;
+      // Aggiorna le select delle certificazioni dopo il caricamento completato
       document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
         const certificazioniLinguaSelect = linguaSelect
           .closest('.competenzaLinguistica')
@@ -182,6 +213,7 @@ function initCvFormCommon(options) {
       console.error(err);
     });
 
+  // Event listener per il cambio nella select della lingua
   document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
     linguaSelect.addEventListener('change', function() {
       const certificazioniLinguaSelect = this
@@ -191,6 +223,7 @@ function initCvFormCommon(options) {
     });
   });
 
+  // Sincronizza il campo hidden pcto[] con la rispettiva checkbox e gestisce il cambio università
   document.addEventListener('change', function(event) {
     if (event.target && event.target.classList.contains('pcto')) {
       const hidden = event.target.closest('.form-check').querySelector('.pctoHidden');
@@ -202,16 +235,21 @@ function initCvFormCommon(options) {
     }
   });
 
+  // Event listener per il cambio nella select della regione
   if (regioneSelect && provinciaSelect) {
     regioneSelect.addEventListener('change', function() {
+      // Ottieni le province corrispondenti alla regione selezionata
       const province = provincePerRegione[this.value] || [];
+      // Rimuovi tutte le opzioni precedenti
       provinciaSelect.innerHTML = '';
+      // Aggiungi le nuove opzioni
       province.forEach(function(provincia) {
         const option = document.createElement('option');
         option.textContent = provincia;
         option.value = provincia;
         provinciaSelect.appendChild(option);
       });
+      // Preseleziona Bergamo se presente (Lombardia)
       const bergamoOption = provinciaSelect.querySelector('option[value="Bergamo"]');
       if (bergamoOption) {
         bergamoOption.selected = true;
@@ -219,6 +257,7 @@ function initCvFormCommon(options) {
     });
   }
 
+  // Event listener per il cambio del range di voto
   if (range && rangeV) {
     range.addEventListener('input', function() {
       rangeV.textContent = range.value;
@@ -227,19 +266,24 @@ function initCvFormCommon(options) {
         return;
       }
       if (range.value === '100') {
+        // Abilita il campo lode solo con voto 100
         lodeField.disabled = false;
       } else {
+        // Disabilita e deseleziona la checkbox lode
         lodeField.checked = false;
         lodeField.disabled = true;
       }
     });
   }
 
+  // Inizializzazione elementi al caricamento completo del DOM
   document.addEventListener('DOMContentLoaded', function() {
+    // Simula un evento di cambio nella select della regione per popolare le province
     if (regioneSelect) {
       regioneSelect.dispatchEvent(new Event('change'));
     }
 
+    // Imposta l'eventuale lingua predefinita (es. Inglese in registrazione)
     if (defaultLingua) {
       document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
         const defaultOpt = linguaSelect.querySelector('option[value="' + defaultLingua + '"]');
@@ -249,11 +293,13 @@ function initCvFormCommon(options) {
       });
     }
 
+    // Esegue il callback specifico della pagina (es. loadCompetenze)
     if (onReady) {
       onReady();
     }
     bloccaAltriCampi();
 
+    // Aggiungi event listener per i pulsanti "-" esistenti (esperienze)
     document.querySelectorAll('.removeExperienceBtn').forEach(function(button) {
       button.addEventListener('click', function() {
         button.closest('.esperienzaLavorativa').remove();
@@ -261,6 +307,7 @@ function initCvFormCommon(options) {
       });
     });
 
+    // Aggiungi event listener per i pulsanti "-" esistenti (percorsi universitari)
     document.querySelectorAll('.removePercorsoBtn').forEach(function(button) {
       button.addEventListener('click', function() {
         button.closest('.percorsoStudi').remove();
@@ -268,6 +315,7 @@ function initCvFormCommon(options) {
       });
     });
 
+    // Aggiungi event listener per i pulsanti "-" esistenti (competenze linguistiche)
     document.querySelectorAll('.removeCompetenzaBtn').forEach(function(button) {
       button.addEventListener('click', function() {
         button.closest('.competenzaLinguistica').remove();
@@ -280,13 +328,17 @@ function initCvFormCommon(options) {
     toggleRemoveCompetenzaBtnVisibility();
   });
 
+  // Aggiunta dinamica di una nuova riga esperienza lavorativa
   const addExperienceBtn = document.querySelector('.addExperienceBtn');
   if (addExperienceBtn) {
     addExperienceBtn.addEventListener('click', function() {
+      // Clona il blocco per l'esperienza lavorativa
       const container = document.getElementById('esperienzaLavorativaContainer');
       const newExperience = container.querySelector('.esperienzaLavorativa').cloneNode(true);
+      // Aggiungi il nuovo blocco clonato al container
       container.appendChild(newExperience);
 
+      // Mostra il pulsante "-" nel nuovo blocco clonato
       const removeButton = newExperience.querySelector('.removeExperienceBtn');
       removeButton.style.display = 'block';
       removeButton.addEventListener('click', function() {
@@ -294,6 +346,7 @@ function initCvFormCommon(options) {
         toggleRemoveExperienceBtnVisibility();
       });
 
+      // Reset dei campi nel nuovo blocco clonato
       newExperience.querySelector('.azienda').value = '';
       newExperience.querySelector('.dataInizio').value = '';
       newExperience.querySelector('.dataFine').value = '';
@@ -306,13 +359,17 @@ function initCvFormCommon(options) {
     });
   }
 
+  // Aggiunta dinamica di un nuovo percorso universitario
   const addPercorsoBtn = document.querySelector('.addPercorsoBtn');
   if (addPercorsoBtn) {
     addPercorsoBtn.addEventListener('click', function() {
+      // Clona il blocco per il percorso di studi universitario
       const container = document.getElementById('percorsoStudiContainer');
       const newPercorsoStudi = container.querySelector('.percorsoStudi').cloneNode(true);
+      // Aggiungi il nuovo blocco clonato al container
       container.appendChild(newPercorsoStudi);
 
+      // Mostra il pulsante "-" nel nuovo blocco clonato
       const removeButton = newPercorsoStudi.querySelector('.removePercorsoBtn');
       removeButton.style.display = 'block';
       removeButton.addEventListener('click', function() {
@@ -320,6 +377,7 @@ function initCvFormCommon(options) {
         toggleRemovePercorsoBtnVisibility();
       });
 
+      // Reset dei campi nel nuovo blocco clonato
       newPercorsoStudi.querySelector('.universita').value = 'Nessuna';
       newPercorsoStudi.querySelector('.facoltaUniversita').value = '';
       newPercorsoStudi.querySelector('.statusUniversita').value = 'Laurea in corso';
@@ -329,13 +387,17 @@ function initCvFormCommon(options) {
     });
   }
 
+  // Aggiunta dinamica di una nuova competenza linguistica
   const addCompetenzaBtn = document.querySelector('.addCompetenzaBtn');
   if (addCompetenzaBtn) {
     addCompetenzaBtn.addEventListener('click', function() {
+      // Clona il blocco per le competenze linguistiche
       const container = document.querySelector('.competenzeLinguisticheContainer');
       const newCompetenzaLinguistica = container.querySelector('.competenzaLinguistica').cloneNode(true);
+      // Aggiungi il nuovo blocco clonato al container
       container.appendChild(newCompetenzaLinguistica);
 
+      // Mostra il pulsante "-" nel nuovo blocco clonato
       const removeButton = newCompetenzaLinguistica.querySelector('.removeCompetenzaBtn');
       removeButton.style.display = 'block';
       removeButton.addEventListener('click', function() {
@@ -343,6 +405,7 @@ function initCvFormCommon(options) {
         toggleRemoveCompetenzaBtnVisibility();
       });
 
+      // Reset del campo libero "altre certificazioni"
       const linguaSelect = newCompetenzaLinguistica.querySelector('.form-select[name="lingua[]"]');
       const certificazioniLinguaSelect = newCompetenzaLinguistica.querySelector('.form-select[name="certificazioniLingua[]"]');
       const altraInput = newCompetenzaLinguistica.querySelector('.altreCertificazioni');
@@ -356,10 +419,12 @@ function initCvFormCommon(options) {
         altraLabel.style.display = 'none';
       }
 
+      // Aggiungi event listener per il cambiamento nella select della lingua
       linguaSelect.addEventListener('change', function() {
         aggiornaCertificazioniLinguaInBlocco(this, certificazioniLinguaSelect, false);
       });
 
+      // Aggiorna le certificazioni iniziali per la lingua selezionata
       aggiornaCertificazioniLinguaInBlocco(linguaSelect, certificazioniLinguaSelect, false);
       toggleRemoveCompetenzaBtnVisibility();
     });
