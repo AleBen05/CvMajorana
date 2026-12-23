@@ -152,6 +152,7 @@ $csrf = csrfToken();
     var old;
     var certificazioniModal = new bootstrap.Modal(document.getElementById('modificaModalCertificazioni'));
     var universitaModal = new bootstrap.Modal(document.getElementById('modificaModalUniversita'));
+    var lingueModal = new bootstrap.Modal(document.getElementById('modificaModalLingue'));
 
     document.addEventListener('DOMContentLoaded', function() {
       aggiornaAccordation();
@@ -168,12 +169,16 @@ $csrf = csrfToken();
           apriModificaModalCertificazioni(value);
         } else if (entity === 'Universita') {
           apriModificaModalUniversita(value);
+        } else if (entity === 'Lingua') {
+          apriModificaModalLingua(value);
         }
       } else if (action === 'delete') {
         if (entity === 'Certificazione') {
           eliminaCertificazioni(name);
         } else if (entity === 'Universita') {
           eliminaUniversita(name);
+        } else if (entity === 'Lingua') {
+          eliminaLingua(name);
         }
       }
     });
@@ -190,6 +195,13 @@ $csrf = csrfToken();
         var input = document.getElementById('nomeUniversitaInput');
         input.value = nomeUniversita === 'add' ? '' : nomeUniversita;
         universitaModal.show();
+    }
+
+    function apriModificaModalLingua(nomeLingua) {
+        old = nomeLingua;
+        var input = document.getElementById('nomeLinguaInput');
+        input.value = nomeLingua === 'add' ? '' : nomeLingua;
+        lingueModal.show();
     }
 
     function salvaModificheCertificazione() {
@@ -220,6 +232,20 @@ $csrf = csrfToken();
       universitaModal.hide();
     }
 
+    function salvaModificheLingua() {
+      var nomeLingua = $('#nomeLinguaInput').val();
+      var nomeLinguaOld = old;
+      $.post('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: nomeLinguaOld })
+          .done(function() {
+            aggiornaAccordation();
+            toastLive.show();
+          })
+          .fail(function() {
+            console.error('Errore durante il salvataggio della lingua.');
+          });
+      lingueModal.hide();
+    }
+
     function eliminaCertificazioni(nomeCertificazione) {
       $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: 'del' })
           .done(function() {
@@ -242,6 +268,18 @@ $csrf = csrfToken();
             console.error("Errore durante l'eliminazione dell'università.");
           });
       universitaModal.hide();
+    }
+
+    function eliminaLingua(nomeLingua) {
+      $.post('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: 'del' })
+          .done(function() {
+            aggiornaAccordation();
+            toastLive.show();
+          })
+          .fail(function() {
+            console.error("Errore durante l'eliminazione della lingua.");
+          });
+      lingueModal.hide();
     }
 
     function aggiornaAccordation() {

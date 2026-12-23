@@ -84,5 +84,6 @@ function creaAccordion(string $titolo, string $elemento, string $sql, mysqli $co
 
 creaAccordion('Certificazioni', 'Certificazione', 'SELECT nomeCertificazione FROM certificazioniTecniche', $conn);
 creaAccordion('Università', 'Universita', 'SELECT nomeUniversita FROM universita', $conn);
+creaAccordion('Lingue', 'Lingua', 'SELECT nomeLingua FROM lingue', $conn);
 
 mysqli_close($conn);

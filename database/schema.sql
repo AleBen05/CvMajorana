@@ -471,7 +471,7 @@ ALTER TABLE `parla`
 -- Limiti per la tabella `certificazioniLingua`
 --
 ALTER TABLE `certificazioniLingua`
-  ADD CONSTRAINT `lingua` FOREIGN KEY (`nomeLingua`) REFERENCES `lingue` (`nomeLingua`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+  ADD CONSTRAINT `lingua` FOREIGN KEY (`nomeLingua`) REFERENCES `lingue` (`nomeLingua`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 --
 -- Limiti per la tabella `competenze`
