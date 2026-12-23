@@ -61,7 +61,7 @@ mysqli_close($conn);
 if (!$ok) {
     if (in_array($errno, [1451, 1217], true)) {
         http_response_code(409);
-        $msg = 'Impossibile eliminare: lingua collegata a una o più certificazioni.';
+        $msg = 'Impossibile eliminare: lingua collegata a certificazioni o profili studente.';
     } elseif ($errno === 1062) {
         http_response_code(409);
         $msg = 'Lingua già presente.';

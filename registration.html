@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="./images/logoMajorana.webp" type="image/x-icon">
+  <link rel="icon" href="./images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
   <link href="./bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>
@@ -54,7 +54,7 @@
             <div class="invalid-feedback" id="emailError">L'email deve essere del dominio @majorana.org</div>
           </div>
           <div class="text-end">
-            <input class="btn btn-primary mt-2" type="submit" id="verificaPassword" value="Invia email"></input>
+            <input class="btn btn-primary mt-2" type="submit" id="verificaPassword" value="Invia email">
           </div>
         </form>
       </div>
@@ -67,13 +67,14 @@
     document.getElementById('registrationForm').addEventListener('submit', function(event) {
       var emailField = document.getElementById('emailScolastica');
       var emailError = document.getElementById('emailError');
-      var emailValue = emailField.value;
+      var emailValue = emailField.value.trim().toLowerCase();
 
-      if (!emailValue.endsWith('@majorana.org')) {
+      if (emailValue.length <= '@majorana.org'.length || !emailValue.endsWith('@majorana.org')) {
         event.preventDefault(); // Blocca l'invio del modulo
         emailField.classList.add('is-invalid');
         emailError.style.display = 'block';
       } else {
+        emailField.value = emailValue;
         emailField.classList.remove('is-invalid');
         emailError.style.display = 'none';
       }

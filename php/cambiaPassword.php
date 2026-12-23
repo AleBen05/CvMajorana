@@ -7,10 +7,8 @@
       header('Location: ../login.php');
       exit;
   }
-  if ($_SESSION['user'] === 'admin') {
-      header('Location: ./admin.php');
-      exit;
-  }
+
+  $isAdmin = ($_SESSION['user'] === 'admin');
 
   $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
   if (!$conn) {
@@ -30,7 +28,7 @@
 
   if ($result && $result->num_rows > 0) {
       $row = $result->fetch_assoc();
-      $nome = $row['nome'];
+      $nome = $isAdmin ? 'Admin' : (string)($row['nome'] ?? '');
       $stmt->close();
   } else {
       $stmt->close();
@@ -38,6 +36,7 @@
       header('Location: ../login.php');
       exit;
   }
+  mysqli_close($conn);
 ?>
 
 
@@ -47,7 +46,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
+  <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>
@@ -77,7 +76,11 @@
               <?php echo e($nome); ?>
           </button>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="./privato.php">Gestione dati</a></li>
+            <?php if ($isAdmin): ?>
+              <li><a class="dropdown-item" href="./admin.php">Pannello admin</a></li>
+            <?php else: ?>
+              <li><a class="dropdown-item" href="./privato.php">Gestione dati</a></li>
+            <?php endif; ?>
             <li><a class="dropdown-item" href="./logout.php">Logout</a></li>
           </ul>
         </div>

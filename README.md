@@ -4,23 +4,23 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 ## Funzionalità principali
 
-- **Area Aziende** (`home.html` → `php/viewStudents.php`): consultazione degli studenti filtrabili per indirizzo scolastico, voto di diploma, lode, anno di uscita, stato universitario e ricerca per nome/cognome.
-- **Area Studenti** (`login.php`, `registration.html`, `modulo.php`, `php/privato.php`, `php/cambiaPassword.php`): registrazione con verifica via email (`@majorana.org`), compilazione e modifica del profilo/CV (dati anagrafici, diploma, competenze tecniche, certificazioni, lingue, esperienze lavorative/PCTO, percorso universitario) e cambio password.
-- **Area Admin** (`php/admin.php` + `php/aggiorna/`): gestione dinamica delle tabelle di supporto (certificazioni tecniche e università; predisposizione per lingue).
+- **Area Aziende** (`home.html` → `php/viewStudents.php`): consultazione degli studenti con caricamento lazy dei dettagli, filtrabili per indirizzo scolastico, voto di diploma, lode, anno di uscita, stato universitario e ricerca per nome/cognome.
+- **Area Studenti** (`login.php`, `registration.html`, `modulo.php`, `php/privato.php`, `php/cambiaPassword.php`): registrazione con verifica via email (`@majorana.org`, token con scadenza 24 ore), compilazione e modifica del profilo/CV (dati anagrafici, diploma, competenze tecniche, certificazioni, lingue, esperienze lavorative/PCTO, percorso universitario) e cambio password.
+- **Area Admin** (`php/admin.php` + `php/aggiorna/`): gestione dinamica delle tabelle di supporto (certificazioni tecniche, università e lingue) e cambio password amministratore.
 
 ## Stack tecnologico
 
-- **Frontend:** HTML5, CSS3, Bootstrap 5.3.3 (`bootstrap/`), JavaScript (AJAX / `XMLHttpRequest`, jQuery 3.6 via CDN su `login.php` e `php/admin.php`)
-- **Backend:** PHP 8.2 (`mysqli`)
+- **Frontend:** HTML5, CSS3, Bootstrap 5.3.3 (`bootstrap/`), JavaScript vanilla (`fetch()` / `XMLHttpRequest`)
+- **Backend:** PHP 8.2 (`mysqli` con prepared statements, CSRF, `password_hash()`, header HTTP di sicurezza)
 - **Database:** MySQL / MariaDB (`my_cvmajorana`)
 - **Hosting target:** Altervista (`cvmajorana.altervista.org`)
 
 ## Struttura della cartella
 
 - `/` — pagine principali (`index.html`, `home.html`, `login.php`, `registration.html`, `modulo.php`, `email.html`, `updateDati.html`).
-- `php/` — endpoint backend, aree riservate e gestione filtri (`accordation.php`, `viewStudents.php`, `viewInfoStudent.php`, `privato.php`, `admin.php`, `config.php`, ecc.).
-- `php/aggiorna/` — endpoint CRUD del pannello amministratore (incluso `aggiornaLingue.php`, predisposto per la gestione lingue).
-- `javascript/` — script di validazione form, filtri desktop/mobile, precompilazione e navigazione.
+- `php/` — endpoint backend, sicurezza (`security.php`), aree riservate e gestione filtri (`accordation.php`, `viewStudents.php`, `viewInfoStudent.php`, `privato.php`, `admin.php`, `cambiaPassword.php`, `config.php`, ecc.).
+- `php/aggiorna/` — endpoint CRUD del pannello amministratore (`aggiornaCertificazioni.php`, `aggiornaUniversita.php`, `aggiornaLingue.php`, `aggiornaAccordation.php`).
+- `javascript/` — script condivisi (`cvFormCommon.js`), gestione form (`module.js`, `precomp.js`), validazione, filtri desktop/mobile e navigazione.
 - `images/` — immagini `.webp` usate dal sito.
 - `imagesPNG/` — sorgenti PNG delle immagini (`email.png` usata da `email.html`).
 - `imagesUpscaled/` — versioni PNG ad alta risoluzione di backup.

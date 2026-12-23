@@ -8,7 +8,7 @@ require_once __DIR__ . '/security.php';
 startSecureSession();
 header('Content-Type: application/json; charset=UTF-8');
 
-if (!isset($_SESSION['user']) || $_SESSION['user'] === 'admin') {
+if (!isset($_SESSION['user'])) {
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Sessione non valida. Effettua nuovamente il login.']);
     exit;

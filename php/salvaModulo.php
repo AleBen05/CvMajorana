@@ -50,8 +50,17 @@ if (!$conn) {
     exit('Connessione al database fallita.');
 }
 
-// Verifica che email e token corrispondano a un account in attesa di completamento
-$authStmt = $conn->prepare('SELECT email FROM studenti WHERE email = ? AND emailToken = ? LIMIT 1');
+// Verifica che email e token corrispondano a un account in attesa di completamento e non scaduto
+$authStmt = $conn->prepare(
+    'SELECT email
+     FROM studenti
+     WHERE email = ?
+       AND emailToken = ?
+       AND nome IS NULL
+       AND emailTokenExpiresAt IS NOT NULL
+       AND emailTokenExpiresAt > NOW()
+     LIMIT 1'
+);
 if (!$authStmt) {
     mysqli_close($conn);
     http_response_code(500);
@@ -65,7 +74,7 @@ $authStmt->close();
 if (!$authRow) {
     mysqli_close($conn);
     http_response_code(403);
-    exit('Token di registrazione non valido o già utilizzato.');
+    exit('Token di registrazione non valido, scaduto o già utilizzato.');
 }
 
 // Genera nuovo token crittografico univoco per la verifica dell'email personale
@@ -86,7 +95,9 @@ $conn->begin_transaction();
 try {
     $stmt = $conn->prepare(
         'UPDATE studenti
-         SET emailPersonale = ?, password = ?, emailToken = ?, nome = ?, cognome = ?,
+         SET emailPersonale = ?, password = ?, emailToken = ?,
+             emailTokenExpiresAt = DATE_ADD(NOW(), INTERVAL 24 HOUR),
+             nome = ?, cognome = ?,
              regione = ?, provincia = ?, dataNascita = ?, telefono = ?,
              indirizzoScolastico = ?, votoMaturita = ?, annoUscita = YEAR(CURRENT_DATE()), lode = ?
          WHERE email = ?'

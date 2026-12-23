@@ -21,7 +21,7 @@
         var dataInizio = sections[i].querySelector('.dataInizio').value;
         var dataFine = sections[i].querySelector('.dataFine').value;
 
-        if (dataInizio > dataFine) {
+        if (dataInizio && dataFine && dataInizio > dataFine) {
           alert('La data di inizio non può essere successiva alla data di fine.');
           event.preventDefault();
           event.stopPropagation();

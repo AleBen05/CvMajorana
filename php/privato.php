@@ -57,12 +57,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
+  <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body {
-      min-width: 365;
+      min-width: 365px;
     }
   </style>
 </head>
@@ -786,8 +786,8 @@
 
         <div class="py-3"></div>
         <div class="text-end">
-          <input class="btn btn-danger mt-2" type="button" onclick="window.location.href = window.location.href;" id="annulla" value="Annulla"></input>
-          <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva"></input>
+          <input class="btn btn-danger mt-2" type="button" onclick="window.location.href = window.location.href;" id="annulla" value="Annulla">
+          <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva">
         </div>
         <div class="py-3"></div>
 
@@ -799,6 +799,7 @@
   </div>
   <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="../javascript/linkNavBar.js"></script>
+  <script src="../javascript/cvFormCommon.js"></script>
   <script src="../javascript/precomp.js"></script>
   <script src="../javascript/modificaFormsValidation.js"></script>
   <script>

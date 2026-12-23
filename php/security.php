@@ -3,6 +3,22 @@
 declare(strict_types=1);
 
 /**
+ * Invia intestazioni HTTP di sicurezza standard sulle risposte web.
+ */
+function sendSecurityHeaders(): void
+{
+    if (PHP_SAPI === 'cli' || headers_sent()) {
+        return;
+    }
+
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+}
+
+sendSecurityHeaders();
+
+/**
  * Avvia una sessione PHP con impostazioni di sicurezza per il cookie.
  */
 function startSecureSession(): void

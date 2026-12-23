@@ -227,8 +227,8 @@ CREATE TABLE `parla` (
 --
 
 CREATE TABLE `possiede` (
-  `email` varchar(125) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `nomeCompetenza` varchar(125) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL
+  `email` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `nomeCompetenza` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -242,6 +242,7 @@ CREATE TABLE `studenti` (
   `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `emailPersonale` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `emailToken` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '',
+  `emailTokenExpiresAt` datetime DEFAULT NULL,
   `nome` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `cognome` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `telefono` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
@@ -251,7 +252,8 @@ CREATE TABLE `studenti` (
   `votoMaturita` int DEFAULT NULL,
   `lode` tinyint(1) DEFAULT NULL,
   `annoUscita` year DEFAULT NULL,
-  `indirizzoScolastico` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
+  `indirizzoScolastico` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  CONSTRAINT `chk_studenti_votoMaturita` CHECK ((`votoMaturita` IS NULL OR (`votoMaturita` BETWEEN 60 AND 100)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -397,7 +399,8 @@ ALTER TABLE `competenze`
 -- Indici per le tabelle `esperienzeLavorative`
 --
 ALTER TABLE `esperienzeLavorative`
-  ADD PRIMARY KEY (`idEsperienza`);
+  ADD PRIMARY KEY (`idEsperienza`),
+  ADD KEY `fk_esperienze_studente` (`email`);
 
 --
 -- Indici per le tabelle `frequenta`
@@ -429,19 +432,24 @@ ALTER TABLE `lingue`
 -- Indici per le tabelle `parla`
 --
 ALTER TABLE `parla`
-  ADD PRIMARY KEY (`idParla`);
+  ADD PRIMARY KEY (`idParla`),
+  ADD KEY `fk_parla_studente` (`email`),
+  ADD KEY `fk_parla_lingua` (`nomeLingua`);
 
 --
 -- Indici per le tabelle `possiede`
 --
 ALTER TABLE `possiede`
-  ADD PRIMARY KEY (`email`,`nomeCompetenza`);
+  ADD PRIMARY KEY (`email`,`nomeCompetenza`),
+  ADD KEY `fk_possiede_competenza` (`nomeCompetenza`);
 
 --
 -- Indici per le tabelle `studenti`
 --
 ALTER TABLE `studenti`
-  ADD PRIMARY KEY (`email`);
+  ADD PRIMARY KEY (`email`),
+  ADD UNIQUE KEY `uq_studenti_emailPersonale` (`emailPersonale`),
+  ADD KEY `idx_studenti_emailToken` (`emailToken`);
 
 --
 -- Indici per le tabelle `universita`
@@ -482,16 +490,38 @@ ALTER TABLE `competenze`
   ADD CONSTRAINT `indirizzo` FOREIGN KEY (`nomeIndirizzo`) REFERENCES `indirizzi` (`nomeIndirizzo`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 --
+-- Limiti per la tabella `esperienzeLavorative`
+--
+ALTER TABLE `esperienzeLavorative`
+  ADD CONSTRAINT `fk_esperienze_studente` FOREIGN KEY (`email`) REFERENCES `studenti` (`email`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
 -- Limiti per la tabella `frequenta`
 --
 ALTER TABLE `frequenta`
+  ADD CONSTRAINT `fk_frequenta_studente` FOREIGN KEY (`email`) REFERENCES `studenti` (`email`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_frequenta_universita` FOREIGN KEY (`nomeUniversita`) REFERENCES `universita` (`nomeUniversita`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 --
 -- Limiti per la tabella `ha`
 --
 ALTER TABLE `ha`
+  ADD CONSTRAINT `fk_ha_studente` FOREIGN KEY (`email`) REFERENCES `studenti` (`email`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_ha_certificazione` FOREIGN KEY (`nomeCertificazione`) REFERENCES `certificazioniTecniche` (`nomeCertificazione`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+--
+-- Limiti per la tabella `parla`
+--
+ALTER TABLE `parla`
+  ADD CONSTRAINT `fk_parla_studente` FOREIGN KEY (`email`) REFERENCES `studenti` (`email`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_parla_lingua` FOREIGN KEY (`nomeLingua`) REFERENCES `lingue` (`nomeLingua`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+--
+-- Limiti per la tabella `possiede`
+--
+ALTER TABLE `possiede`
+  ADD CONSTRAINT `fk_possiede_studente` FOREIGN KEY (`email`) REFERENCES `studenti` (`email`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_possiede_competenza` FOREIGN KEY (`nomeCompetenza`) REFERENCES `competenze` (`nomeCompetenza`) ON DELETE RESTRICT ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

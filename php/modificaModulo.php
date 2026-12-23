@@ -106,7 +106,7 @@ try {
              VALUES (?, ?, ?, ?, ?)'
         );
         foreach ($_POST['azienda'] as $key => $azienda) {
-            $aziendaVal = ucwords(strtolower(trim((string)$azienda)));
+            $aziendaVal = trim((string)$azienda);
             if ($aziendaVal === '') {
                 continue;
             }
@@ -173,7 +173,7 @@ try {
             if ($nomeUniversita === '' || $nomeUniversita === 'Nessuna') {
                 continue;
             }
-            $facoltaUniversita = ucwords(strtolower(trim((string)($_POST['facoltaUniversita'][$key] ?? ''))));
+            $facoltaUniversita = trim((string)($_POST['facoltaUniversita'][$key] ?? ''));
             $statusUniversita = trim((string)($_POST['statusUniversita'][$key] ?? ''));
             $insStmt->bind_param('ssss', $email, $nomeUniversita, $facoltaUniversita, $statusUniversita);
             $insStmt->execute();
@@ -222,7 +222,7 @@ try {
         } while ($tokenCount > 0);
         $checkTokenStmt->close();
 
-        $tokStmt = $conn->prepare('UPDATE studenti SET emailToken = ? WHERE email = ?');
+        $tokStmt = $conn->prepare('UPDATE studenti SET emailToken = ?, emailTokenExpiresAt = DATE_ADD(NOW(), INTERVAL 24 HOUR) WHERE email = ?');
         $tokStmt->bind_param('ss', $newEmailToken, $email);
         $tokStmt->execute();
         $tokStmt->close();

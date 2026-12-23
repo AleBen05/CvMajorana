@@ -64,10 +64,10 @@ if ($existing && !empty($existing['nome'])) {
 $emailToken = createUniqueEmailToken($conn);
 
 if ($existing) {
-    $writeStmt = $conn->prepare('UPDATE studenti SET emailToken = ? WHERE email = ?');
+    $writeStmt = $conn->prepare('UPDATE studenti SET emailToken = ?, emailTokenExpiresAt = DATE_ADD(NOW(), INTERVAL 24 HOUR) WHERE email = ?');
     $writeStmt->bind_param('ss', $emailToken, $email);
 } else {
-    $writeStmt = $conn->prepare('INSERT INTO studenti (email, emailToken) VALUES (?, ?)');
+    $writeStmt = $conn->prepare('INSERT INTO studenti (email, emailToken, emailTokenExpiresAt) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 24 HOUR))');
     $writeStmt->bind_param('ss', $email, $emailToken);
 }
 

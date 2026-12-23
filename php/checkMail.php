@@ -18,7 +18,13 @@ if (!$conn) {
     exit('Connessione al database fallita.');
 }
 
-$stmt = $conn->prepare("UPDATE studenti SET emailToken = '' WHERE emailToken = ?");
+$stmt = $conn->prepare(
+    "UPDATE studenti
+     SET emailToken = '', emailTokenExpiresAt = NULL
+     WHERE emailToken = ?
+       AND emailTokenExpiresAt IS NOT NULL
+       AND emailTokenExpiresAt > NOW()"
+);
 if (!$stmt) {
     mysqli_close($conn);
     http_response_code(500);
@@ -33,7 +39,7 @@ mysqli_close($conn);
 
 if (!$ok || $affected !== 1) {
     http_response_code(400);
-    exit('Token di verifica non valido o già utilizzato.');
+    exit('Token di verifica non valido, scaduto o già utilizzato.');
 }
 ?>
 
@@ -43,7 +49,7 @@ if (!$ok || $affected !== 1) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
+  <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>

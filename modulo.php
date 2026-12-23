@@ -17,7 +17,15 @@ if (!$conn) {
     exit('Connessione al database fallita.');
 }
 
-$stmt = $conn->prepare('SELECT email FROM studenti WHERE emailToken = ? LIMIT 1');
+$stmt = $conn->prepare(
+    'SELECT email
+     FROM studenti
+     WHERE emailToken = ?
+       AND nome IS NULL
+       AND emailTokenExpiresAt IS NOT NULL
+       AND emailTokenExpiresAt > NOW()
+     LIMIT 1'
+);
 if (!$stmt) {
     mysqli_close($conn);
     http_response_code(500);
@@ -45,12 +53,12 @@ $email = $row['email'];
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="./images/logoMajorana.webp" type="image/x-icon">
+  <link rel="icon" href="./images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
   <link href="./bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body {
-      min-width: 365;
+      min-width: 365px;
     }
   </style>
 </head>
@@ -61,7 +69,7 @@ $email = $row['email'];
       <div class="navbar-brand">
         <img src="./images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30"
           class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold;" style="cursor: pointer;">5@ Solutions</span>
+        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
@@ -349,7 +357,7 @@ $email = $row['email'];
               <div class="row">
                 <div class="col">
                   <div class="py-2">
-                    <label class="form-label" style="font-weight: bold;">Lingua</label required>
+                    <label class="form-label" style="font-weight: bold;">Lingua</label>
                     <div>
                       <select class="form-select lingua" name="lingua[]">
 
@@ -526,7 +534,7 @@ $email = $row['email'];
         <div class="py-3"></div>
         <div class="text-end">
           <input class="btn btn-danger mt-2" type="button" onclick="window.location.href='./index.html';" id="annulla" value="Annulla">
-          <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva"></input>
+          <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva">
         </div>
         <div class="py-3"></div>
 
@@ -538,6 +546,7 @@ $email = $row['email'];
   </div>
   <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="./javascript/linkNavBar.js"></script>
+  <script src="./javascript/cvFormCommon.js"></script>
   <script src="./javascript/module.js"></script>
   <script src="./javascript/formsValidation.js"></script>
 </body>

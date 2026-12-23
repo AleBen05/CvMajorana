@@ -9,6 +9,15 @@ if (!$conn) {
 }
 
 $indirizzoParam = (string)($_GET['i'] ?? '%');
+
+$anniUscita = [];
+$anniResult = mysqli_query($conn, 'SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL ORDER BY annoUscita DESC');
+if ($anniResult) {
+    while ($row = mysqli_fetch_assoc($anniResult)) {
+        $anniUscita[] = (string)$row['annoUscita'];
+    }
+    mysqli_free_result($anniResult);
+}
 ?>
 
 <!doctype html>
@@ -17,7 +26,7 @@ $indirizzoParam = (string)($_GET['i'] ?? '%');
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
+  <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>
@@ -112,10 +121,8 @@ $indirizzoParam = (string)($_GET['i'] ?? '%');
                 <select id="annoUscita" class="form-select" name="annoUscita">
                   <option value="%">Tutti</option>
                   <?php
-                    $sql = "SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL ORDER BY annoUscita DESC";
-                    $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-                      $anno = e($row['annoUscita']);
+                    foreach ($anniUscita as $annoRaw) {
+                      $anno = e($annoRaw);
                       echo "<option value=\"{$anno}\">{$anno}</option>";
                     }
                   ?>
@@ -190,10 +197,8 @@ $indirizzoParam = (string)($_GET['i'] ?? '%');
                       <select id="annoUscitaM" class="form-select" name="annoUscitaM">
                         <option value="%">Tutti</option>
                         <?php
-                          $sql = "SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL ORDER BY annoUscita DESC";
-                          $result = mysqli_query($conn, $sql);
-                          while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-                            $anno = e($row['annoUscita']);
+                          foreach ($anniUscita as $annoRaw) {
+                            $anno = e($annoRaw);
                             echo "<option value=\"{$anno}\">{$anno}</option>";
                           }
                         ?>
@@ -238,6 +243,9 @@ $indirizzoParam = (string)($_GET['i'] ?? '%');
         </nav>
         <div class="accordion">
           <script>
+            var activeSearchController = null;
+            var latestSearchSeq = 0;
+
             function inviaRichiesta() {
               var votoUscita = document.getElementById('votoUscita').textContent;
               var annoUscita = document.getElementById('annoUscita').value;
@@ -253,7 +261,6 @@ $indirizzoParam = (string)($_GET['i'] ?? '%');
                 }
               });
 
-
               var data = JSON.stringify({
                 votoUscita: votoUscita,
                 annoUscita: annoUscita,
@@ -263,15 +270,41 @@ $indirizzoParam = (string)($_GET['i'] ?? '%');
                 statusUniversita: statusUniversita
               });
 
-              var xhttp = new XMLHttpRequest();
-              xhttp.onreadystatechange = function() {
-                if (this.readyState == 4 && this.status == 200) {
-                  document.getElementsByClassName('accordion')[0].innerHTML = this.responseText;
-                }
-              };
-              xhttp.open("POST", "accordation.php", true);
-              xhttp.setRequestHeader("Content-type", "application/json; charset=UTF-8");
-              xhttp.send(data);
+              if (activeSearchController) {
+                activeSearchController.abort();
+              }
+              activeSearchController = new AbortController();
+              var requestSeq = ++latestSearchSeq;
+              var accordionEl = document.getElementsByClassName('accordion')[0];
+              accordionEl.innerHTML = '<div class="text-center py-4 text-muted">Caricamento...</div>';
+
+              fetch('accordation.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+                body: data,
+                signal: activeSearchController.signal
+              })
+                .then(function(response) {
+                  if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                  }
+                  return response.text();
+                })
+                .then(function(html) {
+                  if (requestSeq !== latestSearchSeq) {
+                    return;
+                  }
+                  accordionEl.innerHTML = html;
+                })
+                .catch(function(err) {
+                  if (err && err.name === 'AbortError') {
+                    return;
+                  }
+                  if (requestSeq !== latestSearchSeq) {
+                    return;
+                  }
+                  accordionEl.innerHTML = '<div class="alert alert-danger mb-0">Errore durante il caricamento degli studenti. Riprova.</div>';
+                });
             }
 
             document.getElementsByClassName('accordion')[0].addEventListener('show.bs.collapse', function(event) {

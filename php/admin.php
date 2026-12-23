@@ -17,7 +17,7 @@ $csrf = csrfToken();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="<?php echo e($csrf); ?>">
-  <link rel="icon" href="../images/logoMajorana.webp" type="image/x-icon">
+  <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>
@@ -31,11 +31,12 @@ $csrf = csrfToken();
     <div class="container">
       <div class="navbar-brand">
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold;" style="cursor: pointer;">5@ Solutions</span>
+        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
       <div>
+        <a class="btn btn-outline-primary" href="./cambiaPassword.php">Cambia password</a>
         <a class="btn btn-primary" href="./logout.php">Logout</a>
         <a class="btn btn-primary" href="../index.html">Home</a>
       </div>
@@ -73,11 +74,11 @@ $csrf = csrfToken();
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="modificaModalLabel">Modifica Certificazione</h5>
+          <h5 class="modal-title" id="modificaModalCertificazioniLabel">Modifica Certificazione</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <input type="text" class="form-control" id="nomeCertificazioneInput" placeholder="Nuovo certificazione">
+          <input type="text" class="form-control" id="nomeCertificazioneInput" placeholder="Nuova certificazione">
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
@@ -91,7 +92,7 @@ $csrf = csrfToken();
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="modificaModalLabel">Modifica Università</h5>
+          <h5 class="modal-title" id="modificaModalUniversitaLabel">Modifica Università</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -105,11 +106,11 @@ $csrf = csrfToken();
     </div>
   </div>
 
-  <div class="modal fade" id="modificaModalLingue" tabindex="-1" aria-labelledby="modificaModalUniversitaLingue" aria-hidden="true">
+  <div class="modal fade" id="modificaModalLingue" tabindex="-1" aria-labelledby="modificaModalLingueLabel" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="modificaModalLabel">Modifica Lingua</h5>
+          <h5 class="modal-title" id="modificaModalLingueLabel">Modifica Lingua</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -137,16 +138,8 @@ $csrf = csrfToken();
 
   <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="../javascript/linkNavBar.js"></script>
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script>
-
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    $.ajaxSetup({
-      headers: {
-        'X-CSRF-Token': csrfToken
-      }
-    });
-
     const toastEl = document.getElementById('liveToast');
     const toastLive = new bootstrap.Toast(toastEl);
 
@@ -158,6 +151,25 @@ $csrf = csrfToken();
       toastLive.show();
     }
 
+    function adminPost(url, params) {
+      const body = new URLSearchParams(params || {});
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'X-CSRF-Token': csrfToken
+        },
+        body: body.toString()
+      }).then(function(response) {
+        return response.text().then(function(text) {
+          if (!response.ok) {
+            throw new Error(text || 'Errore nella richiesta.');
+          }
+          return text;
+        });
+      });
+    }
+
     var old;
     var certificazioniModal = new bootstrap.Modal(document.getElementById('modificaModalCertificazioni'));
     var universitaModal = new bootstrap.Modal(document.getElementById('modificaModalUniversita'));
@@ -167,10 +179,14 @@ $csrf = csrfToken();
       aggiornaAccordation();
     });
 
-    $(document).on('click', '.admin-action-btn', function() {
-      const action = this.dataset.action;
-      const entity = this.dataset.entity;
-      const name = this.dataset.name;
+    document.addEventListener('click', function(event) {
+      const btn = event.target.closest('.admin-action-btn');
+      if (!btn) {
+        return;
+      }
+      const action = btn.dataset.action;
+      const entity = btn.dataset.entity;
+      const name = btn.dataset.name;
 
       if (action === 'edit' || action === 'add') {
         const value = action === 'add' ? 'add' : name;
@@ -193,119 +209,114 @@ $csrf = csrfToken();
     });
 
     function apriModificaModalCertificazioni(nomeCertificazione) {
-        old = nomeCertificazione;
-        var input = document.getElementById('nomeCertificazioneInput');
-        input.value = nomeCertificazione === 'add' ? '' : nomeCertificazione;
-        certificazioniModal.show();
+      old = nomeCertificazione;
+      const input = document.getElementById('nomeCertificazioneInput');
+      input.value = nomeCertificazione === 'add' ? '' : nomeCertificazione;
+      certificazioniModal.show();
     }
 
     function apriModificaModalUniversita(nomeUniversita) {
-        old = nomeUniversita;
-        var input = document.getElementById('nomeUniversitaInput');
-        input.value = nomeUniversita === 'add' ? '' : nomeUniversita;
-        universitaModal.show();
+      old = nomeUniversita;
+      const input = document.getElementById('nomeUniversitaInput');
+      input.value = nomeUniversita === 'add' ? '' : nomeUniversita;
+      universitaModal.show();
     }
 
     function apriModificaModalLingua(nomeLingua) {
-        old = nomeLingua;
-        var input = document.getElementById('nomeLinguaInput');
-        input.value = nomeLingua === 'add' ? '' : nomeLingua;
-        lingueModal.show();
+      old = nomeLingua;
+      const input = document.getElementById('nomeLinguaInput');
+      input.value = nomeLingua === 'add' ? '' : nomeLingua;
+      lingueModal.show();
     }
 
     function salvaModificheCertificazione() {
-      var nomeCertificazione = $('#nomeCertificazioneInput').val();
-      var nomeCertificazioneOld = old;
-      $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: nomeCertificazioneOld })
-          .done(function(response) {
-            aggiornaAccordation();
-            mostraToast(response || 'Modifica salvata con successo');
-          })
-          .fail(function(xhr) {
-            mostraToast(xhr.responseText || 'Errore durante il salvataggio della certificazione.', true);
-          });
+      const nomeCertificazione = document.getElementById('nomeCertificazioneInput').value;
+      const nomeCertificazioneOld = old;
+      adminPost('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: nomeCertificazioneOld })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Modifica salvata con successo');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || 'Errore durante il salvataggio della certificazione.', true);
+        });
       certificazioniModal.hide();
     }
 
     function salvaModificheUniversita() {
-      var nomeUniversita = $('#nomeUniversitaInput').val();
-      var nomeUniversitaOld = old;
-      $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
-          .done(function(response) {
-            aggiornaAccordation();
-            mostraToast(response || 'Modifica salvata con successo');
-          })
-          .fail(function(xhr) {
-            mostraToast(xhr.responseText || "Errore durante il salvataggio dell'università.", true);
-          });
+      const nomeUniversita = document.getElementById('nomeUniversitaInput').value;
+      const nomeUniversitaOld = old;
+      adminPost('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Modifica salvata con successo');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || "Errore durante il salvataggio dell'università.", true);
+        });
       universitaModal.hide();
     }
 
     function salvaModificheLingua() {
-      var nomeLingua = $('#nomeLinguaInput').val();
-      var nomeLinguaOld = old;
-      $.post('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: nomeLinguaOld })
-          .done(function(response) {
-            aggiornaAccordation();
-            mostraToast(response || 'Modifica salvata con successo');
-          })
-          .fail(function(xhr) {
-            mostraToast(xhr.responseText || 'Errore durante il salvataggio della lingua.', true);
-          });
+      const nomeLingua = document.getElementById('nomeLinguaInput').value;
+      const nomeLinguaOld = old;
+      adminPost('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: nomeLinguaOld })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Modifica salvata con successo');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || 'Errore durante il salvataggio della lingua.', true);
+        });
       lingueModal.hide();
     }
 
     function eliminaCertificazioni(nomeCertificazione) {
-      $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: 'del' })
-          .done(function(response) {
-            aggiornaAccordation();
-            mostraToast(response || 'Cancellazione avvenuta con successo.');
-          })
-          .fail(function(xhr) {
-            mostraToast(xhr.responseText || "Errore durante l'eliminazione della certificazione.", true);
-          });
+      adminPost('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: 'del' })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Cancellazione avvenuta con successo.');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || "Errore durante l'eliminazione della certificazione.", true);
+        });
       certificazioniModal.hide();
     }
 
     function eliminaUniversita(nomeUniversita) {
-      $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: 'del' })
-          .done(function(response) {
-            aggiornaAccordation();
-            mostraToast(response || 'Cancellazione avvenuta con successo.');
-          })
-          .fail(function(xhr) {
-            mostraToast(xhr.responseText || "Errore durante l'eliminazione dell'università.", true);
-          });
+      adminPost('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: 'del' })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Cancellazione avvenuta con successo.');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || "Errore durante l'eliminazione dell'università.", true);
+        });
       universitaModal.hide();
     }
 
     function eliminaLingua(nomeLingua) {
-      $.post('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: 'del' })
-          .done(function(response) {
-            aggiornaAccordation();
-            mostraToast(response || 'Cancellazione avvenuta con successo.');
-          })
-          .fail(function(xhr) {
-            mostraToast(xhr.responseText || "Errore durante l'eliminazione della lingua.", true);
-          });
+      adminPost('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: 'del' })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Cancellazione avvenuta con successo.');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || "Errore durante l'eliminazione della lingua.", true);
+        });
       lingueModal.hide();
     }
 
     function aggiornaAccordation() {
-      $.ajax({
-          url: './aggiorna/aggiornaAccordation.php',
-          type: 'POST',
-          success: function(data) {
-              $('.accordion').html(data);
-          },
-          error: function(xhr, status, error) {
-              console.error('Errore durante il caricamento dei dati dell\'accordione:', error);
-          }
-      });
+      adminPost('./aggiorna/aggiornaAccordation.php')
+        .then(function(html) {
+          document.querySelector('.accordion').innerHTML = html;
+        })
+        .catch(function(err) {
+          console.error("Errore durante il caricamento dei dati dell'accordion:", err);
+          mostraToast("Errore durante il caricamento dell'elenco.", true);
+        });
     }
-
-
-
   </script>
 </body>
 </html>
