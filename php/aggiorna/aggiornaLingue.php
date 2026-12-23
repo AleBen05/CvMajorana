@@ -54,12 +54,12 @@ if ($nomeLinguaOld === 'add') {
     $msg = $ok ? 'Modifica avvenuta con successo.' : 'Errore durante la modifica.';
 }
 
-$errno = $stmt->errno;
+$errno = (int)($stmt->errno ?: $conn->errno);
 $stmt->close();
 mysqli_close($conn);
 
 if (!$ok) {
-    if ($errno === 1451) {
+    if (in_array($errno, [1451, 1217], true)) {
         http_response_code(409);
         $msg = 'Impossibile eliminare: lingua collegata a una o più certificazioni.';
     } elseif ($errno === 1062) {
