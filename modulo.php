@@ -445,7 +445,8 @@ $email = $row['email'];
                 <div class="py-2">
                   <label class="form-label" style="font-weight: bold;">PCTO</label>
                   <div class="form-check">
-                    <input class="form-check-input pcto" style="height: 34px; width: 34px;" type="checkbox" value="1" name="pcto[]" checked>
+                    <input type="hidden" class="pctoHidden" name="pcto[]" value="1">
+                    <input class="form-check-input pcto" style="height: 34px; width: 34px;" type="checkbox" value="1" checked>
                   </div>
                 </div>
               </div>
@@ -524,7 +525,7 @@ $email = $row['email'];
 
         <div class="py-3"></div>
         <div class="text-end">
-          <input class="btn btn-danger mt-2" type="submit" id="annulla" value="Annulla"></input>
+          <input class="btn btn-danger mt-2" type="button" onclick="window.location.href='./index.html';" id="annulla" value="Annulla">
           <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva"></input>
         </div>
         <div class="py-3"></div>

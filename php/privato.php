@@ -372,7 +372,7 @@
             $stmt->execute();
             $result = $stmt->get_result();
 
-            if ($result && $result->num_rows > 0)
+            if ($result && $result->num_rows > 0) {
               while ($row = $result->fetch_assoc())
               {
                 $certLinguaEsc = e($row['certificazioni']);
@@ -439,6 +439,65 @@
                   </div>
                 ";
               }
+            } else {
+              echo "
+                <div class=\"row competenzaLinguistica\">
+                  <div class=\"row\">
+                    <div class=\"col\">
+                      <div class=\"py-2\">
+                        <label class=\"form-label\" style=\"font-weight: bold;\">Lingua</label>
+                        <div>
+                          <select class=\"form-select lingua\" name=\"lingua[]\">";
+                            $sqll = "SELECT nomeLingua FROM lingue";
+                            $resultl = mysqli_query($conn, $sqll);
+                            while ($rowl = mysqli_fetch_array($resultl, MYSQLI_ASSOC)) {
+                              $linguaEsc = e($rowl['nomeLingua']);
+                              $selected = ($rowl['nomeLingua'] === 'Inglese') ? 'selected' : '';
+                              echo "<option value=\"{$linguaEsc}\" {$selected}>{$linguaEsc}</option>";
+                            }
+              echo "
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div class=\"col\">
+                      <div class=\"py-2\">
+                        <label class=\"form-label\" style=\"font-weight: bold;\">Livello</label>
+                        <div>
+                          <select class=\"form-select livello\" name=\"livello[]\" required>
+                            <option value=\"Principiante\">Principiante</option>
+                            <option value=\"Intermedio\">Intermedio</option>
+                            <option value=\"Avanzato\">Avanzato</option>
+                            <option value=\"Madrelingua\" selected>Madrelingua</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class=\"row\">
+                    <div class=\"col\">
+                      <div class=\"py-2\">
+                        <label class=\"form-label\" style=\"font-weight: bold;\">Certificazioni</label>
+                        <div id=\"myForm\">
+                          <select class=\"form-select certificazioniLingua\" name=\"certificazioniLingua[]\" onchange=\"checkOther(this)\" required>
+                            <option value=\"Nessuna\" selected>Nessuna</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div class=\"col\">
+                      <div class=\"py-2\">
+                        <label class=\"form-label altreCertificazioniLabel\" style=\"font-weight: bold; display: none;\">Altre certificazioni</label>
+                        <input type=\"text\" class=\"form-control altreCertificazioni\" name=\"altraCertificazioneLingua[]\" style=\"display: none;\">
+                      </div>
+                    </div>
+                  </div>
+                  <div class=\"text-end\">
+                    <button class=\"btn btn-danger mt-2 removeCompetenzaBtn\" type=\"button\" style=\"display:none;\">-</button>
+                  </div>
+                </div>
+              ";
+            }
             $stmt->close();
           ?>
 
@@ -501,53 +560,91 @@
               $stmt->execute();
               $result = $stmt->get_result();
 
-              while ($row = $result->fetch_assoc())
-              {
-                $azEsc = e($row['nomeAzienda']);
-                $diEsc = e($row['dataInizio']);
-                $dfEsc = e($row['dataFine']);
-                $pctoChecked = ((int)$row['pcto'] === 1) ? 'checked' : '';
+              if ($result && $result->num_rows > 0) {
+                while ($row = $result->fetch_assoc())
+                {
+                  $azEsc = e($row['nomeAzienda']);
+                  $diEsc = e($row['dataInizio']);
+                  $dfEsc = e($row['dataFine']);
+                  $isPcto = ((int)$row['pcto'] === 1);
+                  $pctoChecked = $isPcto ? 'checked' : '';
+                  $pctoVal = $isPcto ? '1' : '0';
+                  echo "<div class=\"row esperienzaLavorativa\">
+                          <div class=\"col\">
+                            <div class=\"py-2\">
+                              <label class=\"form-label\" style=\"font-weight: bold;\">Azienda</label>
+                              <input type=\"text\" class=\"form-control azienda\" name=\"azienda[]\" placeholder=\"Azienda\" required
+                                value=\"{$azEsc}\">
+                            </div>
+                          </div>
+
+                          <div class=\"col\">
+                            <div class=\"py-2\">
+                              <label class=\"form-label\" style=\"font-weight: bold;\">Data di inizio</label>
+                              <input type=\"date\" class=\"form-control dataInizio\" name=\"dataInizio[]\" required
+                                value=\"{$diEsc}\">
+                                <div class=\"invalid-feedback\" id=\"dataFeedback[]\">Error</div>
+                            </div>
+                          </div>
+
+                          <div class=\"col\">
+                            <div class=\"py-2\">
+                              <label class=\"form-label\" style=\"font-weight: bold;\">Data di fine</label>
+                              <input type=\"date\" class=\"form-control dataFine\" name=\"dataFine[]\" required
+                                value=\"{$dfEsc}\">
+                            </div>
+                          </div>
+                          
+                          <div class=\"col\">
+                            <div class=\"py-2\">
+                              <label class=\"form-label\" style=\"font-weight: bold;\">PCTO</label>
+                              <div class=\"form-check\">
+                                <input type=\"hidden\" class=\"pctoHidden\" name=\"pcto[]\" value=\"{$pctoVal}\">
+                                <input class=\"form-check-input pcto\" style=\"height: 34px; width: 34px;\" type=\"checkbox\" value=\"1\" {$pctoChecked}>
+                              </div>
+                            </div>
+                          </div>
+                          <div class=\"text-end\">
+                            <button class=\"btn btn-danger mt-2 removeExperienceBtn\" type=\"button\" style=\"display: block;\">-</button>
+                          </div>
+                        </div>
+                  ";
+                  
+                }
+              } else {
                 echo "<div class=\"row esperienzaLavorativa\">
                         <div class=\"col\">
                           <div class=\"py-2\">
                             <label class=\"form-label\" style=\"font-weight: bold;\">Azienda</label>
-                            <input type=\"text\" class=\"form-control azienda\" name=\"azienda[]\" placeholder=\"Azienda\" required
-                              value=\"{$azEsc}\">
+                            <input type=\"text\" class=\"form-control azienda\" name=\"azienda[]\" placeholder=\"Azienda\" required>
                           </div>
                         </div>
-
                         <div class=\"col\">
                           <div class=\"py-2\">
                             <label class=\"form-label\" style=\"font-weight: bold;\">Data di inizio</label>
-                            <input type=\"date\" class=\"form-control dataInizio\" name=\"dataInizio[]\" required
-                              value=\"{$diEsc}\">
-                              <div class=\"invalid-feedback\" id=\"dataFeedback[]\">Error</div>
+                            <input type=\"date\" class=\"form-control dataInizio\" name=\"dataInizio[]\" required>
+                            <div class=\"invalid-feedback\" id=\"dataFeedback[]\">Error</div>
                           </div>
                         </div>
-
                         <div class=\"col\">
                           <div class=\"py-2\">
                             <label class=\"form-label\" style=\"font-weight: bold;\">Data di fine</label>
-                            <input type=\"date\" class=\"form-control dataFine\" name=\"dataFine[]\" required
-                              value=\"{$dfEsc}\">
+                            <input type=\"date\" class=\"form-control dataFine\" name=\"dataFine[]\" required>
                           </div>
                         </div>
-                        
                         <div class=\"col\">
                           <div class=\"py-2\">
                             <label class=\"form-label\" style=\"font-weight: bold;\">PCTO</label>
                             <div class=\"form-check\">
-                              <input class=\"form-check-input pcto\" style=\"height: 34px; width: 34px;\" type=\"checkbox\" value=\"1\"
-                                name=\"pcto[]\" {$pctoChecked}>
+                              <input type=\"hidden\" class=\"pctoHidden\" name=\"pcto[]\" value=\"1\">
+                              <input class=\"form-check-input pcto\" style=\"height: 34px; width: 34px;\" type=\"checkbox\" value=\"1\" checked>
                             </div>
                           </div>
                         </div>
                         <div class=\"text-end\">
-                          <button class=\"btn btn-danger mt-2 removeExperienceBtn\" type=\"button\" style=\"display: block;\">-</button>
+                          <button class=\"btn btn-danger mt-2 removeExperienceBtn\" type=\"button\" style=\"display: none;\">-</button>
                         </div>
-                      </div>
-                ";
-                
+                      </div>";
               }
               $stmt->close();
             ?>

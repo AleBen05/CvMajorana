@@ -128,7 +128,7 @@ try {
             }
             $dataInizio = trim((string)($_POST['dataInizio'][$key] ?? ''));
             $dataFine = trim((string)($_POST['dataFine'][$key] ?? ''));
-            $pcto = isset($_POST['pcto'][$key]) ? 1 : 0;
+            $pcto = ((string)($_POST['pcto'][$key] ?? '0') === '1') ? 1 : 0;
             $insStmt->bind_param('ssssi', $email, $aziendaVal, $dataInizio, $dataFine, $pcto);
             $insStmt->execute();
         }
@@ -216,8 +216,8 @@ try {
             $livello = trim((string)($_POST['livello'][$key] ?? ''));
             $certificazioniLingua = trim((string)($_POST['certificazioniLingua'][$key] ?? ''));
             $altreCertificazioni = trim((string)($_POST['altraCertificazioneLingua'][$key] ?? ''));
-            if ($certificazioniLingua === 'Altro' && $altreCertificazioni !== '') {
-                $certificazioniLingua = $altreCertificazioni;
+            if ($certificazioniLingua === 'Altro') {
+                $certificazioniLingua = $altreCertificazioni !== '' ? $altreCertificazioni : 'Nessuna';
             }
             $insStmt->bind_param('ssss', $email, $linguaVal, $livello, $certificazioniLingua);
             $insStmt->execute();

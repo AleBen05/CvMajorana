@@ -100,21 +100,24 @@ function aggiornaCertificazioniLinguaInBlocco(linguaSelect, certificazioniLingua
       certificazioniLinguaSelect.appendChild(option);
     }
 
-    if(!opzioneDisponibile && certificazioniLinguaSelect.dataset.selectedValue)
-      certificazioniLinguaSelect.querySelector('option[value="Altro"]').selected = true;
-    // Verifica se Nessuna è già selezionata, altrimenti selezionala
-    else if (!certificazioniLinguaSelect.querySelector('option[selected]')) {
-      certificazioniLinguaSelect.querySelector('option[value="Nessuna"]').selected = true;
+    if (!opzioneDisponibile && certificazioniLinguaSelect.dataset.selectedValue) {
+      const altroOpt = certificazioniLinguaSelect.querySelector('option[value="Altro"]');
+      if (altroOpt) altroOpt.selected = true;
+    } else if (!certificazioniLinguaSelect.querySelector('option[selected]')) {
+      const nessunaOpt = certificazioniLinguaSelect.querySelector('option[value="Nessuna"]');
+      if (nessunaOpt) nessunaOpt.selected = true;
     }
-    
-      const valoreSelezionato = certificazioniLinguaSelect.dataset.selectedValue; 
-      if (valoreSelezionato) {
-        const optionToSelect = certificazioniLinguaSelect.querySelector(`option[value="${valoreSelezionato}"]`);
-        if (optionToSelect) {
-          optionToSelect.selected = true; // Seleziona l'opzione salvata
+
+    const valoreSelezionato = certificazioniLinguaSelect.dataset.selectedValue;
+    if (valoreSelezionato) {
+      for (let i = 0; i < certificazioniLinguaSelect.options.length; i++) {
+        if (certificazioniLinguaSelect.options[i].value === valoreSelezionato) {
+          certificazioniLinguaSelect.selectedIndex = i;
+          break;
         }
       }
-      checkOther(certificazioniLinguaSelect);
+    }
+    checkOther(certificazioniLinguaSelect);
   }
 }
 
@@ -126,8 +129,18 @@ document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(ling
   linguaSelect.addEventListener('change', function() {
     const certificazioniLinguaSelect = this.closest('.competenzaLinguistica').querySelector('.form-select[name="certificazioniLingua[]"]');
     aggiornaCertificazioniLinguaInBlocco(this, certificazioniLinguaSelect);
-    checkOther(this);
+    checkOther(certificazioniLinguaSelect);
   });
+});
+
+// Sincronizza il campo hidden pcto[] con la rispettiva checkbox
+document.addEventListener('change', function(event) {
+  if (event.target && event.target.classList.contains('pcto')) {
+    const hidden = event.target.closest('.form-check').querySelector('.pctoHidden');
+    if (hidden) {
+      hidden.value = event.target.checked ? '1' : '0';
+    }
+  }
 });
 
 // Event listener per il cambio nella select dell'università
@@ -156,7 +169,10 @@ regioneSelect.addEventListener('change', function() {
     option.value = provincia;
     provinciaSelect.appendChild(option);
   });
-  provinciaSelect.querySelector('option[value="Bergamo"]').selected = true;
+  const bergamoOption = provinciaSelect.querySelector('option[value="Bergamo"]');
+  if (bergamoOption) {
+    bergamoOption.selected = true;
+  }
 });
 
 // Funzione per controllare se è stata selezionata l'opzione "Altro" e visualizzare il campo "altreCertificazioni"
@@ -257,6 +273,10 @@ document.querySelector('.addExperienceBtn').addEventListener('click', function()
   newExperience.querySelector('.azienda').value = ''; // Reset del campo Azienda
   newExperience.querySelector('.dataInizio').value = ''; // Reset del campo Data di inizio
   newExperience.querySelector('.dataFine').value = ''; // Reset del campo Data di fine
+  const pctoCheckbox = newExperience.querySelector('.pcto');
+  const pctoHidden = newExperience.querySelector('.pctoHidden');
+  if (pctoCheckbox) pctoCheckbox.checked = true;
+  if (pctoHidden) pctoHidden.value = '1';
 
   toggleRemoveExperienceBtnVisibility();
 });
@@ -338,7 +358,7 @@ document.querySelector('.addCompetenzaBtn').addEventListener('click', function()
   linguaSelect.addEventListener('change', function() {
     const certificazioniLinguaSelect = this.closest('.competenzaLinguistica').querySelector('.form-select[name="certificazioniLingua[]"]');
     aggiornaCertificazioniLinguaInBlocco(this, certificazioniLinguaSelect);
-    checkOther(this);
+    checkOther(certificazioniLinguaSelect);
   });
 
   // Imposta il valore iniziale delle certificazioni e svuota il campo altreCertificazioni

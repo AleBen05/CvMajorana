@@ -100,8 +100,18 @@ document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(ling
   linguaSelect.addEventListener('change', function() {
     const certificazioniLinguaSelect = this.closest('.competenzaLinguistica').querySelector('.form-select[name="certificazioniLingua[]"]');
     aggiornaCertificazioniLinguaInBlocco(this, certificazioniLinguaSelect);
-    checkOther(this);
+    checkOther(certificazioniLinguaSelect);
   });
+});
+
+// Sincronizza il campo hidden pcto[] con la rispettiva checkbox
+document.addEventListener('change', function(event) {
+  if (event.target && event.target.classList.contains('pcto')) {
+    const hidden = event.target.closest('.form-check').querySelector('.pctoHidden');
+    if (hidden) {
+      hidden.value = event.target.checked ? '1' : '0';
+    }
+  }
 });
 
 // Event listener per il cambio nella select dell'università
@@ -130,7 +140,10 @@ regioneSelect.addEventListener('change', function() {
     option.value = provincia;
     provinciaSelect.appendChild(option);
   });
-  provinciaSelect.querySelector('option[value="Bergamo"]').selected = true;
+  const bergamoOption = provinciaSelect.querySelector('option[value="Bergamo"]');
+  if (bergamoOption) {
+    bergamoOption.selected = true;
+  }
 });
 
 // Funzione per controllare se è stata selezionata l'opzione "Altro" e visualizzare il campo "altreCertificazioni"
@@ -231,6 +244,10 @@ document.querySelector('.addExperienceBtn').addEventListener('click', function()
   newExperience.querySelector('.azienda').value = ''; // Reset del campo Azienda
   newExperience.querySelector('.dataInizio').value = ''; // Reset del campo Data di inizio
   newExperience.querySelector('.dataFine').value = ''; // Reset del campo Data di fine
+  const pctoCheckbox = newExperience.querySelector('.pcto');
+  const pctoHidden = newExperience.querySelector('.pctoHidden');
+  if (pctoCheckbox) pctoCheckbox.checked = true;
+  if (pctoHidden) pctoHidden.value = '1';
 
   toggleRemoveExperienceBtnVisibility();
 });
@@ -309,7 +326,7 @@ document.querySelector('.addCompetenzaBtn').addEventListener('click', function()
   linguaSelect.addEventListener('change', function() {
     const certificazioniLinguaSelect = this.closest('.competenzaLinguistica').querySelector('.form-select[name="certificazioniLingua[]"]');
     aggiornaCertificazioniLinguaInBlocco(this, certificazioniLinguaSelect);
-    checkOther(this);
+    checkOther(certificazioniLinguaSelect);
   });
 
   // Simula un evento di cambio per impostare i valori iniziali
@@ -336,7 +353,7 @@ function loadCompetenze() {
 
   // Esegui una richiesta AJAX POST per ottenere le competenze tecniche in base all'indirizzo selezionato
   var xhr = new XMLHttpRequest();
-  xhr.open("POST", "../php/getCompetenze.php", true);
+  xhr.open("POST", "./php/getCompetenze.php", true);
   xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
   xhr.onreadystatechange = function() {
       if (xhr.readyState == 4 && xhr.status == 200) {

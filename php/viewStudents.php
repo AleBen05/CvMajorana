@@ -278,7 +278,11 @@ $indirizzoParam = (string)($_GET['i'] ?? '%');
             document.getElementById('searchB').addEventListener('click', inviaRichiesta);
             document.getElementById('applica').addEventListener('click', inviaRichiesta);
             document.getElementById('applicaM').addEventListener('click', inviaRichiesta);
-            document.getElementById('search').addEventListener('input', inviaRichiesta);
+            var searchTimeout;
+            document.getElementById('search').addEventListener('input', function() {
+              clearTimeout(searchTimeout);
+              searchTimeout = setTimeout(inviaRichiesta, 300);
+            });
 
           </script>
         </div>

@@ -29,8 +29,19 @@
         }
       }
 
-      // Controllo che le password corrispondano
-      if (pwd.value !== cpwd.value) {
+      // Controllo complessità e corrispondenza password
+      var passwordValida = pwd.value.length >= 8 &&
+        !/\s/.test(pwd.value) &&
+        /[A-Z]/.test(pwd.value) &&
+        /[0-9]/.test(pwd.value) &&
+        /[^a-zA-Z0-9]/.test(pwd.value);
+
+      if (!passwordValida) {
+        alert('La password deve avere almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio.');
+        pwd.classList.add('is-invalid');
+        event.preventDefault();
+        event.stopPropagation();
+      } else if (pwd.value !== cpwd.value) {
         alert('I valori dei campi password non corrispondono.');
         pwd.classList.add('is-invalid');
         cpwd.classList.add('is-invalid');
