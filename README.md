@@ -24,12 +24,13 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 - `images/` — immagini `.webp` usate dal sito.
 - `imagesPNG/` — sorgenti PNG delle immagini (`email.png` usata da `email.html`).
 - `imagesUpscaled/` — versioni PNG ad alta risoluzione di backup.
+- `database/` — schema SQL pulito (`schema.sql`) con struttura e tabelle di lookup pubbliche (senza dati personali).
 - `bootstrap/` — file minificati di Bootstrap 5.3.3 (`bootstrap.min.css`, `bootstrap.bundle.min.js`).
 
 ## Avvio in locale
 
 1. Copiare la cartella nella root di un server locale con PHP 8.2 e MySQL (es. XAMPP / Laragon / WAMP).
-2. Creare il database `my_cvmajorana` e importare lo schema aggiornato dal server (tabelle `studenti`, `indirizzi`, `competenze`, `possiede`, `certificazioniTecniche`, `ha`, `lingue`, `certificazioniLingua`, `parla`, `esperienzeLavorative`, `universita`, `frequenta`).
+2. Creare il database `my_cvmajorana` e importare `database/schema.sql`.
 3. Configurare le credenziali di connessione in `php/config.php` (`$dbhost`, `$dbuser`, `$dbpwd`, `$dbname`).
 4. Aprire il progetto dal browser (es. `http://localhost/CvMajorana/index.html`).
 
