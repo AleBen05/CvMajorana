@@ -92,6 +92,7 @@ if ($results && $results->num_rows > 0) {
         $nomeCognome = e(($mainRow['nome'] ?? '') . ' ' . ($mainRow['cognome'] ?? ''));
         $voto = e($mainRow['votoMaturita'] ?? '');
         $anno = e($mainRow['annoUscita'] ?? '');
+        $emailAttr = e((string)$mainRow['email']);
         echo '<div class="accordion-item">';
         echo '<h2 class="accordion-header">';
         echo '<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse' . $contId . '" aria-expanded="false" aria-controls="collapse' . $contId . '">';
@@ -104,11 +105,8 @@ if ($results && $results->num_rows > 0) {
         echo '<span class="col-3">' . $anno . '</span>';
         echo '</button>';
         echo '</h2>';
-        echo '<div id="collapse' . $contId . '" class="accordion-collapse collapse">';
-        echo '<div class="accordion-body">';
-        $email = (string)$mainRow['email'];
-        include __DIR__ . '/viewInfoStudent.php';
-        echo '</div>';
+        echo '<div id="collapse' . $contId . '" class="accordion-collapse collapse" data-email="' . $emailAttr . '">';
+        echo '<div class="accordion-body"><div class="text-center py-3 text-muted">Caricamento...</div></div>';
         echo '</div>';
         echo '</div>';
         $contId++;

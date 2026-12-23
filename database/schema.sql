@@ -156,8 +156,8 @@ CREATE TABLE `frequenta` (
 --
 
 CREATE TABLE `ha` (
-  `email` varchar(125) NOT NULL,
-  `nomeCertificazione` varchar(125) NOT NULL
+  `email` varchar(250) NOT NULL,
+  `nomeCertificazione` varchar(250) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -403,13 +403,15 @@ ALTER TABLE `esperienzeLavorative`
 -- Indici per le tabelle `frequenta`
 --
 ALTER TABLE `frequenta`
-  ADD PRIMARY KEY (`email`,`nomeUniversita`,`facoltaUniversita`);
+  ADD PRIMARY KEY (`email`,`nomeUniversita`,`facoltaUniversita`),
+  ADD KEY `fk_frequenta_universita` (`nomeUniversita`);
 
 --
 -- Indici per le tabelle `ha`
 --
 ALTER TABLE `ha`
-  ADD PRIMARY KEY (`email`,`nomeCertificazione`);
+  ADD PRIMARY KEY (`email`,`nomeCertificazione`),
+  ADD KEY `fk_ha_certificazione` (`nomeCertificazione`);
 
 --
 -- Indici per le tabelle `indirizzi`
@@ -478,6 +480,18 @@ ALTER TABLE `certificazioniLingua`
 --
 ALTER TABLE `competenze`
   ADD CONSTRAINT `indirizzo` FOREIGN KEY (`nomeIndirizzo`) REFERENCES `indirizzi` (`nomeIndirizzo`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+--
+-- Limiti per la tabella `frequenta`
+--
+ALTER TABLE `frequenta`
+  ADD CONSTRAINT `fk_frequenta_universita` FOREIGN KEY (`nomeUniversita`) REFERENCES `universita` (`nomeUniversita`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+--
+-- Limiti per la tabella `ha`
+--
+ALTER TABLE `ha`
+  ADD CONSTRAINT `fk_ha_certificazione` FOREIGN KEY (`nomeCertificazione`) REFERENCES `certificazioniTecniche` (`nomeCertificazione`) ON DELETE RESTRICT ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

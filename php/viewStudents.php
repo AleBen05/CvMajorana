@@ -274,6 +274,34 @@ $indirizzoParam = (string)($_GET['i'] ?? '%');
               xhttp.send(data);
             }
 
+            document.getElementsByClassName('accordion')[0].addEventListener('show.bs.collapse', function(event) {
+              var collapseEl = event.target;
+              if (!collapseEl.classList.contains('accordion-collapse') || collapseEl.dataset.loaded === 'true' || collapseEl.dataset.loading === 'true') {
+                return;
+              }
+              var email = collapseEl.dataset.email;
+              if (!email) {
+                return;
+              }
+              collapseEl.dataset.loading = 'true';
+              var bodyEl = collapseEl.querySelector('.accordion-body');
+              var detailXhr = new XMLHttpRequest();
+              detailXhr.onreadystatechange = function() {
+                if (this.readyState == 4) {
+                  collapseEl.dataset.loading = 'false';
+                  if (this.status == 200) {
+                    bodyEl.innerHTML = this.responseText;
+                    collapseEl.dataset.loaded = 'true';
+                  } else {
+                    bodyEl.innerHTML = '<div class="alert alert-danger mb-0">Errore durante il caricamento dei dettagli.</div>';
+                  }
+                }
+              };
+              detailXhr.open("POST", "viewInfoStudent.php", true);
+              detailXhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded; charset=UTF-8");
+              detailXhr.send("email=" + encodeURIComponent(email));
+            });
+
             window.addEventListener('load', inviaRichiesta);
             document.getElementById('searchB').addEventListener('click', inviaRichiesta);
             document.getElementById('applica').addEventListener('click', inviaRichiesta);

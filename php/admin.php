@@ -147,7 +147,16 @@ $csrf = csrfToken();
       }
     });
 
-    const toastLive = new bootstrap.Toast(document.getElementById('liveToast'));
+    const toastEl = document.getElementById('liveToast');
+    const toastLive = new bootstrap.Toast(toastEl);
+
+    function mostraToast(messaggio, isError = false) {
+      toastEl.classList.toggle('bg-success', !isError);
+      toastEl.classList.toggle('bg-danger', isError);
+      toastEl.querySelector('.toast-header strong').textContent = isError ? 'Errore' : 'Successo';
+      toastEl.querySelector('.toast-body').textContent = messaggio;
+      toastLive.show();
+    }
 
     var old;
     var certificazioniModal = new bootstrap.Modal(document.getElementById('modificaModalCertificazioni'));
@@ -208,12 +217,12 @@ $csrf = csrfToken();
       var nomeCertificazione = $('#nomeCertificazioneInput').val();
       var nomeCertificazioneOld = old;
       $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: nomeCertificazioneOld })
-          .done(function() {
+          .done(function(response) {
             aggiornaAccordation();
-            toastLive.show();
+            mostraToast(response || 'Modifica salvata con successo');
           })
-          .fail(function() {
-            console.error('Errore durante il salvataggio della certificazione.');
+          .fail(function(xhr) {
+            mostraToast(xhr.responseText || 'Errore durante il salvataggio della certificazione.', true);
           });
       certificazioniModal.hide();
     }
@@ -222,12 +231,12 @@ $csrf = csrfToken();
       var nomeUniversita = $('#nomeUniversitaInput').val();
       var nomeUniversitaOld = old;
       $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
-          .done(function() {
+          .done(function(response) {
             aggiornaAccordation();
-            toastLive.show();
+            mostraToast(response || 'Modifica salvata con successo');
           })
-          .fail(function() {
-            console.error("Errore durante il salvataggio dell'università.");
+          .fail(function(xhr) {
+            mostraToast(xhr.responseText || "Errore durante il salvataggio dell'università.", true);
           });
       universitaModal.hide();
     }
@@ -236,48 +245,48 @@ $csrf = csrfToken();
       var nomeLingua = $('#nomeLinguaInput').val();
       var nomeLinguaOld = old;
       $.post('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: nomeLinguaOld })
-          .done(function() {
+          .done(function(response) {
             aggiornaAccordation();
-            toastLive.show();
+            mostraToast(response || 'Modifica salvata con successo');
           })
-          .fail(function() {
-            console.error('Errore durante il salvataggio della lingua.');
+          .fail(function(xhr) {
+            mostraToast(xhr.responseText || 'Errore durante il salvataggio della lingua.', true);
           });
       lingueModal.hide();
     }
 
     function eliminaCertificazioni(nomeCertificazione) {
       $.post('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: 'del' })
-          .done(function() {
+          .done(function(response) {
             aggiornaAccordation();
-            toastLive.show();
+            mostraToast(response || 'Cancellazione avvenuta con successo.');
           })
-          .fail(function() {
-            console.error("Errore durante l'eliminazione della certificazione.");
+          .fail(function(xhr) {
+            mostraToast(xhr.responseText || "Errore durante l'eliminazione della certificazione.", true);
           });
       certificazioniModal.hide();
     }
 
     function eliminaUniversita(nomeUniversita) {
       $.post('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: 'del' })
-          .done(function() {
+          .done(function(response) {
             aggiornaAccordation();
-            toastLive.show();
+            mostraToast(response || 'Cancellazione avvenuta con successo.');
           })
-          .fail(function() {
-            console.error("Errore durante l'eliminazione dell'università.");
+          .fail(function(xhr) {
+            mostraToast(xhr.responseText || "Errore durante l'eliminazione dell'università.", true);
           });
       universitaModal.hide();
     }
 
     function eliminaLingua(nomeLingua) {
       $.post('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: 'del' })
-          .done(function() {
+          .done(function(response) {
             aggiornaAccordation();
-            toastLive.show();
+            mostraToast(response || 'Cancellazione avvenuta con successo.');
           })
-          .fail(function() {
-            console.error("Errore durante l'eliminazione della lingua.");
+          .fail(function(xhr) {
+            mostraToast(xhr.responseText || "Errore durante l'eliminazione della lingua.", true);
           });
       lingueModal.hide();
     }

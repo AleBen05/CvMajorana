@@ -2,15 +2,43 @@
 
 declare(strict_types=1);
 
-if (!isset($conn, $email) || !($conn instanceof mysqli) || !is_string($email)) {
-    http_response_code(403);
-    exit('Accesso non consentito.');
-}
-
+require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/security.php';
 
-$studentStmt = $conn->prepare('SELECT emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, annoUscita FROM studenti WHERE email = ? LIMIT 1');
+$ownConnection = false;
+if (!isset($conn, $email) || !($conn instanceof mysqli) || !is_string($email)) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_response_code(405);
+        exit('Metodo non consentito.');
+    }
+
+    $email = trim((string)($_POST['email'] ?? ''));
+    if ($email === '') {
+        $json = json_decode(file_get_contents('php://input') ?: '', true);
+        if (is_array($json)) {
+            $email = trim((string)($json['email'] ?? ''));
+        }
+    }
+
+    if ($email === '' || strtolower($email) === 'admin') {
+        http_response_code(400);
+        exit('Richiesta non valida.');
+    }
+
+    $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
+    if (!$conn) {
+        http_response_code(500);
+        exit('Connessione al database fallita.');
+    }
+    $ownConnection = true;
+}
+
+$studentStmt = $conn->prepare('SELECT emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, annoUscita FROM studenti WHERE email = ? AND nome IS NOT NULL LIMIT 1');
 if (!$studentStmt) {
+    if ($ownConnection) {
+        mysqli_close($conn);
+    }
+    http_response_code(500);
     exit;
 }
 $studentStmt->bind_param('s', $email);
@@ -33,7 +61,11 @@ if ($studentRes && $studentRes->num_rows > 0) {
     $studentStmt->close();
 } else {
     $studentStmt->close();
-    exit;
+    if ($ownConnection) {
+        mysqli_close($conn);
+    }
+    http_response_code(404);
+    exit('Studente non trovato.');
 }
 ?>
 
@@ -321,3 +353,8 @@ if ($studentRes && $studentRes->num_rows > 0) {
 		?>
 	</div>
 </div>
+<?php
+if ($ownConnection) {
+    mysqli_close($conn);
+}
+?>

@@ -54,10 +54,19 @@ if ($nomeUniversitaOld === 'add') {
     $msg = $ok ? 'Modifica avvenuta con successo.' : 'Errore durante la modifica.';
 }
 
+$errno = $stmt->errno;
 $stmt->close();
 mysqli_close($conn);
 
 if (!$ok) {
-    http_response_code(500);
+    if ($errno === 1451) {
+        http_response_code(409);
+        $msg = 'Impossibile eliminare: università associata a uno o più studenti.';
+    } elseif ($errno === 1062) {
+        http_response_code(409);
+        $msg = 'Università già presente.';
+    } else {
+        http_response_code(500);
+    }
 }
 echo $msg;
