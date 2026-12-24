@@ -84,9 +84,11 @@
             </svg>
               <?php echo e($nome); ?>
           </button>
-          <ul class="dropdown-menu">
+          <ul class="dropdown-menu dropdown-menu-end">
             <?php if ($isAdmin): ?>
-              <li><a class="dropdown-item" href="./admin.php">Pannello admin</a></li>
+              <li><a class="dropdown-item" href="./admin.php">Tabelle admin</a></li>
+              <li><a class="dropdown-item" href="./adminStudenti.php">Gestione studenti</a></li>
+              <li><hr class="dropdown-divider"></li>
             <?php else: ?>
               <li><a class="dropdown-item" href="./privato.php">Gestione dati</a></li>
             <?php endif; ?>
