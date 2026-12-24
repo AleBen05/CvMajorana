@@ -84,7 +84,7 @@ if ($anniResult) {
         <span class="d-none d-sm-inline"> - </span>
         <span><?php echo ($indirizzoParam === '%') ? 'Tutti gli indirizzi' : e($indirizzoParam); ?></span>
       </div>
-      <a class="btn btn-primary" href="../home.html">Torna all'elenco</a>
+      <a class="btn btn-primary" href="../home.php">Torna all'elenco</a>
     </div>
   </nav>
 
