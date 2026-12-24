@@ -121,13 +121,16 @@ mysqli_close($conn);
 
 // Invia all'email inserita dall'utente (scolastica o personale verificata)
 $destEmail = $email;
-$oggetto = 'Recupero password CVMajorana';
-$messaggio = "Hai richiesto il recupero della password per il tuo account CVMajorana.\n\n";
-$messaggio .= "Imposta una nuova password cliccando su questo link (valido per 1 ora):\n";
-$messaggio .= appBaseUrl() . '/resetPassword.php?token=' . urlencode($resetToken) . "\n\n";
-$messaggio .= "Se non hai richiesto tu questa operazione, puoi ignorare questa email.";
-
-if (!sendAppEmail($destEmail, $oggetto, $messaggio)) {
+$actionUrl = appBaseUrl() . '/resetPassword.php?token=' . urlencode($resetToken);
+if (!sendActionEmail(
+    $destEmail,
+    'Recupero password CVMajorana',
+    'Reimposta la tua password',
+    'Abbiamo ricevuto una richiesta per reimpostare la password del tuo account CVMajorana. Clicca sul pulsante qui sotto per sceglierne una nuova.',
+    'Imposta nuova password',
+    $actionUrl,
+    'Il link è valido per 1 ora e può essere utilizzato una sola volta. Se non hai richiesto tu questa operazione, puoi ignorare questa email in sicurezza.'
+)) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => "Si è verificato un errore durante l'invio dell'email."]);
     exit;

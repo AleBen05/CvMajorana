@@ -305,11 +305,16 @@ try {
 mysqli_close($conn);
 
 if ($newEmailToken !== null) {
-    $oggetto = 'Registrazione CVMajorana';
-    $messaggio = "Verifica la tua email cliccando questo link:\n";
-    $messaggio .= appBaseUrl() . '/php/checkMail.php?token=' . urlencode($newEmailToken);
-
-    if (sendAppEmail($emailPersonale, $oggetto, $messaggio)) {
+    $actionUrl = appBaseUrl() . '/php/checkMail.php?token=' . urlencode($newEmailToken);
+    if (sendActionEmail(
+        $emailPersonale,
+        'Verifica la nuova email su CVMajorana',
+        'Conferma la tua nuova email di contatto',
+        'Hai aggiornato il tuo indirizzo email personale sul portale CVMajorana. Clicca sul pulsante qui sotto per confermarlo.',
+        'Verifica email',
+        $actionUrl,
+        'Il link è valido per 24 ore. Finché non confermi questo indirizzo, l\'accesso e il recupero password tramite email personale resteranno disabilitati.'
+    )) {
         header('Location: ../email.html');
         exit;
     }

@@ -314,11 +314,16 @@ try {
 
 mysqli_close($conn);
 
-$oggetto = 'Registrazione CVMajorana';
-$messaggio = "Verifica la tua email cliccando questo link:\n";
-$messaggio .= appBaseUrl() . '/php/checkMail.php?token=' . urlencode($newEmailToken);
-
-if (sendAppEmail($emailPersonale, $oggetto, $messaggio)) {
+$actionUrl = appBaseUrl() . '/php/checkMail.php?token=' . urlencode($newEmailToken);
+if (sendActionEmail(
+    $emailPersonale,
+    'Verifica la tua email su CVMajorana',
+    'Verifica la tua email di contatto',
+    'I tuoi dati sono stati salvati con successo! Conferma il tuo indirizzo email personale per attivare la verifica e abilitare il recupero password.',
+    'Verifica email',
+    $actionUrl,
+    'Il link è valido per 24 ore. Se non hai effettuato tu questa operazione, puoi ignorare questa email.'
+)) {
     header('Location: ../email.html');
     exit;
 }

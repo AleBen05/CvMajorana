@@ -355,16 +355,133 @@ function formatPersonName(string $raw): string
 }
 
 /**
- * Invia un'email in formato testo UTF-8 con intestazioni standard dell'applicazione.
+ * Invia un'email UTF-8 (multipart testo + HTML se viene fornito $htmlBody).
  */
-function sendAppEmail(string $to, string $subject, string $body): bool
+function sendAppEmail(string $to, string $subject, string $plainBody, ?string $htmlBody = null): bool
 {
+    $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
     $headers = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
     $headers .= "MIME-Version: 1.0\r\n";
-    $headers .= "Content-type: text/plain; charset=UTF-8\r\n";
     $headers .= "Content-Language: it-IT\r\n";
 
-    return mail($to, $subject, $body, $headers);
+    if ($htmlBody !== null && $htmlBody !== '') {
+        $boundary = 'cvm_' . bin2hex(random_bytes(12));
+        $headers .= 'Content-Type: multipart/alternative; boundary="' . $boundary . "\"\r\n";
+
+        $message = '--' . $boundary . "\r\n";
+        $message .= "Content-Type: text/plain; charset=UTF-8\r\n";
+        $message .= "Content-Transfer-Encoding: base64\r\n\r\n";
+        $message .= chunk_split(base64_encode($plainBody)) . "\r\n";
+
+        $message .= '--' . $boundary . "\r\n";
+        $message .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $message .= "Content-Transfer-Encoding: base64\r\n\r\n";
+        $message .= chunk_split(base64_encode($htmlBody)) . "\r\n";
+        $message .= '--' . $boundary . "--\r\n";
+
+        return mail($to, $encodedSubject, $message, $headers);
+    }
+
+    $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+    return mail($to, $encodedSubject, $plainBody, $headers);
+}
+
+/**
+ * Compone e invia un'email transazionale HTML con logo Majorana, pulsante azione e fallback testo.
+ */
+function sendActionEmail(
+    string $to,
+    string $subject,
+    string $heading,
+    string $intro,
+    string $buttonLabel,
+    string $actionUrl,
+    string $note = ''
+): bool {
+    $baseUrl = appBaseUrl();
+    $logoUrl = $baseUrl . '/images/logoMajoranaEmail.png';
+
+    $headingEsc = e($heading);
+    $introEsc = e($intro);
+    $btnEsc = e($buttonLabel);
+    $urlEsc = e($actionUrl);
+    $logoEsc = e($logoUrl);
+    $homeEsc = e($baseUrl . '/index.html');
+    $noteBlockHtml = '';
+    if ($note !== '') {
+        $noteBlockHtml = '<div style="margin:20px 0 0;padding:12px 14px;background-color:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;font-size:13px;line-height:1.5;color:#495057;">'
+            . e($note)
+            . '</div>';
+    }
+
+    $htmlBody = <<<HTML
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{$headingEsc}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#212529;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #dee2e6;border-radius:10px;overflow:hidden;">
+          <tr>
+            <td style="height:5px;background-color:#0d6efd;font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:28px 28px 16px;">
+              <a href="{$homeEsc}" style="text-decoration:none;">
+                <img src="{$logoEsc}" width="64" height="64" alt="IIS Ettore Majorana" style="display:block;border:0;outline:none;text-decoration:none;margin:0 auto 12px;">
+              </a>
+              <div style="font-size:20px;font-weight:700;color:#212529;letter-spacing:-0.2px;">CVMajorana</div>
+              <div style="font-size:13px;color:#6c757d;margin-top:2px;">IIS Ettore Majorana &bull; Seriate</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 32px 28px;border-top:1px solid #f1f3f5;">
+              <h1 style="margin:20px 0 12px;font-size:20px;font-weight:600;color:#212529;">{$headingEsc}</h1>
+              <p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#343a40;">{$introEsc}</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto;">
+                <tr>
+                  <td align="center" style="border-radius:6px;background-color:#0d6efd;">
+                    <a href="{$urlEsc}" target="_blank" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px;">{$btnEsc}</a>
+                  </td>
+                </tr>
+              </table>
+              {$noteBlockHtml}
+              <p style="margin:22px 0 6px;font-size:12px;line-height:1.5;color:#6c757d;">
+                Se il pulsante non funziona, copia e incolla questo indirizzo nel browser:
+              </p>
+              <p style="margin:0;font-size:12px;line-height:1.5;word-break:break-all;">
+                <a href="{$urlEsc}" style="color:#0d6efd;text-decoration:underline;">{$urlEsc}</a>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:16px 24px;background-color:#f8f9fa;border-top:1px solid #e9ecef;font-size:12px;line-height:1.5;color:#6c757d;">
+              Email automatica inviata dal portale <strong>CVMajorana</strong> &bull; 5@ Solutions<br>
+              Non rispondere a questo messaggio.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+HTML;
+
+    $plainBody = $heading . "\n\n";
+    $plainBody .= $intro . "\n\n";
+    $plainBody .= $buttonLabel . ":\n" . $actionUrl . "\n";
+    if ($note !== '') {
+        $plainBody .= "\n" . $note . "\n";
+    }
+    $plainBody .= "\n--\nEmail automatica inviata dal portale CVMajorana - IIS Ettore Majorana, Seriate (5@ Solutions).";
+
+    return sendAppEmail($to, $subject, $plainBody, $htmlBody);
 }
 
 /**

@@ -96,11 +96,16 @@ if (!$writeStmt || !$writeStmt->execute()) {
 $writeStmt->close();
 mysqli_close($conn);
 
-$oggetto = 'Registrazione CVMajorana';
-$messaggio = "Completa la registrazione seguendo questo link:\n";
-$messaggio .= appBaseUrl() . '/modulo.php?token=' . urlencode($emailToken);
-
-if (sendAppEmail($email, $oggetto, $messaggio)) {
+$actionUrl = appBaseUrl() . '/modulo.php?token=' . urlencode($emailToken);
+if (sendActionEmail(
+    $email,
+    'Completa la registrazione su CVMajorana',
+    'Benvenuto su CVMajorana!',
+    'Per completare la tua registrazione e creare il tuo curriculum online, clicca sul pulsante qui sotto.',
+    'Completa la registrazione',
+    $actionUrl,
+    'Il link è valido per 24 ore. Se non hai richiesto tu questa registrazione, puoi ignorare questa email.'
+)) {
     header('Location: ../email.html');
     exit;
 }
