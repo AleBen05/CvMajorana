@@ -21,6 +21,7 @@ if (!$conn) {
 
 $studenti = [];
 $pendingCount = 0;
+$activeCount = 0;
 $res = mysqli_query(
     $conn,
     "SELECT email, emailPersonale, emailToken, nome, cognome, indirizzoScolastico, annoUscita, votoMaturita, lode, password
@@ -38,6 +39,8 @@ if ($res) {
             $pendingCount++;
         } elseif ($tCheck && trim((string)($row['emailPersonale'] ?? '')) !== '') {
             $pendingCount++;
+        } elseif (!$tCheck) {
+            $activeCount++;
         }
     }
     mysqli_free_result($res);
@@ -107,9 +110,23 @@ mysqli_close($conn);
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <h1 class="h3 mb-0">Gestione Studenti <span class="badge text-bg-secondary" id="studentiCount"><?php echo count($studenti); ?></span></h1>
           <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="btn btn-outline-primary" id="inviaPromemoriaTuttiBtn" <?php echo $pendingCount === 0 ? 'disabled' : ''; ?>>
-              Invia promemoria (<?php echo $pendingCount; ?>)
-            </button>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-primary dropdown-toggle" id="promemoriaDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" <?php echo ($pendingCount === 0 && $activeCount === 0) ? 'disabled' : ''; ?>>
+                Invia promemoria
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <button type="button" class="dropdown-item" id="inviaPromemoriaTuttiBtn" <?php echo $pendingCount === 0 ? 'disabled' : ''; ?>>
+                    Studenti in attesa (<span id="pendingCountSpan"><?php echo $pendingCount; ?></span>)
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="dropdown-item" id="inviaPromemoriaAggiornaBtn" <?php echo $activeCount === 0 ? 'disabled' : ''; ?>>
+                    Aggiornamento CV agli attivi (<span id="activeCountSpan"><?php echo $activeCount; ?></span>)
+                  </button>
+                </li>
+              </ul>
+            </div>
             <a class="btn btn-success" href="./adminStudenteForm.php?mode=add">+ Aggiungi studente</a>
           </div>
         </div>
@@ -194,11 +211,15 @@ mysqli_close($conn);
                     <td class="text-end text-nowrap">
                       <?php
                         $needsProfile = ($nomeVal === '' || !$hasPassword);
-                        $canRemind = !$isAttivo && ($needsProfile || $emailPers !== '');
-                        $remindDest = $needsProfile ? $emailVal : $emailPers;
+                        $canRemindPending = !$isAttivo && ($needsProfile || $emailPers !== '');
+                        $remindDest = $needsProfile ? $emailVal : ($emailPers !== '' ? $emailPers : $emailVal);
                       ?>
-                      <?php if ($canRemind): ?>
-                        <button type="button" class="btn btn-sm btn-warning me-1 remind-student-btn" data-email="<?php echo e($emailVal); ?>" data-dest="<?php echo e($remindDest); ?>" data-label="<?php echo e($nomeVal !== '' ? $nomeVal . ' (' . $remindDest . ')' : $remindDest); ?>" data-kind="<?php echo $needsProfile ? 'compilare' : 'verificare'; ?>" aria-label="Invia promemoria a <?php echo e($remindDest); ?>" title="Invia promemoria">
+                      <?php if ($canRemindPending): ?>
+                        <button type="button" class="btn btn-sm btn-warning me-1 remind-student-btn" data-mode="single" data-email="<?php echo e($emailVal); ?>" data-dest="<?php echo e($remindDest); ?>" data-label="<?php echo e($nomeVal !== '' ? $nomeVal . ' (' . $remindDest . ')' : $remindDest); ?>" data-kind="<?php echo $needsProfile ? 'compilare' : 'verificare'; ?>" aria-label="Invia promemoria a <?php echo e($remindDest); ?>" title="Invia promemoria">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope" viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>
+                        </button>
+                      <?php elseif ($isAttivo): ?>
+                        <button type="button" class="btn btn-sm btn-outline-info me-1 remind-update-btn" data-mode="update_single" data-email="<?php echo e($emailVal); ?>" data-dest="<?php echo e($remindDest); ?>" data-label="<?php echo e($nomeVal . ' (' . $remindDest . ')'); ?>" aria-label="Invia promemoria aggiornamento CV a <?php echo e($remindDest); ?>" title="Promemoria aggiornamento CV">
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope" viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>
                         </button>
                       <?php endif; ?>
@@ -282,7 +303,9 @@ mysqli_close($conn);
     const toastLive = new bootstrap.Toast(toastEl);
     const deleteModal = new bootstrap.Modal(document.getElementById('confermaEliminaStudenteModal'));
     const remindModal = new bootstrap.Modal(document.getElementById('confermaPromemoriaModal'));
+    const remindDropdownBtn = document.getElementById('promemoriaDropdownBtn');
     const remindAllBtn = document.getElementById('inviaPromemoriaTuttiBtn');
+    const remindUpdateAllBtn = document.getElementById('inviaPromemoriaAggiornaBtn');
     const confirmRemindBtn = document.getElementById('confermaPromemoriaBtn');
     let pendingDeleteEmail = null;
     let pendingRemind = null;
@@ -331,6 +354,19 @@ mysqli_close($conn);
       });
     }
 
+    if (remindUpdateAllBtn) {
+      remindUpdateAllBtn.addEventListener('click', function() {
+        const count = tbody.querySelectorAll('.remind-update-btn').length;
+        if (count === 0) {
+          return;
+        }
+        pendingRemind = { mode: 'update_all', email: '' };
+        document.getElementById('confermaPromemoriaMsg').textContent =
+          'Vuoi inviare un\'email per invitare tutti i ' + count + ' studenti attivi ad aggiornare le informazioni del proprio CV? (Usa l\'email personale verificata se presente, altrimenti quella scolastica.)';
+        remindModal.show();
+      });
+    }
+
     tbody.addEventListener('click', function(event) {
       const remindBtn = event.target.closest('.remind-student-btn');
       if (remindBtn) {
@@ -340,6 +376,15 @@ mysqli_close($conn);
           : 'verificare l\'email personale';
         document.getElementById('confermaPromemoriaMsg').textContent =
           'Vuoi inviare un\'email di promemoria a "' + remindBtn.dataset.label + '" per ' + azione + '? Il link sarà rinnovato con scadenza 48 ore.';
+        remindModal.show();
+        return;
+      }
+
+      const remindUpdateBtn = event.target.closest('.remind-update-btn');
+      if (remindUpdateBtn) {
+        pendingRemind = { mode: 'update_single', email: remindUpdateBtn.dataset.email };
+        document.getElementById('confermaPromemoriaMsg').textContent =
+          'Vuoi inviare a "' + remindUpdateBtn.dataset.label + '" un\'email di promemoria per aggiornare le informazioni del proprio CV?';
         remindModal.show();
         return;
       }
@@ -387,21 +432,20 @@ mysqli_close($conn);
         })
         .finally(function() {
           confirmRemindBtn.disabled = false;
-          if (remindAllBtn) {
-            const count = tbody.querySelectorAll('.remind-student-btn').length;
-            remindAllBtn.textContent = 'Invia promemoria (' + count + ')';
-            remindAllBtn.disabled = count === 0;
-          }
+          aggiornaContatorePromemoria();
         });
     });
 
     function aggiornaContatorePromemoria() {
-      if (!remindAllBtn) {
-        return;
-      }
-      const count = tbody.querySelectorAll('.remind-student-btn').length;
-      remindAllBtn.textContent = 'Invia promemoria (' + count + ')';
-      remindAllBtn.disabled = count === 0;
+      const pendingCount = tbody.querySelectorAll('.remind-student-btn').length;
+      const activeCount = tbody.querySelectorAll('.remind-update-btn').length;
+      const pSpan = document.getElementById('pendingCountSpan');
+      const aSpan = document.getElementById('activeCountSpan');
+      if (pSpan) pSpan.textContent = String(pendingCount);
+      if (aSpan) aSpan.textContent = String(activeCount);
+      if (remindAllBtn) remindAllBtn.disabled = pendingCount === 0;
+      if (remindUpdateAllBtn) remindUpdateAllBtn.disabled = activeCount === 0;
+      if (remindDropdownBtn) remindDropdownBtn.disabled = (pendingCount === 0 && activeCount === 0);
     }
 
     document.getElementById('confermaEliminaStudenteBtn').addEventListener('click', function() {

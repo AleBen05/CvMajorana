@@ -25,13 +25,13 @@ requireValidCsrf(true);
 $mode = (string)($_POST['mode'] ?? 'single');
 $targetEmail = trim((string)($_POST['email'] ?? ''));
 
-if (!in_array($mode, ['single', 'all'], true)) {
+if (!in_array($mode, ['single', 'all', 'update_single', 'update_all'], true)) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Modalità non valida.']);
     exit;
 }
 
-if ($mode === 'single' && ($targetEmail === '' || strtolower($targetEmail) === 'admin')) {
+if (in_array($mode, ['single', 'update_single'], true) && ($targetEmail === '' || strtolower($targetEmail) === 'admin')) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Account studente non valido.']);
     exit;
@@ -63,7 +63,7 @@ function generateUniqueReminderToken(mysqli $conn): string
     return $token;
 }
 
-if ($mode === 'single') {
+if (in_array($mode, ['single', 'update_single'], true)) {
     $stmt = $conn->prepare(
         "SELECT email, emailPersonale, emailToken, nome, cognome, password
          FROM studenti
@@ -81,6 +81,23 @@ if ($mode === 'single') {
     $res = $stmt->get_result();
     $rows = $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
     $stmt->close();
+} elseif ($mode === 'update_all') {
+    $res = mysqli_query(
+        $conn,
+        "SELECT email, emailPersonale, emailToken, nome, cognome, password
+         FROM studenti
+         WHERE email <> 'admin'
+           AND nome IS NOT NULL AND nome <> ''
+           AND password IS NOT NULL AND password <> ''
+           AND (emailToken IS NULL OR emailToken = '')"
+    );
+    $rows = [];
+    if ($res) {
+        while ($r = mysqli_fetch_assoc($res)) {
+            $rows[] = $r;
+        }
+        mysqli_free_result($res);
+    }
 } else {
     $res = mysqli_query(
         $conn,
@@ -109,23 +126,29 @@ if (count($rows) === 0) {
         'sent' => 0,
         'failed' => 0,
         'skipped' => 0,
-        'message' => $mode === 'single'
-            ? 'Studente non trovato.'
-            : 'Nessuno studente in attesa di completamento o verifica.',
+        'message' => match ($mode) {
+            'single', 'update_single' => 'Studente non trovato.',
+            'update_all' => 'Nessuno studente attivo presente.',
+            default => 'Nessuno studente in attesa di completamento o verifica.',
+        },
     ]);
     exit;
 }
 
-$updateStmt = $conn->prepare(
-    'UPDATE studenti
-     SET emailToken = ?, emailTokenExpiresAt = DATE_ADD(NOW(), INTERVAL 48 HOUR)
-     WHERE email = ?'
-);
-if (!$updateStmt) {
-    mysqli_close($conn);
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Errore interno del server.']);
-    exit;
+$isUpdateMode = in_array($mode, ['update_single', 'update_all'], true);
+$updateStmt = null;
+if (!$isUpdateMode) {
+    $updateStmt = $conn->prepare(
+        'UPDATE studenti
+         SET emailToken = ?, emailTokenExpiresAt = DATE_ADD(NOW(), INTERVAL 48 HOUR)
+         WHERE email = ?'
+    );
+    if (!$updateStmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Errore interno del server.']);
+        exit;
+    }
 }
 
 $sent = 0;
@@ -138,55 +161,83 @@ foreach ($rows as $row) {
     $nome = trim((string)($row['nome'] ?? ''));
     $hasPassword = !empty($row['password']);
     $hasToken = trim((string)($row['emailToken'] ?? '')) !== '';
+    $isAttivo = ($nome !== '' && $hasPassword && !$hasToken);
 
-    // Account già attivo: niente promemoria
-    if ($nome !== '' && $hasPassword && !$hasToken) {
-        $skipped++;
-        continue;
-    }
+    if ($isUpdateMode) {
+        if (!$isAttivo) {
+            $skipped++;
+            continue;
+        }
+        // Per gli ex studenti preferisce l'email personale verificata, altrimenti quella scolastica
+        $destEmail = ($emailPers !== '' && filter_var($emailPers, FILTER_VALIDATE_EMAIL) !== false)
+            ? $emailPers
+            : $emailScol;
+        if ($destEmail === '' || filter_var($destEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $skipped++;
+            continue;
+        }
 
-    $needsProfile = ($nome === '' || !$hasPassword);
-    $destEmail = $needsProfile ? $emailScol : $emailPers;
-    if ($destEmail === '' || filter_var($destEmail, FILTER_VALIDATE_EMAIL) === false) {
-        $skipped++;
-        continue;
-    }
-
-    try {
-        $newToken = generateUniqueReminderToken($conn);
-    } catch (Throwable) {
-        $failed++;
-        continue;
-    }
-
-    $updateStmt->bind_param('ss', $newToken, $emailScol);
-    if (!$updateStmt->execute()) {
-        $failed++;
-        continue;
-    }
-
-    if ($needsProfile) {
-        $actionUrl = appBaseUrl() . '/modulo.php?token=' . urlencode($newToken);
+        $saluto = $nome !== '' ? "Ciao {$nome}! " : 'Ciao! ';
+        $loginUrl = appBaseUrl() . '/login.php';
         $ok = sendActionEmail(
             $destEmail,
-            'Promemoria: completa la registrazione su CVMajorana',
-            'Completa la tua registrazione',
-            'Hai iniziato la registrazione su CVMajorana ma non hai ancora completato la compilazione del tuo curriculum. Clicca sul pulsante qui sotto per riprendere da dove ti eri fermato.',
-            'Completa la registrazione',
-            $actionUrl,
-            'Abbiamo rinnovato il tuo link: è valido per 48 ore. Se non desideri registrarti, puoi ignorare questa email.'
+            'Promemoria: aggiorna il tuo CV su CVMajorana',
+            'Il tuo profilo è aggiornato?',
+            $saluto . 'Ti invitiamo ad accedere alla tua area personale su CVMajorana per verificare che i tuoi dati (esperienze lavorative, percorso universitario, certificazioni e recapiti) siano ancora aggiornati.',
+            'Accedi e aggiorna',
+            $loginUrl,
+            'Un curriculum aggiornato aiuta le aziende a trovare il tuo profilo più facilmente. Se i tuoi dati sono già corretti, puoi ignorare questa email.'
         );
     } else {
-        $actionUrl = appBaseUrl() . '/php/checkMail.php?token=' . urlencode($newToken);
-        $ok = sendActionEmail(
-            $destEmail,
-            'Promemoria: verifica la tua email su CVMajorana',
-            'Verifica la tua email di contatto',
-            'Il tuo curriculum su CVMajorana è pronto, ma il tuo indirizzo email personale non risulta ancora verificato. Confermalo cliccando sul pulsante qui sotto.',
-            'Verifica email',
-            $actionUrl,
-            'Abbiamo rinnovato il tuo link: è valido per 48 ore. Se non hai richiesto tu questo account, puoi ignorare questa email.'
-        );
+        // Account già attivo: niente promemoria di registrazione/verifica
+        if ($isAttivo) {
+            $skipped++;
+            continue;
+        }
+
+        $needsProfile = ($nome === '' || !$hasPassword);
+        $destEmail = $needsProfile ? $emailScol : $emailPers;
+        if ($destEmail === '' || filter_var($destEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $skipped++;
+            continue;
+        }
+
+        try {
+            $newToken = generateUniqueReminderToken($conn);
+        } catch (Throwable) {
+            $failed++;
+            continue;
+        }
+
+        $updateStmt->bind_param('ss', $newToken, $emailScol);
+        if (!$updateStmt->execute()) {
+            $failed++;
+            continue;
+        }
+
+        if ($needsProfile) {
+            $actionUrl = appBaseUrl() . '/modulo.php?token=' . urlencode($newToken);
+            $ok = sendActionEmail(
+                $destEmail,
+                'Promemoria: completa la registrazione su CVMajorana',
+                'Completa la tua registrazione',
+                'Hai iniziato la registrazione su CVMajorana ma non hai ancora completato la compilazione del tuo curriculum. Clicca sul pulsante qui sotto per riprendere da dove ti eri fermato.',
+                'Completa la registrazione',
+                $actionUrl,
+                'Abbiamo rinnovato il tuo link: è valido per 48 ore. Se non desideri registrarti, puoi ignorare questa email.'
+            );
+        } else {
+            $actionUrl = appBaseUrl() . '/php/checkMail.php?token=' . urlencode($newToken);
+            $ok = sendActionEmail(
+                $destEmail,
+                'Promemoria: verifica la tua email su CVMajorana',
+                'Verifica la tua email di contatto',
+                'Il tuo curriculum su CVMajorana è pronto, ma il tuo indirizzo email personale non risulta ancora verificato. Confermalo cliccando sul pulsante qui sotto.',
+                'Verifica email',
+                $actionUrl,
+                'Abbiamo rinnovato il tuo link: è valido per 48 ore. Se non hai richiesto tu questo account, puoi ignorare questa email.'
+            );
+        }
     }
 
     if ($ok) {
@@ -196,7 +247,9 @@ foreach ($rows as $row) {
     }
 }
 
-$updateStmt->close();
+if ($updateStmt) {
+    $updateStmt->close();
+}
 mysqli_close($conn);
 
 if ($sent === 0 && $failed > 0) {
@@ -215,6 +268,10 @@ if ($mode === 'single') {
     $msg = $sent > 0
         ? 'Promemoria inviato con successo (link rinnovato per 48 ore).'
         : 'Nessuna email inviata (account già attivo o email mancante).';
+} elseif ($mode === 'update_single') {
+    $msg = $sent > 0
+        ? 'Promemoria di aggiornamento CV inviato con successo.'
+        : 'Nessuna email inviata (account non attivo o email mancante).';
 } else {
     $parts = ["{$sent} promemoria inviati"];
     if ($skipped > 0) {
