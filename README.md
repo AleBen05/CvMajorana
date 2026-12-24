@@ -19,15 +19,29 @@ Progetto scolastico **5@ Solutions** dell'[IIS Ettore Majorana](https://www.etto
 
 ## Struttura della repository
 
-| Percorso | Contenuto |
-| --- | --- |
-| `index.html`, `home.php`, `login.php`, `modulo.php` | Pagine pubbliche e area studenti |
-| `php/` | Logica server, area admin (`php/aggiorna/`), configurazione di esempio (`config.example.php`) |
-| `javascript/` | Script delle pagine |
-| `bootstrap/` | Bootstrap già incluso |
-| `images/` | Immagini del sito |
-| `database/schema.sql` | Struttura del database e liste di base |
-| `.github/workflows/` | Pubblicazione automatica su Altervista |
+```text
+CvMajorana/
+├── index.html              # Pagina iniziale (Aziende / Studenti)
+├── home.php                # Elenco indirizzi
+├── login.php               # Accesso studenti e admin
+├── registration.html       # Richiesta di registrazione
+├── modulo.php              # Compilazione del CV (primo accesso)
+├── recuperaPassword.php    # Recupero password
+├── resetPassword.php       # Nuova password
+├── php/
+│   ├── viewStudents.php    # Elenco studenti con filtri (area aziende)
+│   ├── privato.php         # Area personale studente
+│   ├── admin.php           # Pannello admin
+│   ├── aggiorna/           # Operazioni del pannello admin
+│   ├── security.php        # Sicurezza e funzioni condivise
+│   └── config.example.php  # Configurazione di esempio
+├── javascript/             # Script delle pagine
+├── bootstrap/              # Bootstrap (già incluso)
+├── images/                 # Immagini del sito
+├── database/
+│   └── schema.sql          # Struttura del database e liste di base
+└── .github/workflows/      # Pubblicazione automatica su Altervista
+```
 
 ## Autori e crediti
 
