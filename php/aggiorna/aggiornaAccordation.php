@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Metodo non consentito.');
 }
 
-requireValidCsrf(false);
+requireValidCsrfText();
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {

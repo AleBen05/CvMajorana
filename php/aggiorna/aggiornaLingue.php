@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Metodo non consentito.');
 }
 
-requireValidCsrf(false);
+requireValidCsrfText();
 
 if (!isset($_POST['nomeLingua'], $_POST['nomeLinguaOld'])) {
     http_response_code(400);
@@ -31,6 +31,11 @@ if ($nomeLingua === '') {
     exit('Il nome della lingua non può essere vuoto.');
 }
 
+if ($nomeLinguaOld !== 'del' && in_array(strtolower($nomeLingua), ['add', 'del'], true)) {
+    http_response_code(400);
+    exit('Nome non consentito.');
+}
+
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
     http_response_code(500);
@@ -39,16 +44,31 @@ if (!$conn) {
 
 if ($nomeLinguaOld === 'add') {
     $stmt = $conn->prepare('INSERT INTO lingue (nomeLingua) VALUES (?)');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('s', $nomeLingua);
     $ok = $stmt->execute();
     $msg = $ok ? 'Inserimento avvenuto con successo.' : "Errore durante l'inserimento.";
 } elseif ($nomeLinguaOld === 'del') {
     $stmt = $conn->prepare('DELETE FROM lingue WHERE nomeLingua = ?');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('s', $nomeLingua);
     $ok = $stmt->execute();
     $msg = $ok ? 'Cancellazione avvenuta con successo.' : 'Errore durante la cancellazione.';
 } else {
     $stmt = $conn->prepare('UPDATE lingue SET nomeLingua = ? WHERE nomeLingua = ?');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('ss', $nomeLingua, $nomeLinguaOld);
     $ok = $stmt->execute();
     $msg = $ok ? 'Modifica avvenuta con successo.' : 'Errore durante la modifica.';

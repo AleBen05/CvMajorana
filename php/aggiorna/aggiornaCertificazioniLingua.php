@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Metodo non consentito.');
 }
 
-requireValidCsrf(false);
+requireValidCsrfText();
 
 if (!isset($_POST['nomeLingua'], $_POST['nomeCertificazione'], $_POST['nomeCertificazioneOld'])) {
     http_response_code(400);
@@ -32,6 +32,21 @@ if ($nomeLingua === '' || $nomeCertificazione === '') {
     exit('Lingua e nome della certificazione non possono essere vuoti.');
 }
 
+if ($nomeCertificazioneOld !== 'del' && in_array(strtolower($nomeCertificazione), ['add', 'del'], true)) {
+    http_response_code(400);
+    exit('Nome non consentito.');
+}
+
+// Protegge le voci di sistema richieste dal form studenti ("Nessuna" e "Altro")
+$protectedNames = ['nessuna', 'altro'];
+if (
+    ($nomeCertificazioneOld === 'del' && in_array(strtolower($nomeCertificazione), $protectedNames, true))
+    || ($nomeCertificazioneOld !== 'add' && $nomeCertificazioneOld !== 'del' && in_array(strtolower($nomeCertificazioneOld), $protectedNames, true))
+) {
+    http_response_code(400);
+    exit('Le voci di sistema "Nessuna" e "Altro" non possono essere modificate o eliminate.');
+}
+
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
     http_response_code(500);
@@ -40,34 +55,85 @@ if (!$conn) {
 
 if ($nomeCertificazioneOld === 'add') {
     $stmt = $conn->prepare('INSERT INTO certificazioniLingua (nomeCertificazione, nomeLingua) VALUES (?, ?)');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('ss', $nomeCertificazione, $nomeLingua);
     $ok = $stmt->execute();
-    $msg = $ok ? 'Certificazione linguistica aggiunta con successo.' : "Errore durante l'inserimento.";
-} elseif ($nomeCertificazioneOld === 'del') {
-    $stmt = $conn->prepare('DELETE FROM certificazioniLingua WHERE nomeCertificazione = ? AND nomeLingua = ?');
-    $stmt->bind_param('ss', $nomeCertificazione, $nomeLingua);
-    $ok = $stmt->execute();
-    $msg = $ok ? 'Certificazione linguistica eliminata con successo.' : 'Errore durante la cancellazione.';
-} else {
-    $stmt = $conn->prepare('UPDATE certificazioniLingua SET nomeCertificazione = ? WHERE nomeCertificazione = ? AND nomeLingua = ?');
-    $stmt->bind_param('sss', $nomeCertificazione, $nomeCertificazioneOld, $nomeLingua);
-    $ok = $stmt->execute();
-    $msg = $ok ? 'Certificazione linguistica modificata con successo.' : 'Errore durante la modifica.';
+    $errno = (int)($stmt->errno ?: $conn->errno);
+    $stmt->close();
+    mysqli_close($conn);
+
+    if (!$ok) {
+        if ($errno === 1062) {
+            http_response_code(409);
+            exit('Certificazione già presente per questa lingua.');
+        }
+        if ($errno === 1452) {
+            http_response_code(400);
+            exit('Lingua selezionata non valida.');
+        }
+        http_response_code(500);
+        exit("Errore durante l'inserimento.");
+    }
+    exit('Certificazione linguistica aggiunta con successo.');
 }
 
-$errno = (int)($stmt->errno ?: $conn->errno);
-$stmt->close();
-mysqli_close($conn);
+if ($nomeCertificazioneOld === 'del') {
+    $stmt = $conn->prepare('DELETE FROM certificazioniLingua WHERE nomeCertificazione = ? AND nomeLingua = ?');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
+    $stmt->bind_param('ss', $nomeCertificazione, $nomeLingua);
+    $ok = $stmt->execute();
+    $stmt->close();
+    mysqli_close($conn);
 
-if (!$ok) {
+    if (!$ok) {
+        http_response_code(500);
+        exit('Errore durante la cancellazione.');
+    }
+    exit('Certificazione linguistica eliminata con successo.');
+}
+
+// Rinomina in transazione aggiornando anche eventuali profili studenti in parla.certificazioni
+$conn->begin_transaction();
+try {
+    $stmt = $conn->prepare('UPDATE certificazioniLingua SET nomeCertificazione = ? WHERE nomeCertificazione = ? AND nomeLingua = ?');
+    if (!$stmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
+    $stmt->bind_param('sss', $nomeCertificazione, $nomeCertificazioneOld, $nomeLingua);
+    executeStmtOrThrow($stmt, $conn);
+    $stmt->close();
+
+    $updParla = $conn->prepare('UPDATE parla SET certificazioni = ? WHERE nomeLingua = ? AND certificazioni = ?');
+    if (!$updParla) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
+    $updParla->bind_param('sss', $nomeCertificazione, $nomeLingua, $nomeCertificazioneOld);
+    executeStmtOrThrow($updParla, $conn);
+    $updParla->close();
+
+    if (!$conn->commit()) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
+} catch (Throwable $e) {
+    $conn->rollback();
+    $errno = (int)$e->getCode();
+    mysqli_close($conn);
+
     if ($errno === 1062) {
         http_response_code(409);
-        $msg = 'Certificazione già presente per questa lingua.';
-    } elseif ($errno === 1452) {
-        http_response_code(400);
-        $msg = 'Lingua selezionata non valida.';
-    } else {
-        http_response_code(500);
+        exit('Certificazione già presente per questa lingua.');
     }
+    http_response_code(500);
+    exit('Errore durante la modifica.');
 }
-echo $msg;
+
+mysqli_close($conn);
+echo 'Certificazione linguistica modificata con successo.';

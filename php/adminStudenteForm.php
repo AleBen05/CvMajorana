@@ -23,6 +23,7 @@ $editEmail = trim((string)($_GET['email'] ?? ''));
 $email = '';
 $emailPersonale = '';
 $emailToken = '';
+$hasPassword = false;
 $nome = '';
 $cognome = '';
 $regione = 'Lombardia';
@@ -48,7 +49,7 @@ if (!$isAdd) {
     }
 
     $stmt = $conn->prepare(
-        "SELECT email, emailPersonale, emailToken, nome, cognome, regione, provincia,
+        "SELECT email, emailPersonale, emailToken, password, nome, cognome, regione, provincia,
                 dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, annoUscita,
                 mostraEmail, mostraTelefono
          FROM studenti
@@ -72,6 +73,7 @@ if (!$isAdd) {
     $email = (string)$row['email'];
     $emailPersonale = (string)($row['emailPersonale'] ?? '');
     $emailToken = (string)($row['emailToken'] ?? '');
+    $hasPassword = !empty($row['password']);
     $nome = (string)($row['nome'] ?? '');
     $cognome = (string)($row['cognome'] ?? '');
     $regione = (string)($row['regione'] ?: 'Lombardia');
@@ -163,7 +165,8 @@ if ($indirizzo === '' && count($indirizziList) > 0) {
     $indirizzo = $indirizziList[0];
 }
 if (count($userLangs) === 0) {
-    $userLangs[] = ['nomeLingua' => in_array('Inglese', $lingueList, true) ? 'Inglese' : ($lingueList[0] ?? ''), 'livello' => 'Intermedio', 'certificazioni' => 'Nessuna'];
+    // Nessuna lingua preselezionata di default per evitare di salvare lingue non richieste
+    $userLangs[] = ['nomeLingua' => '', 'livello' => 'Intermedio', 'certificazioni' => 'Nessuna'];
 }
 if (count($userExps) === 0) {
     $userExps[] = ['nomeAzienda' => '', 'dataInizio' => '', 'dataFine' => '', 'pcto' => 1];
@@ -230,10 +233,17 @@ $regioni = [
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <h1 class="h3 mb-0"><?php echo $isAdd ? 'Aggiungi studente manualmente' : 'Modifica studente'; ?></h1>
-          <?php if (!$isAdd && $emailToken !== ''): ?>
-            <span class="badge text-bg-info">Token email pendente</span>
-          <?php endif; ?>
+          <div class="d-flex gap-2">
+            <?php if (!$isAdd && !$hasPassword): ?>
+              <span class="badge text-bg-warning">Password non ancora impostata</span>
+            <?php endif; ?>
+            <?php if (!$isAdd && $emailToken !== ''): ?>
+              <span class="badge text-bg-info">Token email pendente</span>
+            <?php endif; ?>
+          </div>
         </div>
+
+        <div id="adminFormFeedback" class="alert alert-danger d-none" role="alert"></div>
 
         <div class="row">
           <h5>Dati di accesso</h5>
@@ -416,6 +426,7 @@ $regioni = [
                   <div class="col-12 col-md-6 py-2">
                     <label class="form-label fw-bold">Lingua</label>
                     <select class="form-select lingua" name="lingua[]">
+                      <option value="" <?php echo $lName === '' ? 'selected' : ''; ?>>-- Nessuna lingua --</option>
                       <?php foreach ($lingueList as $lv): ?>
                         <option value="<?php echo e($lv); ?>" <?php echo $lv === $lName ? 'selected' : ''; ?>><?php echo e($lv); ?></option>
                       <?php endforeach; ?>
@@ -624,6 +635,67 @@ $regioni = [
     document.getElementById('togglePasswordBtn').addEventListener('click', function() {
       const pwd = document.getElementById('password');
       pwd.type = pwd.type === 'password' ? 'text' : 'password';
+    });
+
+    // Validazione lato client per evitare perdite di dati su errori di compilazione
+    const adminForm = document.getElementById('adminStudenteForm');
+    const adminFormFeedback = document.getElementById('adminFormFeedback');
+    adminForm.addEventListener('submit', function(event) {
+      adminFormFeedback.classList.add('d-none');
+      let errMsg = '';
+      let focusEl = null;
+
+      const emailScolEl = document.getElementById('emailScolastica');
+      const emailPersEl = document.getElementById('emailPersonale');
+      const pwdEl = document.getElementById('password');
+      const emailScolVal = emailScolEl.value.trim().toLowerCase();
+      const emailPersVal = emailPersEl.value.trim().toLowerCase();
+
+      if (emailPersVal !== '' && emailPersVal === emailScolVal) {
+        errMsg = "L'email di contatto non può essere uguale all'email scolastica.";
+        focusEl = emailPersEl;
+      } else if (pwdEl.value !== '' && (pwdEl.value.length < 8 || /\s/.test(pwdEl.value))) {
+        errMsg = 'La password deve avere almeno 8 caratteri e nessuno spazio.';
+        focusEl = pwdEl;
+      }
+
+      if (!errMsg) {
+        const expRows = adminForm.querySelectorAll('.esperienzaLavorativa');
+        for (let i = 0; i < expRows.length; i++) {
+          const di = expRows[i].querySelector('.dataInizio');
+          const df = expRows[i].querySelector('.dataFine');
+          if (di && df && di.value && df.value && di.value > df.value) {
+            errMsg = 'La data di inizio di una esperienza lavorativa non può essere successiva alla data di fine.';
+            focusEl = di;
+            break;
+          }
+        }
+      }
+
+      if (!errMsg) {
+        const uniRows = adminForm.querySelectorAll('.percorsoStudi');
+        for (let i = 0; i < uniRows.length; i++) {
+          const uSel = uniRows[i].querySelector('.universita');
+          const facEl = uniRows[i].querySelector('.facoltaUniversita');
+          if (uSel && uSel.value !== 'Nessuna' && facEl && facEl.value.trim() === '') {
+            errMsg = 'Inserisci la facoltà per ogni università selezionata.';
+            focusEl = facEl;
+            break;
+          }
+        }
+      }
+
+      if (errMsg) {
+        event.preventDefault();
+        adminFormFeedback.textContent = errMsg;
+        adminFormFeedback.classList.remove('d-none');
+        if (focusEl && typeof focusEl.scrollIntoView === 'function') {
+          focusEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          focusEl.focus({ preventScroll: true });
+        } else {
+          adminFormFeedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
     });
   </script>
 </body>

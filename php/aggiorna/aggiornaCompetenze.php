@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Metodo non consentito.');
 }
 
-requireValidCsrf(false);
+requireValidCsrfText();
 
 if (!isset($_POST['nomeIndirizzo'], $_POST['nomeCompetenza'], $_POST['nomeCompetenzaOld'])) {
     http_response_code(400);
@@ -33,6 +33,11 @@ if ($nomeIndirizzo === '' || $nomeCompetenza === '') {
     exit('Indirizzo e codice competenza non possono essere vuoti.');
 }
 
+if ($nomeCompetenzaOld !== 'del' && in_array(strtolower($nomeCompetenza), ['add', 'del'], true)) {
+    http_response_code(400);
+    exit('Codice competenza non consentito.');
+}
+
 if ($nomeCompetenzaOld !== 'del' && $descrizioneCompetenza === '') {
     http_response_code(400);
     exit('La descrizione della competenza non può essere vuota.');
@@ -46,16 +51,31 @@ if (!$conn) {
 
 if ($nomeCompetenzaOld === 'add') {
     $stmt = $conn->prepare('INSERT INTO competenze (nomeCompetenza, descrizioneCompetenza, nomeIndirizzo) VALUES (?, ?, ?)');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('sss', $nomeCompetenza, $descrizioneCompetenza, $nomeIndirizzo);
     $ok = $stmt->execute();
     $msg = $ok ? 'Competenza aggiunta con successo.' : "Errore durante l'inserimento.";
 } elseif ($nomeCompetenzaOld === 'del') {
     $stmt = $conn->prepare('DELETE FROM competenze WHERE nomeCompetenza = ? AND nomeIndirizzo = ?');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('ss', $nomeCompetenza, $nomeIndirizzo);
     $ok = $stmt->execute();
     $msg = $ok ? 'Competenza eliminata con successo.' : 'Errore durante la cancellazione.';
 } else {
     $stmt = $conn->prepare('UPDATE competenze SET nomeCompetenza = ?, descrizioneCompetenza = ? WHERE nomeCompetenza = ? AND nomeIndirizzo = ?');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('ssss', $nomeCompetenza, $descrizioneCompetenza, $nomeCompetenzaOld, $nomeIndirizzo);
     $ok = $stmt->execute();
     $msg = $ok ? 'Competenza modificata con successo.' : 'Errore durante la modifica.';

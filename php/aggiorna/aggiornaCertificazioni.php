@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Metodo non consentito.');
 }
 
-requireValidCsrf(false);
+requireValidCsrfText();
 
 if (!isset($_POST['nomeCertificazione'], $_POST['nomeCertificazioneOld'])) {
     http_response_code(400);
@@ -31,6 +31,11 @@ if ($nomeCertificazione === '') {
     exit('Il nome della certificazione non può essere vuoto.');
 }
 
+if ($nomeCertificazioneOld !== 'del' && in_array(strtolower($nomeCertificazione), ['add', 'del'], true)) {
+    http_response_code(400);
+    exit('Nome non consentito.');
+}
+
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
     http_response_code(500);
@@ -39,16 +44,31 @@ if (!$conn) {
 
 if ($nomeCertificazioneOld === 'add') {
     $stmt = $conn->prepare('INSERT INTO certificazioniTecniche (nomeCertificazione) VALUES (?)');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('s', $nomeCertificazione);
     $ok = $stmt->execute();
     $msg = $ok ? 'Inserimento avvenuto con successo.' : "Errore durante l'inserimento.";
 } elseif ($nomeCertificazioneOld === 'del') {
     $stmt = $conn->prepare('DELETE FROM certificazioniTecniche WHERE nomeCertificazione = ?');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('s', $nomeCertificazione);
     $ok = $stmt->execute();
     $msg = $ok ? 'Cancellazione avvenuta con successo.' : 'Errore durante la cancellazione.';
 } else {
     $stmt = $conn->prepare('UPDATE certificazioniTecniche SET nomeCertificazione = ? WHERE nomeCertificazione = ?');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('ss', $nomeCertificazione, $nomeCertificazioneOld);
     $ok = $stmt->execute();
     $msg = $ok ? 'Modifica avvenuta con successo.' : 'Errore durante la modifica.';

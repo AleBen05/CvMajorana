@@ -52,12 +52,22 @@ $sql = 'SELECT DISTINCT s.email, s.nome, s.cognome, s.votoMaturita, s.lode, s.an
         FROM studenti AS s
         LEFT JOIN frequenta AS u ON s.email = u.email
         WHERE s.nome IS NOT NULL
-          AND s.votoMaturita >= ?
-          AND s.annoUscita LIKE ?
-          AND s.indirizzoScolastico LIKE ?';
+          AND s.votoMaturita >= ?';
 
-$types = 'iss';
-$params = [$votoUscita, $annoUscita, $indirizzo];
+$types = 'i';
+$params = [$votoUscita];
+
+if ($annoUscita !== '%') {
+    $sql .= ' AND s.annoUscita = ?';
+    $types .= 's';
+    $params[] = $annoUscita;
+}
+
+if ($indirizzo !== '%') {
+    $sql .= ' AND s.indirizzoScolastico = ?';
+    $types .= 's';
+    $params[] = $indirizzo;
+}
 
 if ($lode === 'true') {
     $sql .= ' AND s.lode = 1';

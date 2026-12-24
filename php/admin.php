@@ -56,14 +56,7 @@ $csrf = csrfToken();
       <div class="col custom-side"></div>
       <div class="col custom-col">
         <div class="py-3"></div>
-        <div class="accordion">
-
-          </div>
-
-
-
-
-        </div>
+        <div class="accordion"></div>
       </div>
       <div class="col custom-side"></div>
     </div>
@@ -357,48 +350,68 @@ $csrf = csrfToken();
       }
     });
 
+    function impostaTitoloModale(modalId, titolo, testoBottone) {
+      const modalEl = document.getElementById(modalId);
+      const titleEl = modalEl.querySelector('.modal-title');
+      const submitBtn = modalEl.querySelector('button[type="submit"]');
+      if (titleEl) titleEl.textContent = titolo;
+      if (submitBtn) submitBtn.textContent = testoBottone;
+    }
+
     function apriModificaModalCertificazioni(nomeCertificazione) {
       old = nomeCertificazione;
+      const isAdd = nomeCertificazione === 'add';
+      impostaTitoloModale('modificaModalCertificazioni', isAdd ? 'Aggiungi Certificazione' : 'Modifica Certificazione', isAdd ? 'Aggiungi' : 'Salva modifiche');
       const input = document.getElementById('nomeCertificazioneInput');
-      input.value = nomeCertificazione === 'add' ? '' : nomeCertificazione;
+      input.value = isAdd ? '' : nomeCertificazione;
       certificazioniModal.show();
     }
 
     function apriModificaModalUniversita(nomeUniversita) {
       old = nomeUniversita;
+      const isAdd = nomeUniversita === 'add';
+      impostaTitoloModale('modificaModalUniversita', isAdd ? 'Aggiungi Università' : 'Modifica Università', isAdd ? 'Aggiungi' : 'Salva modifiche');
       const input = document.getElementById('nomeUniversitaInput');
-      input.value = nomeUniversita === 'add' ? '' : nomeUniversita;
+      input.value = isAdd ? '' : nomeUniversita;
       universitaModal.show();
     }
 
     function apriModificaModalLingua(nomeLingua) {
       old = nomeLingua;
+      const isAdd = nomeLingua === 'add';
+      impostaTitoloModale('modificaModalLingue', isAdd ? 'Aggiungi Lingua' : 'Modifica Lingua', isAdd ? 'Aggiungi' : 'Salva modifiche');
       const input = document.getElementById('nomeLinguaInput');
-      input.value = nomeLingua === 'add' ? '' : nomeLingua;
+      input.value = isAdd ? '' : nomeLingua;
       lingueModal.show();
     }
 
     function apriModificaModalCertificazioneLingua(nomeLingua, nomeCertificazione) {
       currentParent = nomeLingua;
       old = nomeCertificazione;
+      const isAdd = nomeCertificazione === 'add';
+      impostaTitoloModale('modificaModalCertificazioniLingua', isAdd ? 'Aggiungi Certificazione Linguistica' : 'Modifica Certificazione Linguistica', isAdd ? 'Aggiungi' : 'Salva modifiche');
       document.getElementById('certLinguaParentLabel').textContent = nomeLingua;
       const input = document.getElementById('nomeCertificazioneLinguaInput');
-      input.value = nomeCertificazione === 'add' ? '' : nomeCertificazione;
+      input.value = isAdd ? '' : nomeCertificazione;
       certificazioniLinguaModal.show();
     }
 
     function apriModificaModalIndirizzo(nomeIndirizzo) {
       old = nomeIndirizzo;
+      const isAdd = nomeIndirizzo === 'add';
+      impostaTitoloModale('modificaModalIndirizzi', isAdd ? 'Aggiungi Indirizzo' : 'Modifica Indirizzo', isAdd ? 'Aggiungi' : 'Salva modifiche');
       const input = document.getElementById('nomeIndirizzoInput');
-      input.value = nomeIndirizzo === 'add' ? '' : nomeIndirizzo;
+      input.value = isAdd ? '' : nomeIndirizzo;
       indirizziModal.show();
     }
 
     function apriModificaModalCompetenza(nomeIndirizzo, nomeCompetenza, descrizione) {
       currentParent = nomeIndirizzo;
       old = nomeCompetenza;
+      const isAdd = nomeCompetenza === 'add';
+      impostaTitoloModale('modificaModalCompetenze', isAdd ? 'Aggiungi Competenza Tecnica' : 'Modifica Competenza Tecnica', isAdd ? 'Aggiungi' : 'Salva modifiche');
       document.getElementById('compIndirizzoParentLabel').textContent = nomeIndirizzo;
-      document.getElementById('nomeCompetenzaInput').value = nomeCompetenza === 'add' ? '' : nomeCompetenza;
+      document.getElementById('nomeCompetenzaInput').value = isAdd ? '' : nomeCompetenza;
       document.getElementById('descrizioneCompetenzaInput').value = descrizione || '';
       competenzeModal.show();
     }
@@ -503,7 +516,6 @@ $csrf = csrfToken();
         .catch(function(err) {
           mostraToast(err.message || "Errore durante l'eliminazione della certificazione.", true);
         });
-      certificazioniModal.hide();
     }
 
     function eliminaUniversita(nomeUniversita) {
@@ -515,7 +527,6 @@ $csrf = csrfToken();
         .catch(function(err) {
           mostraToast(err.message || "Errore durante l'eliminazione dell'università.", true);
         });
-      universitaModal.hide();
     }
 
     function eliminaLingua(nomeLingua) {
@@ -527,7 +538,6 @@ $csrf = csrfToken();
         .catch(function(err) {
           mostraToast(err.message || "Errore durante l'eliminazione della lingua.", true);
         });
-      lingueModal.hide();
     }
 
     function eliminaCertificazioneLingua(nomeLingua, nomeCertificazione) {

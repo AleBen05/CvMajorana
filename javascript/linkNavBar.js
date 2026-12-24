@@ -16,7 +16,13 @@ if (solution) {
 
 if (home) {
     home.onclick = function(){
-        var inPhpSubdir = window.location.pathname.indexOf('/php/') !== -1;
-        window.location.href = inPhpSubdir ? '../index.html' : './index.html';
+        var path = window.location.pathname;
+        if (path.indexOf('/php/aggiorna/') !== -1) {
+            window.location.href = '../../index.html';
+        } else if (path.indexOf('/php/') !== -1) {
+            window.location.href = '../index.html';
+        } else {
+            window.location.href = './index.html';
+        }
     }
 }

@@ -121,6 +121,20 @@ function requireValidCsrf(bool $asJson = false, string $assetPrefix = '..'): voi
 }
 
 /**
+ * Termina la richiesta con 403 in testo semplice (per endpoint AJAX testuali, es. toast admin).
+ */
+function requireValidCsrfText(): void
+{
+    if (verifyCsrfToken()) {
+        return;
+    }
+
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=UTF-8');
+    exit('Token di sicurezza mancante o scaduto. Ricarica la pagina e riprova.');
+}
+
+/**
  * Renderizza una pagina HTML di errore coerente con Bootstrap e termina lo script.
  */
 function renderErrorPage(

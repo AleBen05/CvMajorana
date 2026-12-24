@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-requireValidCsrf(false);
+requireValidCsrf(false, '../..');
 
 $mode = (string)($_POST['mode'] ?? 'edit');
 $isAdd = ($mode === 'add');
@@ -50,35 +50,35 @@ $backHref = $isAdd
     : '../adminStudenteForm.php?email=' . urlencode($originalEmail);
 
 if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false || $email === 'admin') {
-    renderErrorPage(400, 'Email non valida', 'Inserisci un indirizzo email valido (diverso da admin).', $backHref, 'Torna al form');
+    renderErrorPage(400, 'Email non valida', 'Inserisci un indirizzo email valido (diverso da admin).', $backHref, 'Torna al form', '../..');
 }
 
 if (!$isAdd && ($originalEmail === '' || strtolower($originalEmail) === 'admin')) {
-    renderErrorPage(400, 'Account non valido', 'Account studente originale non valido.', '../adminStudenti.php', 'Torna alla lista studenti');
+    renderErrorPage(400, 'Account non valido', 'Account studente originale non valido.', '../adminStudenti.php', 'Torna alla lista studenti', '../..');
 }
 
 if ($emailPersonaleRaw !== '' && ($emailPersonale === false || $emailPersonale === $email)) {
-    renderErrorPage(400, 'Email personale non valida', "L'email personale deve essere valida e diversa dall'email principale.", $backHref, 'Torna al form');
+    renderErrorPage(400, 'Email personale non valida', "L'email personale deve essere valida e diversa dall'email principale.", $backHref, 'Torna al form', '../..');
 }
 
 if ($isAdd && $plainPassword === '') {
-    renderErrorPage(400, 'Password obbligatoria', 'Inserisci una password iniziale per il nuovo studente.', $backHref, 'Torna al form');
+    renderErrorPage(400, 'Password obbligatoria', 'Inserisci una password iniziale per il nuovo studente.', $backHref, 'Torna al form', '../..');
 }
 
 if ($plainPassword !== '' && (strlen($plainPassword) < 8 || preg_match('/\s/', $plainPassword))) {
-    renderErrorPage(400, 'Password non valida', 'La password deve essere di almeno 8 caratteri e senza spazi.', $backHref, 'Torna al form');
+    renderErrorPage(400, 'Password non valida', 'La password deve essere di almeno 8 caratteri e senza spazi.', $backHref, 'Torna al form', '../..');
 }
 
 if ($dataNascita !== null) {
     $bd = DateTimeImmutable::createFromFormat('!Y-m-d', $dataNascita);
     $bdErr = DateTimeImmutable::getLastErrors();
     if (!$bd || ($bdErr !== false && ($bdErr['warning_count'] > 0 || $bdErr['error_count'] > 0))) {
-        renderErrorPage(400, 'Data di nascita non valida', 'Il formato della data di nascita non è valido.', $backHref, 'Torna al form');
+        renderErrorPage(400, 'Data di nascita non valida', 'Il formato della data di nascita non è valido.', $backHref, 'Torna al form', '../..');
     }
 }
 
 if ($annoUscita !== null && ($annoUscita < 1950 || $annoUscita > 2100)) {
-    renderErrorPage(400, 'Anno di diploma non valido', "L'anno di diploma deve essere compreso tra 1950 e 2100.", $backHref, 'Torna al form');
+    renderErrorPage(400, 'Anno di diploma non valido', "L'anno di diploma deve essere compreso tra 1950 e 2100.", $backHref, 'Torna al form', '../..');
 }
 
 // Validazione date esperienze (opzionali per l'admin, ma coerenti se compilate)
@@ -91,14 +91,27 @@ if (isset($_POST['azienda']) && is_array($_POST['azienda'])) {
             continue;
         }
         if ($di !== '' && $df !== '' && $di > $df) {
-            renderErrorPage(400, 'Date non valide', 'La data di inizio di una esperienza lavorativa non può essere successiva alla data di fine.', $backHref, 'Torna al form');
+            renderErrorPage(400, 'Date non valide', 'La data di inizio di una esperienza lavorativa non può essere successiva alla data di fine.', $backHref, 'Torna al form', '../..');
+        }
+    }
+}
+
+// Validazione percorsi universitari (facoltà obbligatoria se università selezionata)
+if (isset($_POST['universita']) && is_array($_POST['universita'])) {
+    foreach ($_POST['universita'] as $key => $universita) {
+        $nomeUni = trim((string)$universita);
+        if ($nomeUni !== '' && $nomeUni !== 'Nessuna') {
+            $fac = trim((string)($_POST['facoltaUniversita'][$key] ?? ''));
+            if ($fac === '') {
+                renderErrorPage(400, 'Facoltà mancante', 'Inserisci la facoltà per ogni università selezionata.', $backHref, 'Torna al form', '../..');
+            }
         }
     }
 }
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita.', $backHref, 'Torna al form');
+    renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita.', $backHref, 'Torna al form', '../..');
 }
 
 $conn->begin_transaction();
@@ -154,7 +167,7 @@ try {
         if (!$exists) {
             $conn->rollback();
             mysqli_close($conn);
-            renderErrorPage(404, 'Studente non trovato', 'Lo studente selezionato non esiste più.', '../adminStudenti.php', 'Torna alla lista studenti');
+            renderErrorPage(404, 'Studente non trovato', 'Lo studente selezionato non esiste più.', '../adminStudenti.php', 'Torna alla lista studenti', '../..');
         }
 
         // Aggiorna la riga principale (inclusa eventuale rinomina della PK email propagata via ON UPDATE CASCADE)
@@ -362,17 +375,17 @@ try {
 
     if ($errno === 1062) {
         if (str_contains($errMsg, 'emailPersonale')) {
-            renderErrorPage(409, 'Email personale duplicata', 'Email personale già associata a un altro account.', $backHref, 'Torna al form');
+            renderErrorPage(409, 'Email personale duplicata', 'Email personale già associata a un altro account.', $backHref, 'Torna al form', '../..');
         }
         if (str_contains($errMsg, 'frequenta')) {
-            renderErrorPage(409, 'Percorso duplicato', 'Sono presenti due percorsi universitari identici.', $backHref, 'Torna al form');
+            renderErrorPage(409, 'Percorso duplicato', 'Sono presenti due percorsi universitari identici.', $backHref, 'Torna al form', '../..');
         }
-        renderErrorPage(409, 'Email già esistente', "Esiste già un account con l'email scolastica indicata.", $backHref, 'Torna al form');
+        renderErrorPage(409, 'Email già esistente', "Esiste già un account con l'email scolastica indicata.", $backHref, 'Torna al form', '../..');
     }
     if ($errno === 3819) {
-        renderErrorPage(400, 'Dati non validi', 'Uno dei valori inseriti non rispetta i vincoli del database.', $backHref, 'Torna al form');
+        renderErrorPage(400, 'Dati non validi', 'Uno dei valori inseriti non rispetta i vincoli del database.', $backHref, 'Torna al form', '../..');
     }
-    renderErrorPage(500, 'Errore di salvataggio', 'Errore durante il salvataggio dei dati dello studente.', $backHref, 'Torna al form');
+    renderErrorPage(500, 'Errore di salvataggio', 'Errore durante il salvataggio dei dati dello studente.', $backHref, 'Torna al form', '../..');
 }
 
 mysqli_close($conn);

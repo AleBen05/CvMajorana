@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Metodo non consentito.');
 }
 
-requireValidCsrf(false);
+requireValidCsrfText();
 
 if (!isset($_POST['nomeIndirizzo'], $_POST['nomeIndirizzoOld'])) {
     http_response_code(400);
@@ -31,6 +31,11 @@ if ($nomeIndirizzo === '') {
     exit("Il nome dell'indirizzo non può essere vuoto.");
 }
 
+if ($nomeIndirizzoOld !== 'del' && in_array(strtolower($nomeIndirizzo), ['add', 'del'], true)) {
+    http_response_code(400);
+    exit('Nome non consentito.');
+}
+
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
     http_response_code(500);
@@ -39,6 +44,11 @@ if (!$conn) {
 
 if ($nomeIndirizzoOld === 'add') {
     $stmt = $conn->prepare('INSERT INTO indirizzi (nomeIndirizzo) VALUES (?)');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('s', $nomeIndirizzo);
     $ok = $stmt->execute();
     $errno = (int)($stmt->errno ?: $conn->errno);
@@ -58,6 +68,11 @@ if ($nomeIndirizzoOld === 'add') {
 
 if ($nomeIndirizzoOld === 'del') {
     $chkStmt = $conn->prepare('SELECT COUNT(*) AS cnt FROM studenti WHERE indirizzoScolastico = ?');
+    if (!$chkStmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $chkStmt->bind_param('s', $nomeIndirizzo);
     $chkStmt->execute();
     $cntRow = $chkStmt->get_result()->fetch_assoc();
@@ -70,6 +85,11 @@ if ($nomeIndirizzoOld === 'del') {
     }
 
     $stmt = $conn->prepare('DELETE FROM indirizzi WHERE nomeIndirizzo = ?');
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
     $stmt->bind_param('s', $nomeIndirizzo);
     $ok = $stmt->execute();
     $errno = (int)($stmt->errno ?: $conn->errno);
