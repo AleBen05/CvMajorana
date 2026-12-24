@@ -120,7 +120,7 @@ mysqli_close($conn);
                 <th>Email scolastica</th>
                 <th>Indirizzo</th>
                 <th>Anno</th>
-                <th>Stato</th>
+                <th class="text-center">Stato</th>
                 <th class="text-end">Azioni</th>
               </tr>
             </thead>
@@ -153,7 +153,7 @@ mysqli_close($conn);
                     </td>
                     <td><?php echo $indirizzoVal !== '' ? e($indirizzoVal) : '—'; ?></td>
                     <td><?php echo $annoVal !== '' ? e($annoVal) : '—'; ?></td>
-                    <td>
+                    <td class="text-center text-nowrap">
                       <?php if ($isAttivo): ?>
                         <span class="badge text-bg-success">Attivo</span>
                       <?php elseif ($nomeVal === ''): ?>
