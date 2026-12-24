@@ -294,6 +294,19 @@ function generateSecureToken(int $bytes = 32): string
 }
 
 /**
+ * Restituisce l'URL base dell'applicazione (senza slash finale).
+ * Configurabile tramite la costante APP_BASE_URL in php/config.php.
+ */
+function appBaseUrl(): string
+{
+    if (defined('APP_BASE_URL') && is_string(APP_BASE_URL) && trim(APP_BASE_URL) !== '') {
+        return rtrim(trim(APP_BASE_URL), '/');
+    }
+
+    return 'https://cvmajorana.altervista.org';
+}
+
+/**
  * Verifica i requisiti minimi di complessità della password.
  * Almeno 8 caratteri, una maiuscola, un numero, un carattere speciale, nessuno spazio.
  */

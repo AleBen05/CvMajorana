@@ -16,6 +16,7 @@ if (solution) {
 
 if (home) {
     home.onclick = function(){
-        window.location.href = "https://cvmajorana.altervista.org/index.html";
+        var inPhpSubdir = window.location.pathname.indexOf('/php/') !== -1;
+        window.location.href = inPhpSubdir ? '../index.html' : './index.html';
     }
 }

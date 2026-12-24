@@ -123,7 +123,7 @@ $destEmail = $email;
 $oggetto = 'Recupero password CVMajorana';
 $messaggio = "Hai richiesto il recupero della password per il tuo account CVMajorana.\n\n";
 $messaggio .= "Imposta una nuova password cliccando su questo link (valido per 1 ora):\n";
-$messaggio .= 'https://cvmajorana.altervista.org/resetPassword.php?token=' . urlencode($resetToken) . "\n\n";
+$messaggio .= appBaseUrl() . '/resetPassword.php?token=' . urlencode($resetToken) . "\n\n";
 $messaggio .= "Se non hai richiesto tu questa operazione, puoi ignorare questa email.";
 
 $intestazioni = "From: CVMajorana <CVMajorana@majorana.org>\r\n";

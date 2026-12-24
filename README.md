@@ -31,10 +31,10 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 1. Copiare la cartella nella root di un server locale con PHP 8.2+ / 8.4 e MySQL (es. XAMPP / Laragon / WAMP).
 2. Creare il database `my_cvmajorana` e importare `database/schema.sql`.
-3. Copiare `php/config.example.php` in `php/config.php` e configurare le credenziali di connessione (`$dbhost`, `$dbuser`, `$dbpwd`, `$dbname`).
+3. Copiare `php/config.example.php` in `php/config.php` e configurare le credenziali di connessione (`$dbhost`, `$dbuser`, `$dbpwd`, `$dbname`) e la costante `APP_BASE_URL`.
 4. Aprire il progetto dal browser (es. `http://localhost/CvMajorana/index.html`).
 
-> **Nota:** per gli ambienti locali alcuni link/redirect in `javascript/linkNavBar.js` e nelle email inviate da `php/registration.php`, `php/salvaModulo.php` e `php/modificaModulo.php` puntano al dominio Altervista.
+> **Nota:** in locale impostare `APP_BASE_URL` in `php/config.php` (es. `http://localhost/CvMajorana`) per i link generati nelle email.
 
 ## Deploy automatico su Altervista
 

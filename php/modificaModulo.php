@@ -292,7 +292,7 @@ mysqli_close($conn);
 if ($newEmailToken !== null) {
     $oggetto = 'Registrazione CVMajorana';
     $messaggio = "Verifica la tua email cliccando questo link:\n";
-    $messaggio .= 'https://cvmajorana.altervista.org/php/checkMail.php?token=' . urlencode($newEmailToken);
+    $messaggio .= appBaseUrl() . '/php/checkMail.php?token=' . urlencode($newEmailToken);
 
     $intestazioni = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
     $intestazioni .= "MIME-Version: 1.0\r\n";

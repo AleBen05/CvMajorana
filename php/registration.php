@@ -94,7 +94,7 @@ mysqli_close($conn);
 
 $oggetto = 'Registrazione CVMajorana';
 $messaggio = "Completa la registrazione seguendo questo link:\n";
-$messaggio .= 'https://cvmajorana.altervista.org/modulo.php?token=' . urlencode($emailToken);
+$messaggio .= appBaseUrl() . '/modulo.php?token=' . urlencode($emailToken);
 
 $intestazioni = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
 $intestazioni .= "MIME-Version: 1.0\r\n";
