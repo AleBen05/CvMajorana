@@ -18,11 +18,6 @@ Options -Indexes
   </IfModule>
 </FilesMatch>
 
-# Redirect dalla vecchia home statica alla nuova pagina dinamica PHP
-<IfModule mod_alias.c>
-  Redirect 301 /home.html /home.php
-</IfModule>
-
 # Header HTTP di sicurezza e cache browser per asset statici
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
