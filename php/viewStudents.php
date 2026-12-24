@@ -116,18 +116,23 @@ if ($anniResult) {
           </div>
           <div class="col-12">
             <div class="py-2">
-              <div id="annoUscitaGroup">
-                <label class="form-label" style="font-weight: bold;">Anno del Diploma</label>
-                <?php if (empty($anniUscita)): ?>
-                  <div class="small text-muted">Nessun anno disponibile</div>
-                <?php else: ?>
-                  <?php foreach ($anniUscita as $annoRaw): $anno = e($annoRaw); ?>
-                    <div class="form-check">
-                      <input class="form-check-input anno-uscita-check" type="checkbox" id="annoUscita_<?php echo $anno; ?>" value="<?php echo $anno; ?>" checked>
-                      <label class="form-check-label" for="annoUscita_<?php echo $anno; ?>"><?php echo $anno; ?></label>
-                    </div>
-                  <?php endforeach; ?>
-                <?php endif; ?>
+              <label class="form-label" for="annoUscitaBtn" style="font-weight: bold;">Anno del Diploma</label>
+              <div class="dropdown">
+                <button class="form-select text-start text-truncate" type="button" id="annoUscitaBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                  Tutti
+                </button>
+                <div class="dropdown-menu w-100 p-2 shadow-sm" id="annoUscitaGroup">
+                  <?php if (empty($anniUscita)): ?>
+                    <div class="small text-muted px-1">Nessun anno disponibile</div>
+                  <?php else: ?>
+                    <?php foreach ($anniUscita as $annoRaw): $anno = e($annoRaw); ?>
+                      <div class="form-check py-1">
+                        <input class="form-check-input anno-uscita-check" type="checkbox" id="annoUscita_<?php echo $anno; ?>" value="<?php echo $anno; ?>" checked>
+                        <label class="form-check-label w-100" for="annoUscita_<?php echo $anno; ?>"><?php echo $anno; ?></label>
+                      </div>
+                    <?php endforeach; ?>
+                  <?php endif; ?>
+                </div>
               </div>
             </div>
           </div>
@@ -214,18 +219,23 @@ if ($anniResult) {
                 </li>
                 <li class="nav-item">
                   <div class="py-2">
-                    <div id="annoUscitaGroupM">
-                      <label class="form-label" style="font-weight: bold;">Anno del Diploma</label>
-                      <?php if (empty($anniUscita)): ?>
-                        <div class="small text-muted">Nessun anno disponibile</div>
-                      <?php else: ?>
-                        <?php foreach ($anniUscita as $annoRaw): $anno = e($annoRaw); ?>
-                          <div class="form-check">
-                            <input class="form-check-input anno-uscita-check-m" type="checkbox" id="annoUscitaM_<?php echo $anno; ?>" value="<?php echo $anno; ?>" checked>
-                            <label class="form-check-label" for="annoUscitaM_<?php echo $anno; ?>"><?php echo $anno; ?></label>
-                          </div>
-                        <?php endforeach; ?>
-                      <?php endif; ?>
+                    <label class="form-label" for="annoUscitaBtnM" style="font-weight: bold;">Anno del Diploma</label>
+                    <div class="dropdown">
+                      <button class="form-select text-start text-truncate" type="button" id="annoUscitaBtnM" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                        Tutti
+                      </button>
+                      <div class="dropdown-menu w-100 p-2 shadow-sm" id="annoUscitaGroupM">
+                        <?php if (empty($anniUscita)): ?>
+                          <div class="small text-muted px-1">Nessun anno disponibile</div>
+                        <?php else: ?>
+                          <?php foreach ($anniUscita as $annoRaw): $anno = e($annoRaw); ?>
+                            <div class="form-check py-1">
+                              <input class="form-check-input anno-uscita-check-m" type="checkbox" id="annoUscitaM_<?php echo $anno; ?>" value="<?php echo $anno; ?>" checked>
+                              <label class="form-check-label w-100" for="annoUscitaM_<?php echo $anno; ?>"><?php echo $anno; ?></label>
+                            </div>
+                          <?php endforeach; ?>
+                        <?php endif; ?>
+                      </div>
                     </div>
                   </div>
                 </li>

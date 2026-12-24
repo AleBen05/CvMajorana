@@ -6,6 +6,28 @@ const lode = document.getElementById('lode');
 const lodeM = document.getElementById('lodeM');
 const annoCheckboxes = document.querySelectorAll('#annoUscitaGroup .anno-uscita-check');
 const annoCheckboxesM = document.querySelectorAll('#annoUscitaGroupM .anno-uscita-check-m');
+const annoUscitaBtn = document.getElementById('annoUscitaBtn');
+const annoUscitaBtnM = document.getElementById('annoUscitaBtnM');
+
+function aggiornaLabelAnnoUscita() {
+  const selezionati = Array.from(annoCheckboxes)
+    .filter(function(cb) { return cb.checked; })
+    .map(function(cb) { return cb.value; });
+
+  let label = 'Tutti';
+  if (annoCheckboxes.length === 0 || selezionati.length === annoCheckboxes.length) {
+    label = 'Tutti';
+  } else if (selezionati.length === 0) {
+    label = 'Nessuno';
+  } else if (selezionati.length <= 2) {
+    label = selezionati.join(', ');
+  } else {
+    label = selezionati.length + ' anni selezionati';
+  }
+
+  if (annoUscitaBtn) annoUscitaBtn.textContent = label;
+  if (annoUscitaBtnM) annoUscitaBtnM.textContent = label;
+}
 const statusLaureaTriennale = document.getElementById('statusLaureaTriennale');
 const statusLaureaMagistrale = document.getElementById('statusLaureaMagistrale');
 const statusLaureaInCorso = document.getElementById('statusLaureaInCorso');
@@ -52,6 +74,7 @@ annoCheckboxes.forEach(function(cb) {
         cbM.checked = cb.checked;
       }
     });
+    aggiornaLabelAnnoUscita();
   });
 });
 annoCheckboxesM.forEach(function(cbM) {
@@ -61,8 +84,10 @@ annoCheckboxesM.forEach(function(cbM) {
         cb.checked = cbM.checked;
       }
     });
+    aggiornaLabelAnnoUscita();
   });
 });
+aggiornaLabelAnnoUscita();
 
 // Sincronizzazione della checkbox "Lode" desktop con la checkbox "Lode" mobile
 lode.addEventListener('input', function() {
@@ -135,6 +160,7 @@ function resetFiltri() {
   lodeM.disabled = true;
   annoCheckboxes.forEach(function(cb) { cb.checked = true; });
   annoCheckboxesM.forEach(function(cbM) { cbM.checked = true; });
+  aggiornaLabelAnnoUscita();
   statusLaureaTriennale.checked = true;
   statusLaureaMagistrale.checked = true;
   statusLaureaInCorso.checked = true;
