@@ -21,32 +21,32 @@ Progetto scolastico **5@ Solutions** dell'[IIS Ettore Majorana](https://www.etto
 
 ```text
 CvMajorana/
-├── .editorconfig
-├── .gitattributes
+├── .editorconfig                               # Stile di formattazione editor
+├── .gitattributes                              # Regole fine riga Git
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml
-├── .gitignore
-├── .htaccess
-├── LICENSE
-├── README.md
-├── email.html
-├── home.php
-├── index.html
-├── login.php
-├── modulo.php
-├── recuperaPassword.php
-├── registration.html
-├── resetPassword.php
-├── updateDati.html
+│       └── deploy.yml                          # Deploy automatico FTPS su Altervista
+├── .gitignore                                  # File esclusi da Git
+├── .htaccess                                   # Configurazione Apache, PHP 8.4 e cache
+├── LICENSE                                     # Licenza GNU GPLv3
+├── README.md                                   # Documentazione del progetto
+├── email.html                                  # Conferma invio email
+├── home.php                                    # Elenco indirizzi scolastici
+├── index.html                                  # Pagina iniziale (Aziende / Studenti)
+├── login.php                                   # Accesso studenti e admin
+├── modulo.php                                  # Compilazione CV (primo accesso)
+├── recuperaPassword.php                        # Richiesta recupero password
+├── registration.html                           # Richiesta registrazione (@majorana.org)
+├── resetPassword.php                           # Impostazione nuova password
+├── updateDati.html                             # Conferma aggiornamento dati
 ├── bootstrap/
 │   ├── css/
-│   │   └── bootstrap.min.css
+│   │   └── bootstrap.min.css                   # CSS Bootstrap 5.3.9
 │   └── js/
-│       └── bootstrap.bundle.min.js
+│       └── bootstrap.bundle.min.js             # JS Bootstrap 5.3.9
 ├── database/
-│   └── schema.sql
-├── images/
+│   └── schema.sql                              # Struttura DB e tabelle di base
+├── images/                                     # Immagini WebP ottimizzate usate dal sito
 │   ├── IndirizzoElettronica.webp
 │   ├── aziende.webp
 │   ├── check.webp
@@ -59,7 +59,7 @@ CvMajorana/
 │   ├── indirizzoProfessionale.webp
 │   ├── indirizzoTuristico.webp
 │   └── logoMajorana.webp
-├── imagesPNG/
+├── imagesPNG/                                  # Sorgenti PNG originali
 │   ├── IndirizzoElettronica.png
 │   ├── check.png
 │   ├── email.png
@@ -71,7 +71,7 @@ CvMajorana/
 │   ├── indirizzoProfessionale.png
 │   ├── indirizzoTuristico.png
 │   └── logoMajorana.png
-├── imagesUpscaled/
+├── imagesUpscaled/                             # Backup PNG ad alta risoluzione
 │   ├── IndirizzoElettronica.png
 │   ├── iconaFiltri.png
 │   ├── indirizzoInformatica.png
@@ -83,47 +83,47 @@ CvMajorana/
 │   ├── logoMajorana.png
 │   └── logoMajorana1.png
 ├── javascript/
-│   ├── cvFormCommon.js
-│   ├── filtri.js
-│   ├── formsValidation.js
-│   ├── linkNavBar.js
-│   ├── modificaFormsValidation.js
-│   ├── module.js
-│   └── precomp.js
+│   ├── cvFormCommon.js                         # Logica condivisa dei form CV
+│   ├── filtri.js                               # Sincronizzazione filtri desktop/mobile
+│   ├── formsValidation.js                      # Validazione form registrazione
+│   ├── linkNavBar.js                           # Link nella barra di navigazione
+│   ├── modificaFormsValidation.js              # Validazione form modifica profilo
+│   ├── module.js                               # Caricamento competenze in registrazione
+│   └── precomp.js                              # Precompilazione competenze in modifica
 └── php/
-    ├── accordation.php
-    ├── admin.php
-    ├── adminStudenteForm.php
-    ├── adminStudenti.php
-    ├── aggiorna/
-    │   ├── aggiornaAccordation.php
-    │   ├── aggiornaCertificazioni.php
-    │   ├── aggiornaCertificazioniLingua.php
-    │   ├── aggiornaCompetenze.php
-    │   ├── aggiornaIndirizzi.php
-    │   ├── aggiornaLingue.php
-    │   ├── aggiornaUniversita.php
-    │   ├── eliminaStudenteAdmin.php
-    │   └── salvaStudenteAdmin.php
-    ├── cambiaPassword.php
-    ├── checkMail.php
-    ├── config.example.php
-    ├── eliminaAccount.php
-    ├── eseguiResetPassword.php
-    ├── getCertificazioniPerLingua.php
-    ├── getCompetenze.php
-    ├── getCompetenzeModifica.php
-    ├── login.php
-    ├── logout.php
-    ├── modificaModulo.php
-    ├── privato.php
-    ├── registration.php
-    ├── richiediResetPassword.php
-    ├── salvaModulo.php
-    ├── salvaNuovaPassword.php
-    ├── security.php
-    ├── viewInfoStudent.php
-    └── viewStudents.php
+    ├── accordation.php                         # Risultati filtrati elenco studenti
+    ├── admin.php                               # Pannello admin (tabelle di supporto)
+    ├── adminStudenteForm.php                   # Form admin aggiunta/modifica studente
+    ├── adminStudenti.php                       # Lista e ricerca studenti per admin
+    ├── aggiorna/                               # Endpoint CRUD area admin
+    │   ├── aggiornaAccordation.php             # Ricarica pannelli tabelle admin
+    │   ├── aggiornaCertificazioni.php          # CRUD certificazioni tecniche
+    │   ├── aggiornaCertificazioniLingua.php    # CRUD certificazioni linguistiche
+    │   ├── aggiornaCompetenze.php              # CRUD competenze per indirizzo
+    │   ├── aggiornaIndirizzi.php               # CRUD indirizzi scolastici
+    │   ├── aggiornaLingue.php                  # CRUD lingue
+    │   ├── aggiornaUniversita.php              # CRUD università
+    │   ├── eliminaStudenteAdmin.php            # Eliminazione studente da admin
+    │   └── salvaStudenteAdmin.php              # Salvataggio studente da admin
+    ├── cambiaPassword.php                      # Pagina cambio password
+    ├── checkMail.php                           # Verifica token email personale
+    ├── config.example.php                      # Configurazione DB di esempio
+    ├── eliminaAccount.php                      # Eliminazione account studente
+    ├── eseguiResetPassword.php                 # Salvataggio nuova password da reset
+    ├── getCertificazioniPerLingua.php          # JSON certificazioni per lingua
+    ├── getCompetenze.php                       # HTML competenze per indirizzo
+    ├── getCompetenzeModifica.php               # HTML competenze precompilate
+    ├── login.php                               # Autenticazione utente/admin
+    ├── logout.php                              # Chiusura sessione
+    ├── modificaModulo.php                      # Salvataggio modifiche profilo studente
+    ├── privato.php                             # Area personale studente
+    ├── registration.php                        # Invio email di registrazione
+    ├── richiediResetPassword.php               # Invio email recupero password
+    ├── salvaModulo.php                         # Salvataggio CV primo accesso
+    ├── salvaNuovaPassword.php                  # Aggiornamento password autenticato
+    ├── security.php                            # Sicurezza, CSRF, sessioni e helper
+    ├── viewInfoStudent.php                     # Dettaglio CV studente (area aziende)
+    └── viewStudents.php                        # Elenco studenti con filtri (area aziende)
 ```
 
 ## Autori e crediti
