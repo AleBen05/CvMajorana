@@ -24,6 +24,10 @@ if (!$conn) {
     exit('Connessione al database fallita.');
 }
 
+const ICON_EDIT = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16"><path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"></path><path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"></path></svg>';
+const ICON_DELETE = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"></path><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"></path></svg>';
+const ICON_ADD = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>';
+
 function creaAccordion(string $titolo, string $elemento, string $sql, mysqli $conn): void
 {
     $titoloEsc = e($titolo);
@@ -44,20 +48,10 @@ function creaAccordion(string $titolo, string $elemento, string $sql, mysqli $co
         while ($row = mysqli_fetch_assoc($result)) {
             $nome = e($row["nome{$elemento}"]);
             echo '<li class="list-group-item d-flex justify-content-between align-items-center">';
-            echo $nome;
-            echo '<div>';
-            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="' . $elementoEsc . '" data-name="' . $nome . '">';
-            echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">';
-            echo '<path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"></path>';
-            echo '<path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"></path>';
-            echo '</svg>';
-            echo '</button>';
-            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="' . $elementoEsc . '" data-name="' . $nome . '">';
-            echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">';
-            echo '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"></path>';
-            echo '<path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"></path>';
-            echo '</svg>';
-            echo '</button>';
+            echo '<span>' . $nome . '</span>';
+            echo '<div class="text-nowrap ms-2">';
+            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="' . $elementoEsc . '" data-name="' . $nome . '">' . ICON_EDIT . '</button>';
+            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="' . $elementoEsc . '" data-name="' . $nome . '">' . ICON_DELETE . '</button>';
             echo '</div>';
             echo '</li>';
         }
@@ -65,25 +59,194 @@ function creaAccordion(string $titolo, string $elemento, string $sql, mysqli $co
         echo '<li class="list-group-item">Nessun risultato trovato.</li>';
     }
 
-    echo "<li class=\"list-group-item d-flex justify-content-between align-items-center\">
-            Aggiungi {$titoloEsc}
-            <div>";
-    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="' . $elementoEsc . '" data-name="add">';
-    echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16">';
-    echo '<path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/>';
-    echo '</svg>';
-    echo '</button>';
-    echo "</div>
-        </li>";
+    echo '<li class="list-group-item d-flex justify-content-between align-items-center">';
+    echo '<span>Aggiungi ' . $titoloEsc . '</span>';
+    echo '<div>';
+    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="' . $elementoEsc . '" data-name="add">' . ICON_ADD . '</button>';
+    echo '</div>';
+    echo '</li>';
 
-    echo "        </ul>
+    echo '        </ul>
                 </div>
             </div>
-        </div>";
+        </div>';
 }
 
-creaAccordion('Certificazioni', 'Certificazione', 'SELECT nomeCertificazione FROM certificazioniTecniche', $conn);
-creaAccordion('Università', 'Universita', 'SELECT nomeUniversita FROM universita', $conn);
-creaAccordion('Lingue', 'Lingua', 'SELECT nomeLingua FROM lingue', $conn);
+function creaAccordionLingue(mysqli $conn): void
+{
+    $certsByLang = [];
+    $certRes = mysqli_query($conn, 'SELECT nomeLingua, nomeCertificazione FROM certificazioniLingua ORDER BY nomeLingua ASC, nomeCertificazione ASC');
+    if ($certRes) {
+        while ($cRow = mysqli_fetch_assoc($certRes)) {
+            $certsByLang[$cRow['nomeLingua']][] = $cRow['nomeCertificazione'];
+        }
+        mysqli_free_result($certRes);
+    }
+
+    echo '<div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLingua" aria-expanded="false" aria-controls="collapseLingua">
+                    <span>Lingue</span>
+                </button>
+            </h2>
+            <div id="collapseLingua" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <ul class="list-group">';
+
+    $result = mysqli_query($conn, 'SELECT nomeLingua FROM lingue ORDER BY nomeLingua ASC');
+    if ($result && mysqli_num_rows($result) > 0) {
+        $idx = 0;
+        while ($row = mysqli_fetch_assoc($result)) {
+            $linguaRaw = (string)$row['nomeLingua'];
+            $linguaEsc = e($linguaRaw);
+            $certs = $certsByLang[$linguaRaw] ?? [];
+            $count = count($certs);
+            $subId = 'collapseLangCert_' . $idx;
+
+            echo '<li class="list-group-item">';
+            echo '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">';
+            echo '<div class="d-flex align-items-center gap-2">';
+            echo '<span class="fw-semibold">' . $linguaEsc . '</span>';
+            echo '<button type="button" class="btn btn-sm btn-outline-secondary collapsed" data-bs-toggle="collapse" data-bs-target="#' . $subId . '" aria-expanded="false" aria-controls="' . $subId . '">Certificazioni (' . $count . ')</button>';
+            echo '</div>';
+            echo '<div class="text-nowrap">';
+            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Lingua" data-name="' . $linguaEsc . '">' . ICON_EDIT . '</button>';
+            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="Lingua" data-name="' . $linguaEsc . '">' . ICON_DELETE . '</button>';
+            echo '</div>';
+            echo '</div>';
+
+            echo '<div id="' . $subId . '" class="collapse mt-2">';
+            echo '<ul class="list-group list-group-flush border rounded">';
+            if ($count > 0) {
+                foreach ($certs as $certRaw) {
+                    $certEsc = e($certRaw);
+                    echo '<li class="list-group-item d-flex justify-content-between align-items-center bg-light">';
+                    echo '<span>' . $certEsc . '</span>';
+                    echo '<div class="text-nowrap ms-2">';
+                    echo '<button type="button" class="btn btn-sm btn-primary me-2 admin-action-btn" data-action="edit" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '">' . ICON_EDIT . '</button>';
+                    echo '<button type="button" class="btn btn-sm btn-danger admin-action-btn" data-action="delete" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '">' . ICON_DELETE . '</button>';
+                    echo '</div>';
+                    echo '</li>';
+                }
+            } else {
+                echo '<li class="list-group-item bg-light text-muted">Nessuna certificazione associata.</li>';
+            }
+            echo '<li class="list-group-item d-flex justify-content-between align-items-center bg-light">';
+            echo '<span>Aggiungi certificazione per ' . $linguaEsc . '</span>';
+            echo '<button type="button" class="btn btn-sm btn-success admin-action-btn" data-action="add" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="add">' . ICON_ADD . '</button>';
+            echo '</li>';
+            echo '</ul>';
+            echo '</div>';
+            echo '</li>';
+            $idx++;
+        }
+        mysqli_free_result($result);
+    } else {
+        echo '<li class="list-group-item">Nessun risultato trovato.</li>';
+    }
+
+    echo '<li class="list-group-item d-flex justify-content-between align-items-center">';
+    echo '<span>Aggiungi Lingue</span>';
+    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="Lingua" data-name="add">' . ICON_ADD . '</button>';
+    echo '</li>';
+
+    echo '        </ul>
+                </div>
+            </div>
+        </div>';
+}
+
+function creaAccordionIndirizzi(mysqli $conn): void
+{
+    $compByIndirizzo = [];
+    $compRes = mysqli_query($conn, 'SELECT nomeIndirizzo, nomeCompetenza, descrizioneCompetenza FROM competenze ORDER BY nomeIndirizzo ASC, nomeCompetenza ASC');
+    if ($compRes) {
+        while ($cRow = mysqli_fetch_assoc($compRes)) {
+            $compByIndirizzo[$cRow['nomeIndirizzo']][] = [
+                'nome' => (string)$cRow['nomeCompetenza'],
+                'descrizione' => (string)$cRow['descrizioneCompetenza'],
+            ];
+        }
+        mysqli_free_result($compRes);
+    }
+
+    echo '<div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseIndirizzo" aria-expanded="false" aria-controls="collapseIndirizzo">
+                    <span>Indirizzi</span>
+                </button>
+            </h2>
+            <div id="collapseIndirizzo" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <ul class="list-group">';
+
+    $result = mysqli_query($conn, 'SELECT nomeIndirizzo FROM indirizzi ORDER BY nomeIndirizzo ASC');
+    if ($result && mysqli_num_rows($result) > 0) {
+        $idx = 0;
+        while ($row = mysqli_fetch_assoc($result)) {
+            $indRaw = (string)$row['nomeIndirizzo'];
+            $indEsc = e($indRaw);
+            $comps = $compByIndirizzo[$indRaw] ?? [];
+            $count = count($comps);
+            $subId = 'collapseIndComp_' . $idx;
+
+            echo '<li class="list-group-item">';
+            echo '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">';
+            echo '<div class="d-flex align-items-center gap-2">';
+            echo '<span class="fw-semibold">' . $indEsc . '</span>';
+            echo '<button type="button" class="btn btn-sm btn-outline-secondary collapsed" data-bs-toggle="collapse" data-bs-target="#' . $subId . '" aria-expanded="false" aria-controls="' . $subId . '">Competenze (' . $count . ')</button>';
+            echo '</div>';
+            echo '<div class="text-nowrap">';
+            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Indirizzo" data-name="' . $indEsc . '">' . ICON_EDIT . '</button>';
+            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="Indirizzo" data-name="' . $indEsc . '">' . ICON_DELETE . '</button>';
+            echo '</div>';
+            echo '</div>';
+
+            echo '<div id="' . $subId . '" class="collapse mt-2">';
+            echo '<ul class="list-group list-group-flush border rounded">';
+            if ($count > 0) {
+                foreach ($comps as $comp) {
+                    $codiceEsc = e($comp['nome']);
+                    $descEsc = e($comp['descrizione']);
+                    echo '<li class="list-group-item d-flex justify-content-between align-items-start bg-light gap-3">';
+                    echo '<div><strong>' . $codiceEsc . '</strong><div class="small text-muted">' . $descEsc . '</div></div>';
+                    echo '<div class="text-nowrap">';
+                    echo '<button type="button" class="btn btn-sm btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="' . $codiceEsc . '" data-desc="' . $descEsc . '">' . ICON_EDIT . '</button>';
+                    echo '<button type="button" class="btn btn-sm btn-danger admin-action-btn" data-action="delete" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="' . $codiceEsc . '">' . ICON_DELETE . '</button>';
+                    echo '</div>';
+                    echo '</li>';
+                }
+            } else {
+                echo '<li class="list-group-item bg-light text-muted">Nessuna competenza associata.</li>';
+            }
+            echo '<li class="list-group-item d-flex justify-content-between align-items-center bg-light">';
+            echo '<span>Aggiungi competenza per ' . $indEsc . '</span>';
+            echo '<button type="button" class="btn btn-sm btn-success admin-action-btn" data-action="add" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="add">' . ICON_ADD . '</button>';
+            echo '</li>';
+            echo '</ul>';
+            echo '</div>';
+            echo '</li>';
+            $idx++;
+        }
+        mysqli_free_result($result);
+    } else {
+        echo '<li class="list-group-item">Nessun risultato trovato.</li>';
+    }
+
+    echo '<li class="list-group-item d-flex justify-content-between align-items-center">';
+    echo '<span>Aggiungi Indirizzi</span>';
+    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="Indirizzo" data-name="add">' . ICON_ADD . '</button>';
+    echo '</li>';
+
+    echo '        </ul>
+                </div>
+            </div>
+        </div>';
+}
+
+creaAccordion('Certificazioni', 'Certificazione', 'SELECT nomeCertificazione FROM certificazioniTecniche ORDER BY nomeCertificazione ASC', $conn);
+creaAccordion('Università', 'Universita', 'SELECT nomeUniversita FROM universita ORDER BY nomeUniversita ASC', $conn);
+creaAccordionLingue($conn);
+creaAccordionIndirizzi($conn);
 
 mysqli_close($conn);

@@ -6,7 +6,7 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 - **Area Aziende** (`home.html` → `php/viewStudents.php`): consultazione degli studenti con caricamento lazy dei dettagli, filtrabili per indirizzo scolastico, voto di diploma, lode, anno di uscita, stato universitario e ricerca per nome/cognome.
 - **Area Studenti** (`login.php`, `registration.html`, `modulo.php`, `php/privato.php`, `php/cambiaPassword.php`): registrazione con verifica via email (`@majorana.org`, token con scadenza 24 ore), compilazione e modifica del profilo/CV (dati anagrafici, diploma, competenze tecniche, certificazioni, lingue, esperienze lavorative/PCTO, percorso universitario) e cambio password.
-- **Area Admin** (`php/admin.php` + `php/aggiorna/`): gestione dinamica delle tabelle di supporto (certificazioni tecniche, università e lingue) e cambio password amministratore.
+- **Area Admin** (`php/admin.php` + `php/aggiorna/`): gestione dinamica delle tabelle di supporto (certificazioni tecniche, università, lingue con relative certificazioni linguistiche, indirizzi scolastici con relative competenze) e cambio password amministratore.
 
 ## Stack tecnologico
 
@@ -19,7 +19,7 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 - `/` — pagine principali (`index.html`, `home.html`, `login.php`, `registration.html`, `modulo.php`, `email.html`, `updateDati.html`).
 - `php/` — endpoint backend, sicurezza (`security.php`), aree riservate e gestione filtri (`accordation.php`, `viewStudents.php`, `viewInfoStudent.php`, `privato.php`, `admin.php`, `cambiaPassword.php`, `config.example.php`, ecc.).
-- `php/aggiorna/` — endpoint CRUD del pannello amministratore (`aggiornaCertificazioni.php`, `aggiornaUniversita.php`, `aggiornaLingue.php`, `aggiornaAccordation.php`).
+- `php/aggiorna/` — endpoint CRUD del pannello amministratore (`aggiornaCertificazioni.php`, `aggiornaUniversita.php`, `aggiornaLingue.php`, `aggiornaCertificazioniLingua.php`, `aggiornaIndirizzi.php`, `aggiornaCompetenze.php`, `aggiornaAccordation.php`).
 - `javascript/` — script condivisi (`cvFormCommon.js`), gestione form (`module.js`, `precomp.js`), validazione, filtri desktop/mobile e navigazione.
 - `images/` — immagini `.webp` usate dal sito.
 - `imagesPNG/` — sorgenti PNG delle immagini (`email.png` usata da `email.html`).

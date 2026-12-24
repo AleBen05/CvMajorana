@@ -124,6 +124,69 @@ $csrf = csrfToken();
     </div>
   </div>
 
+  <div class="modal fade" id="modificaModalCertificazioniLingua" tabindex="-1" aria-labelledby="modificaModalCertificazioniLinguaLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modificaModalCertificazioniLinguaLabel">Certificazione Linguistica</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-2">Lingua: <strong id="certLinguaParentLabel"></strong></p>
+          <input type="text" class="form-control" id="nomeCertificazioneLinguaInput" placeholder="Nome certificazione (es. IELTS, DELF)">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+          <button type="button" class="btn btn-primary" onclick="salvaModificheCertificazioneLingua()">Salva modifiche</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modificaModalIndirizzi" tabindex="-1" aria-labelledby="modificaModalIndirizziLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modificaModalIndirizziLabel">Modifica Indirizzo</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" class="form-control" id="nomeIndirizzoInput" placeholder="Nuovo indirizzo">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+          <button type="button" class="btn btn-primary" onclick="salvaModificheIndirizzo()">Salva modifiche</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modificaModalCompetenze" tabindex="-1" aria-labelledby="modificaModalCompetenzeLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modificaModalCompetenzeLabel">Competenza Tecnica</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-2">Indirizzo: <strong id="compIndirizzoParentLabel"></strong></p>
+          <div class="mb-3">
+            <label for="nomeCompetenzaInput" class="form-label">Codice / Nome competenza</label>
+            <input type="text" class="form-control" id="nomeCompetenzaInput" placeholder="es. c5">
+          </div>
+          <div>
+            <label for="descrizioneCompetenzaInput" class="form-label">Descrizione</label>
+            <textarea class="form-control" id="descrizioneCompetenzaInput" rows="4" placeholder="Descrizione della competenza"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+          <button type="button" class="btn btn-primary" onclick="salvaModificheCompetenza()">Salva modifiche</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
     <div id="liveToast" class="toast bg-success text-white" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="3000">
       <div class="toast-header">
@@ -171,9 +234,13 @@ $csrf = csrfToken();
     }
 
     var old;
+    var currentParent;
     var certificazioniModal = new bootstrap.Modal(document.getElementById('modificaModalCertificazioni'));
     var universitaModal = new bootstrap.Modal(document.getElementById('modificaModalUniversita'));
     var lingueModal = new bootstrap.Modal(document.getElementById('modificaModalLingue'));
+    var certificazioniLinguaModal = new bootstrap.Modal(document.getElementById('modificaModalCertificazioniLingua'));
+    var indirizziModal = new bootstrap.Modal(document.getElementById('modificaModalIndirizzi'));
+    var competenzeModal = new bootstrap.Modal(document.getElementById('modificaModalCompetenze'));
 
     document.addEventListener('DOMContentLoaded', function() {
       aggiornaAccordation();
@@ -187,6 +254,8 @@ $csrf = csrfToken();
       const action = btn.dataset.action;
       const entity = btn.dataset.entity;
       const name = btn.dataset.name;
+      const parent = btn.dataset.parent || '';
+      const desc = btn.dataset.desc || '';
 
       if (action === 'edit' || action === 'add') {
         const value = action === 'add' ? 'add' : name;
@@ -196,6 +265,12 @@ $csrf = csrfToken();
           apriModificaModalUniversita(value);
         } else if (entity === 'Lingua') {
           apriModificaModalLingua(value);
+        } else if (entity === 'CertificazioneLingua') {
+          apriModificaModalCertificazioneLingua(parent, value);
+        } else if (entity === 'Indirizzo') {
+          apriModificaModalIndirizzo(value);
+        } else if (entity === 'Competenza') {
+          apriModificaModalCompetenza(parent, value, action === 'add' ? '' : desc);
         }
       } else if (action === 'delete') {
         if (entity === 'Certificazione') {
@@ -204,6 +279,12 @@ $csrf = csrfToken();
           eliminaUniversita(name);
         } else if (entity === 'Lingua') {
           eliminaLingua(name);
+        } else if (entity === 'CertificazioneLingua') {
+          eliminaCertificazioneLingua(parent, name);
+        } else if (entity === 'Indirizzo') {
+          eliminaIndirizzo(name);
+        } else if (entity === 'Competenza') {
+          eliminaCompetenza(parent, name);
         }
       }
     });
@@ -227,6 +308,31 @@ $csrf = csrfToken();
       const input = document.getElementById('nomeLinguaInput');
       input.value = nomeLingua === 'add' ? '' : nomeLingua;
       lingueModal.show();
+    }
+
+    function apriModificaModalCertificazioneLingua(nomeLingua, nomeCertificazione) {
+      currentParent = nomeLingua;
+      old = nomeCertificazione;
+      document.getElementById('certLinguaParentLabel').textContent = nomeLingua;
+      const input = document.getElementById('nomeCertificazioneLinguaInput');
+      input.value = nomeCertificazione === 'add' ? '' : nomeCertificazione;
+      certificazioniLinguaModal.show();
+    }
+
+    function apriModificaModalIndirizzo(nomeIndirizzo) {
+      old = nomeIndirizzo;
+      const input = document.getElementById('nomeIndirizzoInput');
+      input.value = nomeIndirizzo === 'add' ? '' : nomeIndirizzo;
+      indirizziModal.show();
+    }
+
+    function apriModificaModalCompetenza(nomeIndirizzo, nomeCompetenza, descrizione) {
+      currentParent = nomeIndirizzo;
+      old = nomeCompetenza;
+      document.getElementById('compIndirizzoParentLabel').textContent = nomeIndirizzo;
+      document.getElementById('nomeCompetenzaInput').value = nomeCompetenza === 'add' ? '' : nomeCompetenza;
+      document.getElementById('descrizioneCompetenzaInput').value = descrizione || '';
+      competenzeModal.show();
     }
 
     function salvaModificheCertificazione() {
@@ -271,6 +377,55 @@ $csrf = csrfToken();
       lingueModal.hide();
     }
 
+    function salvaModificheCertificazioneLingua() {
+      const nomeCertificazione = document.getElementById('nomeCertificazioneLinguaInput').value;
+      adminPost('./aggiorna/aggiornaCertificazioniLingua.php', {
+        nomeLingua: currentParent,
+        nomeCertificazione: nomeCertificazione,
+        nomeCertificazioneOld: old
+      })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Modifica salvata con successo');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || 'Errore durante il salvataggio della certificazione linguistica.', true);
+        });
+      certificazioniLinguaModal.hide();
+    }
+
+    function salvaModificheIndirizzo() {
+      const nomeIndirizzo = document.getElementById('nomeIndirizzoInput').value;
+      adminPost('./aggiorna/aggiornaIndirizzi.php', { nomeIndirizzo: nomeIndirizzo, nomeIndirizzoOld: old })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Modifica salvata con successo');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || "Errore durante il salvataggio dell'indirizzo.", true);
+        });
+      indirizziModal.hide();
+    }
+
+    function salvaModificheCompetenza() {
+      const nomeCompetenza = document.getElementById('nomeCompetenzaInput').value;
+      const descrizioneCompetenza = document.getElementById('descrizioneCompetenzaInput').value;
+      adminPost('./aggiorna/aggiornaCompetenze.php', {
+        nomeIndirizzo: currentParent,
+        nomeCompetenza: nomeCompetenza,
+        nomeCompetenzaOld: old,
+        descrizioneCompetenza: descrizioneCompetenza
+      })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Modifica salvata con successo');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || 'Errore durante il salvataggio della competenza.', true);
+        });
+      competenzeModal.hide();
+    }
+
     function eliminaCertificazioni(nomeCertificazione) {
       adminPost('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: 'del' })
         .then(function(response) {
@@ -307,10 +462,68 @@ $csrf = csrfToken();
       lingueModal.hide();
     }
 
+    function eliminaCertificazioneLingua(nomeLingua, nomeCertificazione) {
+      adminPost('./aggiorna/aggiornaCertificazioniLingua.php', {
+        nomeLingua: nomeLingua,
+        nomeCertificazione: nomeCertificazione,
+        nomeCertificazioneOld: 'del'
+      })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Cancellazione avvenuta con successo.');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || "Errore durante l'eliminazione della certificazione linguistica.", true);
+        });
+    }
+
+    function eliminaIndirizzo(nomeIndirizzo) {
+      adminPost('./aggiorna/aggiornaIndirizzi.php', { nomeIndirizzo: nomeIndirizzo, nomeIndirizzoOld: 'del' })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Cancellazione avvenuta con successo.');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || "Errore durante l'eliminazione dell'indirizzo.", true);
+        });
+    }
+
+    function eliminaCompetenza(nomeIndirizzo, nomeCompetenza) {
+      adminPost('./aggiorna/aggiornaCompetenze.php', {
+        nomeIndirizzo: nomeIndirizzo,
+        nomeCompetenza: nomeCompetenza,
+        nomeCompetenzaOld: 'del'
+      })
+        .then(function(response) {
+          aggiornaAccordation();
+          mostraToast(response || 'Cancellazione avvenuta con successo.');
+        })
+        .catch(function(err) {
+          mostraToast(err.message || "Errore durante l'eliminazione della competenza.", true);
+        });
+    }
+
     function aggiornaAccordation() {
+      const accordionEl = document.querySelector('.accordion');
+      // Memorizza gli ID dei pannelli aperti per ripristinarli dopo il ricaricamento
+      const openIds = Array.from(accordionEl.querySelectorAll('.collapse.show'))
+        .map(function(el) { return el.id; })
+        .filter(Boolean);
+
       adminPost('./aggiorna/aggiornaAccordation.php')
         .then(function(html) {
-          document.querySelector('.accordion').innerHTML = html;
+          accordionEl.innerHTML = html;
+          openIds.forEach(function(id) {
+            const target = document.getElementById(id);
+            if (target) {
+              target.classList.add('show');
+              const toggleBtn = accordionEl.querySelector('[data-bs-target="#' + id + '"]');
+              if (toggleBtn) {
+                toggleBtn.classList.remove('collapsed');
+                toggleBtn.setAttribute('aria-expanded', 'true');
+              }
+            }
+          });
         })
         .catch(function(err) {
           console.error("Errore durante il caricamento dei dati dell'accordion:", err);
