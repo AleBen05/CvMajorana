@@ -399,8 +399,13 @@ mysqli_close($conn);
       deleteModal.show();
     });
 
-    function inviaRichiestaPromemoria(mode, email) {
-      const body = new URLSearchParams({ mode: mode, email: email });
+    function inviaRichiestaPromemoria(mode, payload) {
+      const body = new URLSearchParams({ mode: mode });
+      if (Array.isArray(payload)) {
+        body.set('emails', JSON.stringify(payload));
+      } else {
+        body.set('email', payload || '');
+      }
       return fetch('./aggiorna/inviaPromemoriaAdmin.php', {
         method: 'POST',
         headers: {
@@ -429,7 +434,7 @@ mysqli_close($conn);
 
       try {
         if (reqData.mode === 'all' || reqData.mode === 'update_all') {
-          const singleMode = reqData.mode === 'update_all' ? 'update_single' : 'single';
+          const batchMode = reqData.mode === 'update_all' ? 'update_batch' : 'batch';
           const selector = reqData.mode === 'update_all' ? '.remind-update-btn' : '.remind-student-btn';
           const targets = Array.from(tbody.querySelectorAll(selector)).map(function(btn) {
             return { email: btn.dataset.email, label: btn.dataset.label || btn.dataset.email };
@@ -440,35 +445,41 @@ mysqli_close($conn);
             return;
           }
 
+          const CHUNK_SIZE = 2;
+          const PAUSE_MS = 700;
           let sentCount = 0;
           let skippedCount = 0;
           const failedList = [];
 
-          // Invio sequenziale con pausa per rispettare il limite di raffica mail() di Altervista
-          for (let i = 0; i < targets.length; i++) {
+          // Invio a mini-lotti da 2 email con pausa breve per velocizzare evitando il limite di raffica
+          for (let i = 0; i < targets.length; i += CHUNK_SIZE) {
+            const chunk = targets.slice(i, i + CHUNK_SIZE);
+            const processed = Math.min(i + chunk.length, targets.length);
             if (remindDropdownBtn) {
-              remindDropdownBtn.textContent = 'Invio ' + (i + 1) + '/' + targets.length + '...';
+              remindDropdownBtn.textContent = 'Invio ' + processed + '/' + targets.length + '...';
             }
             try {
-              const result = await inviaRichiestaPromemoria(singleMode, targets[i].email);
-              if (result.ok && result.data && result.data.success) {
+              const result = await inviaRichiestaPromemoria(batchMode, chunk.map(function(t) { return t.email; }));
+              if (result.data) {
                 sentCount += Number(result.data.sent || 0);
                 skippedCount += Number(result.data.skipped || 0);
-                if ((result.data.failed || 0) > 0) {
-                  failedList.push(targets[i].label);
+                const details = Array.isArray(result.data.failedDetails) ? result.data.failedDetails : [];
+                if (details.length > 0) {
+                  details.forEach(function(d) {
+                    failedList.push((d.email || 'sconosciuto') + (d.error ? ' (' + d.error + ')' : ''));
+                  });
+                } else if (!result.ok || !result.data.success || (result.data.failed || 0) > 0) {
+                  chunk.forEach(function(t) { failedList.push(t.label); });
                 }
               } else {
-                const detail = (result.data && result.data.failedDetails && result.data.failedDetails[0] && result.data.failedDetails[0].error)
-                  ? ' (' + result.data.failedDetails[0].error + ')'
-                  : '';
-                failedList.push(targets[i].label + detail);
+                chunk.forEach(function(t) { failedList.push(t.label); });
               }
             } catch (e) {
-              failedList.push(targets[i].label);
+              chunk.forEach(function(t) { failedList.push(t.label); });
             }
 
-            if (i < targets.length - 1) {
-              await new Promise(function(resolve) { setTimeout(resolve, 1600); });
+            if (i + CHUNK_SIZE < targets.length) {
+              await new Promise(function(resolve) { setTimeout(resolve, PAUSE_MS); });
             }
           }
 

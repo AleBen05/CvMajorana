@@ -24,8 +24,9 @@ requireValidCsrf(true);
 
 $mode = (string)($_POST['mode'] ?? 'single');
 $targetEmail = trim((string)($_POST['email'] ?? ''));
+$rawBatchEmails = $_POST['emails'] ?? [];
 
-if (!in_array($mode, ['single', 'all', 'update_single', 'update_all'], true)) {
+if (!in_array($mode, ['single', 'batch', 'all', 'update_single', 'update_batch', 'update_all'], true)) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Modalità non valida.']);
     exit;
@@ -35,6 +36,28 @@ if (in_array($mode, ['single', 'update_single'], true) && ($targetEmail === '' |
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Account studente non valido.']);
     exit;
+}
+
+$batchEmails = [];
+if (in_array($mode, ['batch', 'update_batch'], true)) {
+    if (is_string($rawBatchEmails)) {
+        $decoded = json_decode($rawBatchEmails, true);
+        $rawBatchEmails = is_array($decoded) ? $decoded : [];
+    }
+    if (is_array($rawBatchEmails)) {
+        foreach ($rawBatchEmails as $item) {
+            $em = trim((string)$item);
+            if ($em !== '' && strtolower($em) !== 'admin') {
+                $batchEmails[] = $em;
+            }
+        }
+    }
+    $batchEmails = array_values(array_unique($batchEmails));
+    if (count($batchEmails) === 0 || count($batchEmails) > 10) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Elenco studenti del lotto non valido.']);
+        exit;
+    }
 }
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
@@ -77,6 +100,25 @@ if (in_array($mode, ['single', 'update_single'], true)) {
         exit;
     }
     $stmt->bind_param('s', $targetEmail);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    $rows = $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
+    $stmt->close();
+} elseif (in_array($mode, ['batch', 'update_batch'], true)) {
+    $placeholders = implode(', ', array_fill(0, count($batchEmails), '?'));
+    $stmt = $conn->prepare(
+        "SELECT email, emailPersonale, emailToken, nome, cognome, password
+         FROM studenti
+         WHERE email IN ({$placeholders}) AND email <> 'admin'"
+    );
+    if (!$stmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Errore interno del server.']);
+        exit;
+    }
+    $types = str_repeat('s', count($batchEmails));
+    $stmt->bind_param($types, ...$batchEmails);
     $stmt->execute();
     $res = $stmt->get_result();
     $rows = $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
@@ -135,7 +177,7 @@ if (count($rows) === 0) {
     exit;
 }
 
-$isUpdateMode = in_array($mode, ['update_single', 'update_all'], true);
+$isUpdateMode = in_array($mode, ['update_single', 'update_batch', 'update_all'], true);
 $updateStmt = null;
 if (!$isUpdateMode) {
     $updateStmt = $conn->prepare(
@@ -161,10 +203,12 @@ if ($totalRows > 1 && function_exists('set_time_limit')) {
     @set_time_limit(max(60, $totalRows * 3));
 }
 
+$isFullBulkMode = in_array($mode, ['all', 'update_all'], true);
+
 foreach ($rows as $index => $row) {
-    // Pausa tra invii consecutivi in modalità batch per evitare limiti di raffica SMTP/mail()
+    // Micro-pausa tra invii nello stesso mini-lotto (250ms), o pausa più ampia nel fallback batch completo
     if ($index > 0 && $totalRows > 1) {
-        usleep(1500000);
+        usleep($isFullBulkMode ? 1500000 : 250000);
     }
 
     $emailScol = (string)$row['email'];
