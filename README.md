@@ -21,26 +21,109 @@ Progetto scolastico **5@ Solutions** dell'[IIS Ettore Majorana](https://www.etto
 
 ```text
 CvMajorana/
-├── index.html              # Pagina iniziale (Aziende / Studenti)
-├── home.php                # Elenco indirizzi
-├── login.php               # Accesso studenti e admin
-├── registration.html       # Richiesta di registrazione
-├── modulo.php              # Compilazione del CV (primo accesso)
-├── recuperaPassword.php    # Recupero password
-├── resetPassword.php       # Nuova password
-├── php/
-│   ├── viewStudents.php    # Elenco studenti con filtri (area aziende)
-│   ├── privato.php         # Area personale studente
-│   ├── admin.php           # Pannello admin
-│   ├── aggiorna/           # Operazioni del pannello admin
-│   ├── security.php        # Sicurezza e funzioni condivise
-│   └── config.example.php  # Configurazione di esempio
-├── javascript/             # Script delle pagine
-├── bootstrap/              # Bootstrap (già incluso)
-├── images/                 # Immagini del sito
+├── .editorconfig
+├── .gitattributes
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
+├── .gitignore
+├── .htaccess
+├── LICENSE
+├── README.md
+├── email.html
+├── home.php
+├── index.html
+├── login.php
+├── modulo.php
+├── recuperaPassword.php
+├── registration.html
+├── resetPassword.php
+├── updateDati.html
+├── bootstrap/
+│   ├── css/
+│   │   └── bootstrap.min.css
+│   └── js/
+│       └── bootstrap.bundle.min.js
 ├── database/
-│   └── schema.sql          # Struttura del database e liste di base
-└── .github/workflows/      # Pubblicazione automatica su Altervista
+│   └── schema.sql
+├── images/
+│   ├── IndirizzoElettronica.webp
+│   ├── aziende.webp
+│   ├── check.webp
+│   ├── email.webp
+│   ├── iconaFiltri.webp
+│   ├── indirizzoInformatica.webp
+│   ├── indirizzoInformatico.webp
+│   ├── indirizzoLiceo.webp
+│   ├── indirizzoLogistica.webp
+│   ├── indirizzoProfessionale.webp
+│   ├── indirizzoTuristico.webp
+│   └── logoMajorana.webp
+├── imagesPNG/
+│   ├── IndirizzoElettronica.png
+│   ├── check.png
+│   ├── email.png
+│   ├── iconaFiltri.png
+│   ├── indirizzoInformatica.png
+│   ├── indirizzoInformatico.png
+│   ├── indirizzoLiceo.png
+│   ├── indirizzoLogistica.png
+│   ├── indirizzoProfessionale.png
+│   ├── indirizzoTuristico.png
+│   └── logoMajorana.png
+├── imagesUpscaled/
+│   ├── IndirizzoElettronica.png
+│   ├── iconaFiltri.png
+│   ├── indirizzoInformatica.png
+│   ├── indirizzoInformatico.png
+│   ├── indirizzoLiceo.png
+│   ├── indirizzoLogistica.png
+│   ├── indirizzoProfessionale.png
+│   ├── indirizzoTuristico.png
+│   ├── logoMajorana.png
+│   └── logoMajorana1.png
+├── javascript/
+│   ├── cvFormCommon.js
+│   ├── filtri.js
+│   ├── formsValidation.js
+│   ├── linkNavBar.js
+│   ├── modificaFormsValidation.js
+│   ├── module.js
+│   └── precomp.js
+└── php/
+    ├── accordation.php
+    ├── admin.php
+    ├── adminStudenteForm.php
+    ├── adminStudenti.php
+    ├── aggiorna/
+    │   ├── aggiornaAccordation.php
+    │   ├── aggiornaCertificazioni.php
+    │   ├── aggiornaCertificazioniLingua.php
+    │   ├── aggiornaCompetenze.php
+    │   ├── aggiornaIndirizzi.php
+    │   ├── aggiornaLingue.php
+    │   ├── aggiornaUniversita.php
+    │   ├── eliminaStudenteAdmin.php
+    │   └── salvaStudenteAdmin.php
+    ├── cambiaPassword.php
+    ├── checkMail.php
+    ├── config.example.php
+    ├── eliminaAccount.php
+    ├── eseguiResetPassword.php
+    ├── getCertificazioniPerLingua.php
+    ├── getCompetenze.php
+    ├── getCompetenzeModifica.php
+    ├── login.php
+    ├── logout.php
+    ├── modificaModulo.php
+    ├── privato.php
+    ├── registration.php
+    ├── richiediResetPassword.php
+    ├── salvaModulo.php
+    ├── salvaNuovaPassword.php
+    ├── security.php
+    ├── viewInfoStudent.php
+    └── viewStudents.php
 ```
 
 ## Autori e crediti
