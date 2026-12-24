@@ -4,20 +4,20 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 ## Funzionalità principali
 
-- **Area Aziende** (`home.html` → `php/viewStudents.php`): consultazione degli studenti con caricamento lazy dei dettagli, filtrabili per indirizzo scolastico, voto di diploma, lode, anno di uscita, stato universitario e ricerca per nome/cognome.
-- **Area Studenti** (`login.php`, `registration.html`, `modulo.php`, `php/privato.php`, `php/cambiaPassword.php`): registrazione con verifica via email (`@majorana.org`, token con scadenza 24 ore), compilazione e modifica del profilo/CV (dati anagrafici, diploma, competenze tecniche, certificazioni, lingue, esperienze lavorative/PCTO, percorso universitario) e cambio password.
-- **Area Admin** (`php/admin.php` + `php/aggiorna/`): gestione dinamica delle tabelle di supporto (certificazioni tecniche, università, lingue con relative certificazioni linguistiche, indirizzi scolastici con relative competenze) e cambio password amministratore.
+- **Area Aziende** (`home.html` → `php/viewStudents.php`): consultazione degli studenti con caricamento lazy dei dettagli, filtrabili per indirizzo scolastico, voto di diploma, lode, anno di uscita, stato universitario, ricerca per nome/cognome, ordinamento e raggruppamento per anno.
+- **Area Studenti** (`login.php`, `recuperaPassword.php`, `resetPassword.php`, `registration.html`, `modulo.php`, `php/privato.php`, `php/cambiaPassword.php`): registrazione con verifica via email (`@majorana.org`, token con scadenza 24 ore) e consenso alla pubblicazione del CV, compilazione e modifica del profilo/CV, cambio password e recupero password via email (token con scadenza 1 ora).
+- **Area Admin** (`php/admin.php` + `php/aggiorna/`): gestione dinamica delle tabelle di supporto (certificazioni tecniche, università, lingue con relative certificazioni linguistiche, indirizzi scolastici con relative competenze) con conferma eliminazione, invio da tastiera nelle modali e cambio password amministratore.
 
 ## Stack tecnologico
 
 - **Frontend:** HTML5, CSS3, Bootstrap 5.3.3 (`bootstrap/`), JavaScript vanilla (`fetch()` / `XMLHttpRequest`)
-- **Backend:** PHP 8.2 (`mysqli` con prepared statements, CSRF, `password_hash()`, header HTTP di sicurezza)
+- **Backend:** PHP 8.4 (`mysqli` con prepared statements, CSRF, `password_hash()`, rate limiting su DB, header HTTP di sicurezza, `.htaccess`)
 - **Database:** MySQL / MariaDB (`my_cvmajorana`)
 - **Hosting target:** Altervista (`cvmajorana.altervista.org`)
 
 ## Struttura della cartella
 
-- `/` — pagine principali (`index.html`, `home.html`, `login.php`, `registration.html`, `modulo.php`, `email.html`, `updateDati.html`).
+- `/` — pagine principali (`index.html`, `home.html`, `login.php`, `recuperaPassword.php`, `resetPassword.php`, `registration.html`, `modulo.php`, `email.html`, `updateDati.html`, `.htaccess`).
 - `php/` — endpoint backend, sicurezza (`security.php`), aree riservate e gestione filtri (`accordation.php`, `viewStudents.php`, `viewInfoStudent.php`, `privato.php`, `admin.php`, `cambiaPassword.php`, `config.example.php`, ecc.).
 - `php/aggiorna/` — endpoint CRUD del pannello amministratore (`aggiornaCertificazioni.php`, `aggiornaUniversita.php`, `aggiornaLingue.php`, `aggiornaCertificazioniLingua.php`, `aggiornaIndirizzi.php`, `aggiornaCompetenze.php`, `aggiornaAccordation.php`).
 - `javascript/` — script condivisi (`cvFormCommon.js`), gestione form (`module.js`, `precomp.js`), validazione, filtri desktop/mobile e navigazione.
@@ -29,7 +29,7 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 ## Avvio in locale
 
-1. Copiare la cartella nella root di un server locale con PHP 8.2 e MySQL (es. XAMPP / Laragon / WAMP).
+1. Copiare la cartella nella root di un server locale con PHP 8.2+ / 8.4 e MySQL (es. XAMPP / Laragon / WAMP).
 2. Creare il database `my_cvmajorana` e importare `database/schema.sql`.
 3. Copiare `php/config.example.php` in `php/config.php` e configurare le credenziali di connessione (`$dbhost`, `$dbuser`, `$dbpwd`, `$dbname`).
 4. Aprire il progetto dal browser (es. `http://localhost/CvMajorana/index.html`).

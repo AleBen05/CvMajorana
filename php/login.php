@@ -39,6 +39,20 @@ if (!$conn) {
     exit;
 }
 
+$clientIp = getClientIp();
+$ipEmailKey = $clientIp . '|' . strtolower($email);
+
+// Rate limiting: max 10 tentativi per IP o 5 per coppia IP+email ogni 5 minuti
+if (
+    isRateLimited($conn, 'login_ip', $clientIp, 10, 300)
+    || isRateLimited($conn, 'login', $ipEmailKey, 5, 300)
+) {
+    mysqli_close($conn);
+    http_response_code(429);
+    echo json_encode(['success' => false, 'message' => 'Troppi tentativi di accesso. Riprova tra qualche minuto.']);
+    exit;
+}
+
 $stmt = $conn->prepare('SELECT email, password FROM studenti WHERE email = ? OR emailPersonale = ? LIMIT 1');
 if (!$stmt) {
     mysqli_close($conn);
@@ -54,6 +68,7 @@ $row = $result ? $result->fetch_assoc() : null;
 $stmt->close();
 
 if ($row && verifyPasswordWithLegacyUpgrade($conn, $row['email'], $password, $row['password'])) {
+    clearRateLimitAttempts($conn, 'login', $ipEmailKey);
     session_regenerate_id(true);
     $_SESSION['user'] = $row['email'];
     mysqli_close($conn);
@@ -64,6 +79,8 @@ if ($row && verifyPasswordWithLegacyUpgrade($conn, $row['email'], $password, $ro
     exit;
 }
 
+recordRateLimitAttempt($conn, 'login_ip', $clientIp);
+recordRateLimitAttempt($conn, 'login', $ipEmailKey);
 mysqli_close($conn);
 echo json_encode(['success' => false, 'message' => 'Credenziali non corrette.']);
 exit;

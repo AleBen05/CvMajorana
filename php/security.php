@@ -97,20 +97,192 @@ function verifyCsrfToken(?string $token = null): bool
 /**
  * Termina la richiesta con 403 se il token CSRF non è valido.
  */
-function requireValidCsrf(bool $asJson = false): void
+function requireValidCsrf(bool $asJson = false, string $assetPrefix = '..'): void
 {
     if (verifyCsrfToken()) {
         return;
     }
 
-    http_response_code(403);
     if ($asJson) {
+        http_response_code(403);
         header('Content-Type: application/json; charset=UTF-8');
         echo json_encode(['success' => false, 'message' => 'Token di sicurezza non valido. Ricarica la pagina e riprova.']);
-    } else {
-        echo 'Richiesta non valida (token CSRF mancante o scaduto). Ricarica la pagina e riprova.';
+        exit;
     }
+
+    renderErrorPage(
+        403,
+        'Richiesta non valida',
+        'Token di sicurezza mancante o scaduto. Ricarica la pagina e riprova.',
+        $assetPrefix . '/index.html',
+        'Torna alla home',
+        $assetPrefix
+    );
+}
+
+/**
+ * Renderizza una pagina HTML di errore coerente con Bootstrap e termina lo script.
+ */
+function renderErrorPage(
+    int $statusCode,
+    string $title,
+    string $message,
+    string $backHref = '../index.html',
+    string $backLabel = 'Torna alla home',
+    string $assetPrefix = '..'
+): never {
+    http_response_code($statusCode);
+    if (PHP_SAPI !== 'cli' && !headers_sent()) {
+        header('Content-Type: text/html; charset=UTF-8');
+    }
+
+    $prefix = rtrim($assetPrefix, '/');
+    $alertClass = $statusCode >= 500 ? 'alert-danger' : 'alert-warning';
+    $titleEsc = e($title);
+    $messageEsc = e($message);
+    $backHrefEsc = e($backHref);
+    $backLabelEsc = e($backLabel);
+    $homeHrefEsc = e($prefix . '/index.html');
+
+    echo <<<HTML
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="{$prefix}/images/logoMajorana.webp" type="image/webp">
+  <title>CVMajorana - {$titleEsc}</title>
+  <link href="{$prefix}/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-width: 310px;
+    }
+    .custom-col {
+      flex: 0 0 auto;
+      width: 612px;
+      max-width: 100%;
+    }
+    .custom-side {
+      flex-grow: 1;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar bg-body-tertiary">
+    <div class="container">
+      <div class="navbar-brand">
+        <img src="{$prefix}/images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
+        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="d-none d-sm-inline"> - </span>
+        <span id="home" style="cursor: pointer;">CVMajorana</span>
+      </div>
+      <a class="btn btn-primary" href="{$homeHrefEsc}">Home</a>
+    </div>
+  </nav>
+  <div class="container">
+    <div class="row">
+      <div class="col custom-side"></div>
+      <div class="col custom-col mt-5">
+        <div class="d-flex justify-content-center mb-3">
+          <img src="{$prefix}/images/logoMajorana.webp" alt="Logo Majorana" style="width: 5rem;">
+        </div>
+        <div class="card border-2 shadow-sm">
+          <div class="card-body p-4 text-center">
+            <h1 class="h3 mb-3">{$titleEsc}</h1>
+            <div class="alert {$alertClass} mb-4" role="alert">
+              {$messageEsc}
+            </div>
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+              <a class="btn btn-primary" href="{$backHrefEsc}">{$backLabelEsc}</a>
+              <a class="btn btn-outline-secondary" href="{$homeHrefEsc}">Home</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col custom-side"></div>
+    </div>
+  </div>
+  <script src="{$prefix}/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="{$prefix}/javascript/linkNavBar.js"></script>
+</body>
+
+</html>
+HTML;
     exit;
+}
+
+/**
+ * Restituisce l'indirizzo IP del client (troncato a 45 caratteri per IPv4/IPv6).
+ */
+function getClientIp(): string
+{
+    $ip = trim((string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    if ($ip === '') {
+        return 'unknown';
+    }
+    return substr($ip, 0, 45);
+}
+
+/**
+ * Verifica se l'azione/chiave ha raggiunto il limite massimo di tentativi nella finestra temporale.
+ * Fail-open se la tabella rate_limits non è ancora presente sul database.
+ */
+function isRateLimited(mysqli $conn, string $action, string $key, int $maxAttempts, int $windowSeconds): bool
+{
+    $stmt = $conn->prepare(
+        'SELECT COUNT(*) AS attempts
+         FROM rate_limits
+         WHERE action = ?
+           AND rateKey = ?
+           AND attemptedAt >= DATE_SUB(NOW(), INTERVAL ? SECOND)'
+    );
+    if (!$stmt) {
+        return false;
+    }
+
+    $normalizedKey = substr(strtolower(trim($key)), 0, 255);
+    $stmt->bind_param('ssi', $action, $normalizedKey, $windowSeconds);
+    if (!$stmt->execute()) {
+        $stmt->close();
+        return false;
+    }
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    return ((int)($row['attempts'] ?? 0)) >= $maxAttempts;
+}
+
+/**
+ * Registra un tentativo per il rate limiting e pulisce le righe più vecchie di 2 ore.
+ */
+function recordRateLimitAttempt(mysqli $conn, string $action, string $key): void
+{
+    $normalizedKey = substr(strtolower(trim($key)), 0, 255);
+    $stmt = $conn->prepare('INSERT INTO rate_limits (action, rateKey, attemptedAt) VALUES (?, ?, NOW())');
+    if ($stmt) {
+        $stmt->bind_param('ss', $action, $normalizedKey);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    // Pulizia periodica delle righe scadute
+    @$conn->query('DELETE FROM rate_limits WHERE attemptedAt < DATE_SUB(NOW(), INTERVAL 2 HOUR)');
+}
+
+/**
+ * Azzera i tentativi registrati per una specifica azione/chiave (es. dopo login riuscito).
+ */
+function clearRateLimitAttempts(mysqli $conn, string $action, string $key): void
+{
+    $normalizedKey = substr(strtolower(trim($key)), 0, 255);
+    $stmt = $conn->prepare('DELETE FROM rate_limits WHERE action = ? AND rateKey = ?');
+    if ($stmt) {
+        $stmt->bind_param('ss', $action, $normalizedKey);
+        $stmt->execute();
+        $stmt->close();
+    }
 }
 
 /**

@@ -60,6 +60,16 @@ $email = $row['email'];
     body {
       min-width: 365px;
     }
+
+    .custom-col {
+      flex: 0 0 auto;
+      width: 1400px;
+      max-width: 100%;
+    }
+
+    .custom-side {
+      flex-grow: 1;
+    }
   </style>
 </head>
 
@@ -77,18 +87,6 @@ $email = $row['email'];
     </div>
   </nav>
   <div class="container">
-
-    <style>
-      .custom-col {
-        flex: 0 0 auto;
-        width: 1400px;
-        max-width: 100%;
-      }
-
-      .custom-side {
-        flex-grow: 1;
-      }
-    </style>
 
 
     <div class="row">
@@ -530,6 +528,31 @@ $email = $row['email'];
           </div>
         </div>
 
+
+        <hr width="100%" size="7" color="#228B22">
+
+        <div class="row">
+          <div class="col">
+            <div class="border rounded p-3 bg-light">
+              <h6 class="fw-bold mb-2">Informativa e consenso alla pubblicazione del CV</h6>
+              <p class="small text-muted mb-2">
+                I dati inseriti in questo modulo (dati anagrafici, recapiti, percorso scolastico, competenze,
+                certificazioni, lingue, esperienze lavorative/PCTO e percorso universitario) saranno pubblicati
+                nell'area di consultazione di CVMajorana, accessibile alle aziende e ai visitatori del sito.
+                Potrai modificare i tuoi dati in qualsiasi momento dalla tua area personale.
+              </p>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="1" id="consensoPrivacy" name="consensoPrivacy" required>
+                <label class="form-check-label" for="consensoPrivacy">
+                  Ho letto l'informativa e acconsento alla pubblicazione del mio CV su CVMajorana.
+                </label>
+                <div class="invalid-feedback">
+                  È necessario accettare il consenso per completare la registrazione.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div class="py-3"></div>
         <div class="text-end">

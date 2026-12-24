@@ -24,6 +24,14 @@ $csrf = csrfToken();
     body {
       min-width: 365px;
     }
+    .custom-col {
+      flex: 0 0 auto;
+      width: 1400px;
+      max-width: 100%;
+    }
+    .custom-side {
+      flex-grow: 1;
+    }
   </style>
 </head>
 <body>
@@ -43,16 +51,6 @@ $csrf = csrfToken();
     </div>
   </nav>
   <div class="container">
-    <style>
-      .custom-col {
-        flex: 0 0 auto;
-        width: 1400px;
-        max-width: 100%;
-      }
-      .custom-side {
-        flex-grow: 1;
-      }
-    </style>
     <div class="row">
       <div class="col custom-side"></div>
       <div class="col custom-col">
@@ -72,7 +70,7 @@ $csrf = csrfToken();
 
   <div class="modal fade" id="modificaModalCertificazioni" tabindex="-1" aria-labelledby="modificaModalCertificazioniLabel" aria-hidden="true">
     <div class="modal-dialog">
-      <div class="modal-content">
+      <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheCertificazione();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalCertificazioniLabel">Modifica Certificazione</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -82,15 +80,15 @@ $csrf = csrfToken();
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
-          <button type="button" class="btn btn-primary" onclick="salvaModificheCertificazione()">Salva modifiche</button>
+          <button type="submit" class="btn btn-primary">Salva modifiche</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
   <div class="modal fade" id="modificaModalUniversita" tabindex="-1" aria-labelledby="modificaModalUniversitaLabel" aria-hidden="true">
     <div class="modal-dialog">
-      <div class="modal-content">
+      <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheUniversita();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalUniversitaLabel">Modifica Università</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -100,15 +98,15 @@ $csrf = csrfToken();
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
-          <button type="button" class="btn btn-primary" onclick="salvaModificheUniversita()">Salva modifiche</button>
+          <button type="submit" class="btn btn-primary">Salva modifiche</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
   <div class="modal fade" id="modificaModalLingue" tabindex="-1" aria-labelledby="modificaModalLingueLabel" aria-hidden="true">
     <div class="modal-dialog">
-      <div class="modal-content">
+      <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheLingua();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalLingueLabel">Modifica Lingua</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -118,15 +116,15 @@ $csrf = csrfToken();
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
-          <button type="button" class="btn btn-primary" onclick="salvaModificheLingua()">Salva modifiche</button>
+          <button type="submit" class="btn btn-primary">Salva modifiche</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
   <div class="modal fade" id="modificaModalCertificazioniLingua" tabindex="-1" aria-labelledby="modificaModalCertificazioniLinguaLabel" aria-hidden="true">
     <div class="modal-dialog">
-      <div class="modal-content">
+      <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheCertificazioneLingua();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalCertificazioniLinguaLabel">Certificazione Linguistica</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -137,15 +135,15 @@ $csrf = csrfToken();
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
-          <button type="button" class="btn btn-primary" onclick="salvaModificheCertificazioneLingua()">Salva modifiche</button>
+          <button type="submit" class="btn btn-primary">Salva modifiche</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
   <div class="modal fade" id="modificaModalIndirizzi" tabindex="-1" aria-labelledby="modificaModalIndirizziLabel" aria-hidden="true">
     <div class="modal-dialog">
-      <div class="modal-content">
+      <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheIndirizzo();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalIndirizziLabel">Modifica Indirizzo</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -155,15 +153,15 @@ $csrf = csrfToken();
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
-          <button type="button" class="btn btn-primary" onclick="salvaModificheIndirizzo()">Salva modifiche</button>
+          <button type="submit" class="btn btn-primary">Salva modifiche</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
   <div class="modal fade" id="modificaModalCompetenze" tabindex="-1" aria-labelledby="modificaModalCompetenzeLabel" aria-hidden="true">
     <div class="modal-dialog">
-      <div class="modal-content">
+      <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheCompetenza();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalCompetenzeLabel">Competenza Tecnica</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -181,7 +179,25 @@ $csrf = csrfToken();
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
-          <button type="button" class="btn btn-primary" onclick="salvaModificheCompetenza()">Salva modifiche</button>
+          <button type="submit" class="btn btn-primary">Salva modifiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confermaEliminaModal" tabindex="-1" aria-labelledby="confermaEliminaModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="confermaEliminaModalLabel">Conferma eliminazione</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0" id="confermaEliminaMessaggio">Sei sicuro di voler eliminare questa voce?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+          <button type="button" class="btn btn-danger" id="confermaEliminaBtn">Elimina</button>
         </div>
       </div>
     </div>
@@ -235,12 +251,51 @@ $csrf = csrfToken();
 
     var old;
     var currentParent;
+    var pendingDeleteAction = null;
     var certificazioniModal = new bootstrap.Modal(document.getElementById('modificaModalCertificazioni'));
     var universitaModal = new bootstrap.Modal(document.getElementById('modificaModalUniversita'));
     var lingueModal = new bootstrap.Modal(document.getElementById('modificaModalLingue'));
     var certificazioniLinguaModal = new bootstrap.Modal(document.getElementById('modificaModalCertificazioniLingua'));
     var indirizziModal = new bootstrap.Modal(document.getElementById('modificaModalIndirizzi'));
     var competenzeModal = new bootstrap.Modal(document.getElementById('modificaModalCompetenze'));
+    var confermaEliminaModal = new bootstrap.Modal(document.getElementById('confermaEliminaModal'));
+
+    // Porta il focus automaticamente sul campo principale all'apertura di ciascuna modale
+    [
+      ['modificaModalCertificazioni', 'nomeCertificazioneInput'],
+      ['modificaModalUniversita', 'nomeUniversitaInput'],
+      ['modificaModalLingue', 'nomeLinguaInput'],
+      ['modificaModalCertificazioniLingua', 'nomeCertificazioneLinguaInput'],
+      ['modificaModalIndirizzi', 'nomeIndirizzoInput'],
+      ['modificaModalCompetenze', 'nomeCompetenzaInput']
+    ].forEach(function(pair) {
+      const modalEl = document.getElementById(pair[0]);
+      const inputEl = document.getElementById(pair[1]);
+      modalEl.addEventListener('shown.bs.modal', function() {
+        inputEl.focus();
+        inputEl.select();
+      });
+    });
+
+    // Conferma eliminazione dalla modale Bootstrap
+    document.getElementById('confermaEliminaBtn').addEventListener('click', function() {
+      const actionToRun = pendingDeleteAction;
+      pendingDeleteAction = null;
+      confermaEliminaModal.hide();
+      if (typeof actionToRun === 'function') {
+        actionToRun();
+      }
+    });
+
+    document.getElementById('confermaEliminaModal').addEventListener('hidden.bs.modal', function() {
+      pendingDeleteAction = null;
+    });
+
+    function chiediConfermaElimina(messaggio, onConfirm) {
+      document.getElementById('confermaEliminaMessaggio').textContent = messaggio;
+      pendingDeleteAction = onConfirm;
+      confermaEliminaModal.show();
+    }
 
     document.addEventListener('DOMContentLoaded', function() {
       aggiornaAccordation();
@@ -274,17 +329,29 @@ $csrf = csrfToken();
         }
       } else if (action === 'delete') {
         if (entity === 'Certificazione') {
-          eliminaCertificazioni(name);
+          chiediConfermaElimina('Sei sicuro di voler eliminare la certificazione "' + name + '"?', function() {
+            eliminaCertificazioni(name);
+          });
         } else if (entity === 'Universita') {
-          eliminaUniversita(name);
+          chiediConfermaElimina('Sei sicuro di voler eliminare l\'università "' + name + '"?', function() {
+            eliminaUniversita(name);
+          });
         } else if (entity === 'Lingua') {
-          eliminaLingua(name);
+          chiediConfermaElimina('Sei sicuro di voler eliminare la lingua "' + name + '"?', function() {
+            eliminaLingua(name);
+          });
         } else if (entity === 'CertificazioneLingua') {
-          eliminaCertificazioneLingua(parent, name);
+          chiediConfermaElimina('Sei sicuro di voler eliminare la certificazione "' + name + '" della lingua "' + parent + '"?', function() {
+            eliminaCertificazioneLingua(parent, name);
+          });
         } else if (entity === 'Indirizzo') {
-          eliminaIndirizzo(name);
+          chiediConfermaElimina('Sei sicuro di voler eliminare l\'indirizzo "' + name + '"?', function() {
+            eliminaIndirizzo(name);
+          });
         } else if (entity === 'Competenza') {
-          eliminaCompetenza(parent, name);
+          chiediConfermaElimina('Sei sicuro di voler eliminare la competenza "' + name + '" dell\'indirizzo "' + parent + '"?', function() {
+            eliminaCompetenza(parent, name);
+          });
         }
       }
     });

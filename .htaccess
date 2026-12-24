@@ -1,0 +1,26 @@
+# # av:Toolbar
+SetEnv AV_TOOLBAR 0
+
+# # av:php5-engine
+AddHandler av-php84 .php
+
+# Disabilita la visualizzazione dell'elenco delle cartelle
+Options -Indexes
+
+# Blocca l'accesso diretto a file sensibili, backup, SQL e file nascosti
+<FilesMatch "(^\.|^config(\.example)?\.php$|^Bug\.txt$|\.(sql|bak|log|ini|sh|env)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Header HTTP di sicurezza anche per file statici (.html, .js, immagini)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

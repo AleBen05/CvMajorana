@@ -14,6 +14,10 @@ const statusLaureaTriennaleM = document.getElementById('statusLaureaTriennaleM')
 const statusLaureaMagistraleM = document.getElementById('statusLaureaMagistraleM');
 const statusLaureaInCorsoM = document.getElementById('statusLaureaInCorsoM');
 const statusLaureaNessunaM = document.getElementById('statusLaureaNessunaM');
+const ordinaPer = document.getElementById('ordinaPer');
+const ordinaPerM = document.getElementById('ordinaPerM');
+const raggruppaPer = document.getElementById('raggruppaPer');
+const raggruppaPerM = document.getElementById('raggruppaPerM');
 const azzera = document.getElementById('azzera');
 const azzeraM = document.getElementById('azzeraM');
 
@@ -84,6 +88,26 @@ statusLaureaMagistraleM.addEventListener('input', sincronizzaStatusLaureaMobileT
 statusLaureaInCorsoM.addEventListener('input', sincronizzaStatusLaureaMobileToDesktop);
 statusLaureaNessunaM.addEventListener('input', sincronizzaStatusLaureaMobileToDesktop);
 
+// Sincronizzazione dell'ordinamento desktop con l'ordinamento mobile
+if (ordinaPer && ordinaPerM) {
+  ordinaPer.addEventListener('change', function() {
+    ordinaPerM.value = ordinaPer.value;
+  });
+  ordinaPerM.addEventListener('change', function() {
+    ordinaPer.value = ordinaPerM.value;
+  });
+}
+
+// Sincronizzazione del raggruppamento desktop con il raggruppamento mobile
+if (raggruppaPer && raggruppaPerM) {
+  raggruppaPer.addEventListener('change', function() {
+    raggruppaPerM.value = raggruppaPer.value;
+  });
+  raggruppaPerM.addEventListener('change', function() {
+    raggruppaPer.value = raggruppaPerM.value;
+  });
+}
+
 
 // Funzione per resettare i filtri
 function resetFiltri() {
@@ -107,6 +131,10 @@ function resetFiltri() {
   statusLaureaMagistraleM.checked = true;
   statusLaureaInCorsoM.checked = true;
   statusLaureaNessunaM.checked = true;
+  if (ordinaPer) ordinaPer.value = 'cognome_asc';
+  if (ordinaPerM) ordinaPerM.value = 'cognome_asc';
+  if (raggruppaPer) raggruppaPer.value = 'nessuno';
+  if (raggruppaPerM) raggruppaPerM.value = 'nessuno';
 
   inviaRichiesta();
 }

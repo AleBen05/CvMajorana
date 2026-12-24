@@ -64,6 +64,16 @@
     body {
       min-width: 365px;
     }
+
+    .custom-col {
+      flex: 0 0 auto;
+      width: 1400px;
+      max-width: 100%;
+    }
+
+    .custom-side {
+      flex-grow: 1;
+    }
   </style>
 </head>
 
@@ -97,18 +107,6 @@
     </div>
   </nav>
   <div class="container">
-
-    <style>
-      .custom-col {
-        flex: 0 0 auto;
-        width: 1400px;
-        max-width: 100%;
-      }
-
-      .custom-side {
-        flex-grow: 1;
-      }
-    </style>
 
 
     <div class="row">

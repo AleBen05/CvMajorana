@@ -234,6 +234,19 @@ CREATE TABLE `possiede` (
 -- --------------------------------------------------------
 
 --
+-- Struttura della tabella `rate_limits`
+--
+
+CREATE TABLE `rate_limits` (
+  `id` int NOT NULL,
+  `action` varchar(50) NOT NULL,
+  `rateKey` varchar(255) NOT NULL,
+  `attemptedAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Struttura della tabella `studenti`
 --
 
@@ -243,6 +256,8 @@ CREATE TABLE `studenti` (
   `emailPersonale` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `emailToken` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '',
   `emailTokenExpiresAt` datetime DEFAULT NULL,
+  `passwordResetToken` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `passwordResetExpiresAt` datetime DEFAULT NULL,
   `nome` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `cognome` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `telefono` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
@@ -444,12 +459,20 @@ ALTER TABLE `possiede`
   ADD KEY `fk_possiede_competenza` (`nomeCompetenza`);
 
 --
+-- Indici per le tabelle `rate_limits`
+--
+ALTER TABLE `rate_limits`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_rate_limits_lookup` (`action`,`rateKey`,`attemptedAt`);
+
+--
 -- Indici per le tabelle `studenti`
 --
 ALTER TABLE `studenti`
   ADD PRIMARY KEY (`email`),
   ADD UNIQUE KEY `uq_studenti_emailPersonale` (`emailPersonale`),
-  ADD KEY `idx_studenti_emailToken` (`emailToken`);
+  ADD KEY `idx_studenti_emailToken` (`emailToken`),
+  ADD KEY `idx_studenti_passwordResetToken` (`passwordResetToken`);
 
 --
 -- Indici per le tabelle `universita`
@@ -472,6 +495,12 @@ ALTER TABLE `esperienzeLavorative`
 --
 ALTER TABLE `parla`
   MODIFY `idParla` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+
+--
+-- AUTO_INCREMENT per la tabella `rate_limits`
+--
+ALTER TABLE `rate_limits`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 --
 -- Limiti per le tabelle scaricate

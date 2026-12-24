@@ -30,24 +30,26 @@ $votoMaturita = max(60, min(100, (int)($_POST['votoUscita'] ?? 60)));
 $lode = ($votoMaturita === 100 && isset($_POST['lode'])) ? 1 : 0;
 
 if ($email === '' || $providedToken === '') {
-    http_response_code(403);
-    exit('Token di registrazione mancante o non valido.');
+    renderErrorPage(403, 'Token non valido', 'Token di registrazione mancante o non valido.', '../registration.html', 'Torna alla registrazione');
+}
+
+$moduloBackHref = '../modulo.php?token=' . urlencode($providedToken);
+
+if (($_POST['consensoPrivacy'] ?? '') !== '1') {
+    renderErrorPage(400, 'Consenso richiesto', 'Per completare la registrazione è necessario accettare il consenso alla pubblicazione del CV.', $moduloBackHref, 'Torna al modulo');
 }
 
 if ($emailPersonale === false || $emailPersonale === $email) {
-    http_response_code(400);
-    exit('Email personale non valida o uguale a quella scolastica.');
+    renderErrorPage(400, 'Email non valida', 'Email personale non valida o uguale a quella scolastica.', $moduloBackHref, 'Torna al modulo');
 }
 
 if (!isValidPassword($plainPassword)) {
-    http_response_code(400);
-    exit('La password non rispetta i requisiti minimi di sicurezza.');
+    renderErrorPage(400, 'Password non valida', 'La password non rispetta i requisiti minimi di sicurezza (almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio).', $moduloBackHref, 'Torna al modulo');
 }
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    http_response_code(500);
-    exit('Connessione al database fallita.');
+    renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', $moduloBackHref, 'Torna al modulo');
 }
 
 // Verifica che email e token corrispondano a un account in attesa di completamento e non scaduto
@@ -63,8 +65,7 @@ $authStmt = $conn->prepare(
 );
 if (!$authStmt) {
     mysqli_close($conn);
-    http_response_code(500);
-    exit('Errore interno del server.');
+    renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', $moduloBackHref, 'Torna al modulo');
 }
 $authStmt->bind_param('ss', $email, $providedToken);
 $authStmt->execute();
@@ -73,8 +74,7 @@ $authStmt->close();
 
 if (!$authRow) {
     mysqli_close($conn);
-    http_response_code(403);
-    exit('Token di registrazione non valido, scaduto o già utilizzato.');
+    renderErrorPage(403, 'Link scaduto o non valido', 'Token di registrazione non valido, scaduto o già utilizzato. Richiedi una nuova email di registrazione.', '../registration.html', 'Torna alla registrazione');
 }
 
 // Genera nuovo token crittografico univoco per la verifica dell'email personale
@@ -279,21 +279,18 @@ try {
     mysqli_close($conn);
 
     if ($errno === 1062) {
-        http_response_code(409);
         if (str_contains($errMsg, 'emailPersonale')) {
-            exit('Email personale già associata a un altro account.');
+            renderErrorPage(409, 'Email già utilizzata', 'Email personale già associata a un altro account.', $moduloBackHref, 'Torna al modulo');
         }
         if (str_contains($errMsg, 'frequenta')) {
-            exit('Hai inserito due volte lo stesso percorso universitario.');
+            renderErrorPage(409, 'Percorso duplicato', 'Hai inserito due volte lo stesso percorso universitario.', $moduloBackHref, 'Torna al modulo');
         }
-        exit('Valore duplicato non consentito.');
+        renderErrorPage(409, 'Valore duplicato', 'Valore duplicato non consentito.', $moduloBackHref, 'Torna al modulo');
     }
     if ($errno === 3819) {
-        http_response_code(400);
-        exit('Uno dei valori inseriti non rispetta i vincoli previsti.');
+        renderErrorPage(400, 'Dati non validi', 'Uno dei valori inseriti non rispetta i vincoli previsti.', $moduloBackHref, 'Torna al modulo');
     }
-    http_response_code(500);
-    exit('Errore durante il salvataggio dei dati.');
+    renderErrorPage(500, 'Errore di salvataggio', 'Errore durante il salvataggio dei dati. Riprova più tardi.', $moduloBackHref, 'Torna al modulo');
 }
 
 mysqli_close($conn);
@@ -312,5 +309,4 @@ if (mail($emailPersonale, $oggetto, $messaggio, $intestazioni)) {
     exit;
 }
 
-http_response_code(500);
-exit("Si è verificato un errore durante l'invio dell'email.");
+renderErrorPage(500, 'Errore invio email', "I tuoi dati sono stati salvati, ma si è verificato un errore durante l'invio dell'email di verifica.", '../login.php', 'Vai al login');

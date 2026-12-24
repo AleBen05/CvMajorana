@@ -20,6 +20,16 @@
     body {
       min-width: 310px;
     }
+
+    .custom-col {
+      flex: 0 0 auto;
+      width: 612px;
+      max-width: 100%;
+    }
+
+    .custom-side {
+      flex-grow: 1;
+    }
   </style>
 </head>
 
@@ -36,18 +46,6 @@
     </div>
   </nav>
   <div class="container">
-
-    <style>
-      .custom-col {
-        flex: 0 0 auto;
-        width: 612px;
-        max-width: 100%;
-      }
-
-      .custom-side {
-        flex-grow: 1;
-      }
-    </style>
 
     <div class="row">
       <div class="col custom-side"></div>
@@ -82,9 +80,12 @@
               </div>
             </div>
           </div>
-          <div class="text-end">
-            <button id="loginButton" class="btn btn-primary mt-2" type="submit">Accedi</button>
-            <a class="btn btn-primary mt-2" href="./registration.html">Registrati</a>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+            <a class="small text-decoration-none" href="./recuperaPassword.php">Password dimenticata?</a>
+            <div>
+              <button id="loginButton" class="btn btn-primary" type="submit">Accedi</button>
+              <a class="btn btn-primary" href="./registration.html">Registrati</a>
+            </div>
           </div>
         </form>
       </div>

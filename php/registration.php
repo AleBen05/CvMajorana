@@ -20,8 +20,17 @@ if ($email === false || !str_ends_with($email, '@majorana.org')) {
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    http_response_code(500);
-    exit('Connessione al database fallita.');
+    renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', '../registration.html', 'Torna alla registrazione');
+}
+
+// Rate limiting: max 5 richieste per IP o 3 per email ogni 15 minuti
+$clientIp = getClientIp();
+if (
+    isRateLimited($conn, 'register_ip', $clientIp, 5, 900)
+    || isRateLimited($conn, 'register_email', $email, 3, 900)
+) {
+    mysqli_close($conn);
+    renderErrorPage(429, 'Troppe richieste', 'Hai inviato troppe richieste di registrazione. Attendi qualche minuto e riprova.', '../registration.html', 'Torna alla registrazione');
 }
 
 function createUniqueEmailToken(mysqli $conn): string
@@ -46,8 +55,7 @@ function createUniqueEmailToken(mysqli $conn): string
 $stmt = $conn->prepare('SELECT nome FROM studenti WHERE email = ? LIMIT 1');
 if (!$stmt) {
     mysqli_close($conn);
-    http_response_code(500);
-    exit('Errore interno del server.');
+    renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', '../registration.html', 'Torna alla registrazione');
 }
 $stmt->bind_param('s', $email);
 $stmt->execute();
@@ -61,6 +69,9 @@ if ($existing && !empty($existing['nome'])) {
     exit;
 }
 
+recordRateLimitAttempt($conn, 'register_ip', $clientIp);
+recordRateLimitAttempt($conn, 'register_email', $email);
+
 $emailToken = createUniqueEmailToken($conn);
 
 if ($existing) {
@@ -71,11 +82,12 @@ if ($existing) {
     $writeStmt->bind_param('ss', $email, $emailToken);
 }
 
-if (!$writeStmt->execute()) {
-    $writeStmt->close();
+if (!$writeStmt || !$writeStmt->execute()) {
+    if ($writeStmt) {
+        $writeStmt->close();
+    }
     mysqli_close($conn);
-    http_response_code(500);
-    exit('Errore durante la registrazione.');
+    renderErrorPage(500, 'Errore durante la registrazione', 'Impossibile completare la richiesta di registrazione. Riprova più tardi.', '../registration.html', 'Torna alla registrazione');
 }
 $writeStmt->close();
 mysqli_close($conn);
@@ -94,5 +106,4 @@ if (mail($email, $oggetto, $messaggio, $intestazioni)) {
     exit;
 }
 
-http_response_code(500);
-exit("Si è verificato un errore durante l'invio dell'email.");
+renderErrorPage(500, 'Errore invio email', "Si è verificato un errore durante l'invio dell'email di registrazione. Riprova più tardi.", '../registration.html', 'Torna alla registrazione');

@@ -22,6 +22,25 @@ $lode = (string)($data['lode'] ?? 'false');
 $indirizzo = isset($data['indirizzo']) && $data['indirizzo'] !== '' ? (string)$data['indirizzo'] : '%';
 $search = trim((string)($data['search'] ?? ''));
 $selectedStatus = is_array($data['statusUniversita'] ?? null) ? $data['statusUniversita'] : [];
+$ordinaPer = (string)($data['ordinaPer'] ?? 'cognome_asc');
+$raggruppaPer = (string)($data['raggruppaPer'] ?? 'nessuno');
+
+if (!in_array($raggruppaPer, ['nessuno', 'anno'], true)) {
+    $raggruppaPer = 'nessuno';
+}
+
+$orderClause = match ($ordinaPer) {
+    'voto_desc' => 's.votoMaturita DESC, s.lode DESC, s.cognome ASC, s.nome ASC',
+    'voto_asc' => 's.votoMaturita ASC, s.lode ASC, s.cognome ASC, s.nome ASC',
+    'anno_desc' => 's.annoUscita DESC, s.cognome ASC, s.nome ASC',
+    'anno_asc' => 's.annoUscita ASC, s.cognome ASC, s.nome ASC',
+    default => 's.cognome ASC, s.nome ASC',
+};
+
+if ($raggruppaPer === 'anno') {
+    $groupDir = ($ordinaPer === 'anno_asc') ? 'ASC' : 'DESC';
+    $orderClause = "s.annoUscita {$groupDir}, {$orderClause}";
+}
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
@@ -32,7 +51,8 @@ if (!$conn) {
 $sql = 'SELECT DISTINCT s.email, s.nome, s.cognome, s.votoMaturita, s.lode, s.annoUscita
         FROM studenti AS s
         LEFT JOIN frequenta AS u ON s.email = u.email
-        WHERE s.votoMaturita >= ?
+        WHERE s.nome IS NOT NULL
+          AND s.votoMaturita >= ?
           AND s.annoUscita LIKE ?
           AND s.indirizzoScolastico LIKE ?';
 
@@ -75,6 +95,8 @@ if (!empty($statusConditions)) {
     $sql .= ' AND 1 = 0';
 }
 
+$sql .= ' ORDER BY ' . $orderClause;
+
 $stmt = $conn->prepare($sql);
 if (!$stmt) {
     mysqli_close($conn);
@@ -86,9 +108,18 @@ $stmt->bind_param($types, ...$params);
 $stmt->execute();
 $results = $stmt->get_result();
 
-if ($results && $results->num_rows > 0) {
-    $contId = 0;
+$rows = [];
+if ($results) {
     while ($mainRow = $results->fetch_assoc()) {
+        $rows[] = $mainRow;
+    }
+}
+
+$stmt->close();
+mysqli_close($conn);
+
+if (count($rows) > 0) {
+    $renderStudentItem = static function (array $mainRow, int $contId): void {
         $nomeCognome = e(($mainRow['nome'] ?? '') . ' ' . ($mainRow['cognome'] ?? ''));
         $voto = e($mainRow['votoMaturita'] ?? '');
         $anno = e($mainRow['annoUscita'] ?? '');
@@ -109,11 +140,34 @@ if ($results && $results->num_rows > 0) {
         echo '<div class="accordion-body"><div class="text-center py-3 text-muted">Caricamento...</div></div>';
         echo '</div>';
         echo '</div>';
-        $contId++;
+    };
+
+    $contId = 0;
+    if ($raggruppaPer === 'anno') {
+        $groups = [];
+        foreach ($rows as $mainRow) {
+            $annoKey = (string)($mainRow['annoUscita'] ?? 'N/D');
+            $groups[$annoKey][] = $mainRow;
+        }
+        foreach ($groups as $annoKey => $groupRows) {
+            $countGroup = count($groupRows);
+            echo '<div class="mb-3">';
+            echo '<div class="d-flex justify-content-between align-items-center px-3 py-2 mb-1 bg-light border rounded">';
+            echo '<strong>Anno di diploma: ' . e($annoKey) . '</strong>';
+            echo '<span class="badge text-bg-secondary">' . $countGroup . '</span>';
+            echo '</div>';
+            foreach ($groupRows as $mainRow) {
+                $renderStudentItem($mainRow, $contId);
+                $contId++;
+            }
+            echo '</div>';
+        }
+    } else {
+        foreach ($rows as $mainRow) {
+            $renderStudentItem($mainRow, $contId);
+            $contId++;
+        }
     }
 } else {
     echo 'Nessun risultato trovato.';
 }
-
-$stmt->close();
-mysqli_close($conn);

@@ -8,14 +8,12 @@ require_once __DIR__ . '/security.php';
 $emailToken = trim((string)($_GET['token'] ?? ''));
 
 if ($emailToken === '') {
-    http_response_code(400);
-    exit('Token di verifica mancante.');
+    renderErrorPage(400, 'Link non valido', 'Token di verifica mancante.', '../login.php', 'Vai al login');
 }
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    http_response_code(500);
-    exit('Connessione al database fallita.');
+    renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', '../index.html', 'Torna alla home');
 }
 
 $stmt = $conn->prepare(
@@ -27,8 +25,7 @@ $stmt = $conn->prepare(
 );
 if (!$stmt) {
     mysqli_close($conn);
-    http_response_code(500);
-    exit('Errore interno del server.');
+    renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', '../index.html', 'Torna alla home');
 }
 
 $stmt->bind_param('s', $emailToken);
@@ -38,8 +35,7 @@ $stmt->close();
 mysqli_close($conn);
 
 if (!$ok || $affected !== 1) {
-    http_response_code(400);
-    exit('Token di verifica non valido, scaduto o già utilizzato.');
+    renderErrorPage(400, 'Verifica non riuscita', 'Token di verifica non valido, scaduto o già utilizzato.', '../login.php', 'Vai al login');
 }
 ?>
 
@@ -55,6 +51,16 @@ if (!$ok || $affected !== 1) {
   <style>
     body {
       min-width: 310px;
+    }
+
+    .custom-col {
+      flex: 0 0 auto;
+      width: 612px;
+      max-width: 100%;
+    }
+
+    .custom-side {
+      flex-grow: 1;
     }
   </style>
 </head>
@@ -72,18 +78,6 @@ if (!$ok || $affected !== 1) {
     </div>
   </nav>
   <div class="container">
-
-    <style>
-      .custom-col {
-        flex: 0 0 auto;
-        width: 612px;
-        max-width: 100%;
-      }
-
-      .custom-side {
-        flex-grow: 1;
-      }
-    </style>
 
     <div class="row ">
       <div class="col custom-side"></div>

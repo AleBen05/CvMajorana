@@ -153,6 +153,27 @@ if ($anniResult) {
               </div>
             </div>
           </div>
+          <div class="col-12">
+            <div class="py-2">
+              <label class="form-label" for="ordinaPer" style="font-weight: bold;">Ordina per</label>
+              <select id="ordinaPer" class="form-select" name="ordinaPer">
+                <option value="cognome_asc" selected>Cognome (A → Z)</option>
+                <option value="voto_desc">Voto (dal più alto)</option>
+                <option value="voto_asc">Voto (dal più basso)</option>
+                <option value="anno_desc">Anno (più recente)</option>
+                <option value="anno_asc">Anno (meno recente)</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="py-2">
+              <label class="form-label" for="raggruppaPer" style="font-weight: bold;">Raggruppa per</label>
+              <select id="raggruppaPer" class="form-select" name="raggruppaPer">
+                <option value="nessuno" selected>Nessuno</option>
+                <option value="anno">Anno di diploma</option>
+              </select>
+            </div>
+          </div>
           <div class="text-end">
             <button type="button" class="btn btn-md btn-danger" id="azzera">Azzera</button>
             <button type="button" class="btn btn-md btn-success" id="applica">Applica</button>
@@ -231,6 +252,27 @@ if ($anniResult) {
                 </li>
                 <li class="nav-item">
                   <div class="py-2">
+                    <label class="form-label" for="ordinaPerM" style="font-weight: bold;">Ordina per</label>
+                    <select id="ordinaPerM" class="form-select" name="ordinaPerM">
+                      <option value="cognome_asc" selected>Cognome (A → Z)</option>
+                      <option value="voto_desc">Voto (dal più alto)</option>
+                      <option value="voto_asc">Voto (dal più basso)</option>
+                      <option value="anno_desc">Anno (più recente)</option>
+                      <option value="anno_asc">Anno (meno recente)</option>
+                    </select>
+                  </div>
+                </li>
+                <li class="nav-item">
+                  <div class="py-2">
+                    <label class="form-label" for="raggruppaPerM" style="font-weight: bold;">Raggruppa per</label>
+                    <select id="raggruppaPerM" class="form-select" name="raggruppaPerM">
+                      <option value="nessuno" selected>Nessuno</option>
+                      <option value="anno">Anno di diploma</option>
+                    </select>
+                  </div>
+                </li>
+                <li class="nav-item">
+                  <div class="py-2">
                     <div class="text-end">
                       <button type="button" class="btn btn-sm btn-danger" id="azzeraM">Azzera</button>
                       <button type="button" class="btn btn-sm btn-success" id="applicaM">Applica</button>
@@ -260,6 +302,8 @@ if ($anniResult) {
                   statusUniversita.push(checkbox.value);
                 }
               });
+              var ordinaPer = document.getElementById('ordinaPer').value;
+              var raggruppaPer = document.getElementById('raggruppaPer').value;
 
               var data = JSON.stringify({
                 votoUscita: votoUscita,
@@ -267,7 +311,9 @@ if ($anniResult) {
                 lode: lode,
                 indirizzo: indirizzo,
                 search: search,
-                statusUniversita: statusUniversita
+                statusUniversita: statusUniversita,
+                ordinaPer: ordinaPer,
+                raggruppaPer: raggruppaPer
               });
 
               if (activeSearchController) {

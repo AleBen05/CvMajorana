@@ -39,21 +39,18 @@ $votoMaturita = max(60, min(100, (int)($_POST['votoUscita'] ?? 60)));
 $lode = ($votoMaturita === 100 && isset($_POST['lode'])) ? 1 : 0;
 
 if ($emailPersonale === false || $emailPersonale === strtolower($email)) {
-    http_response_code(400);
-    exit('Email personale non valida o uguale a quella scolastica.');
+    renderErrorPage(400, 'Email non valida', 'Email personale non valida o uguale a quella scolastica.', './privato.php', "Torna all'area personale");
 }
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    http_response_code(500);
-    exit('Connessione al database fallita.');
+    renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', './privato.php', "Torna all'area personale");
 }
 
 $oldStmt = $conn->prepare('SELECT emailPersonale FROM studenti WHERE email = ? LIMIT 1');
 if (!$oldStmt) {
     mysqli_close($conn);
-    http_response_code(500);
-    exit('Errore interno del server.');
+    renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', './privato.php', "Torna all'area personale");
 }
 $oldStmt->bind_param('s', $email);
 $oldStmt->execute();
@@ -62,8 +59,7 @@ $oldStmt->close();
 
 if (!$oldRow) {
     mysqli_close($conn);
-    http_response_code(404);
-    exit('Account non trovato.');
+    renderErrorPage(404, 'Account non trovato', 'Impossibile trovare il tuo account.', '../login.php', 'Vai al login');
 }
 
 $oldEmail = strtolower((string)($oldRow['emailPersonale'] ?? ''));
@@ -277,21 +273,18 @@ try {
     mysqli_close($conn);
 
     if ($errno === 1062) {
-        http_response_code(409);
         if (str_contains($errMsg, 'emailPersonale')) {
-            exit('Email personale già associata a un altro account.');
+            renderErrorPage(409, 'Email già utilizzata', 'Email personale già associata a un altro account.', './privato.php', "Torna all'area personale");
         }
         if (str_contains($errMsg, 'frequenta')) {
-            exit('Hai inserito due volte lo stesso percorso universitario.');
+            renderErrorPage(409, 'Percorso duplicato', 'Hai inserito due volte lo stesso percorso universitario.', './privato.php', "Torna all'area personale");
         }
-        exit('Valore duplicato non consentito.');
+        renderErrorPage(409, 'Valore duplicato', 'Valore duplicato non consentito.', './privato.php', "Torna all'area personale");
     }
     if ($errno === 3819) {
-        http_response_code(400);
-        exit('Uno dei valori inseriti non rispetta i vincoli previsti.');
+        renderErrorPage(400, 'Dati non validi', 'Uno dei valori inseriti non rispetta i vincoli previsti.', './privato.php', "Torna all'area personale");
     }
-    http_response_code(500);
-    exit("Errore durante l'aggiornamento dei dati.");
+    renderErrorPage(500, 'Errore di aggiornamento', "Errore durante l'aggiornamento dei dati. Riprova più tardi.", './privato.php', "Torna all'area personale");
 }
 
 mysqli_close($conn);
@@ -311,8 +304,7 @@ if ($newEmailToken !== null) {
         exit;
     }
 
-    http_response_code(500);
-    exit("Si è verificato un errore durante l'invio dell'email.");
+    renderErrorPage(500, 'Errore invio email', "I tuoi dati sono stati salvati, ma si è verificato un errore durante l'invio dell'email di verifica.", './privato.php', "Torna all'area personale");
 }
 
 header('Location: ../updateDati.html');
