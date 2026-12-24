@@ -175,7 +175,8 @@ $showIndirizzo = ($indirizzo === '%');
 if (count($rows) > 0) {
     $totalCount = count($rows);
     $countLabel = $totalCount === 1 ? '1 studente trovato' : $totalCount . ' studenti trovati';
-    echo '<div class="small text-muted px-2 pb-2">' . $countLabel . '</div>';
+    // Usa <p> (non <div>) per non rompere il selettore CSS :first-of-type di Bootstrap su .accordion-item
+    echo '<p class="small text-muted px-2 pb-2 mb-0">' . $countLabel . '</p>';
 
     $renderStudentItem = static function (array $mainRow, int $contId) use ($showIndirizzo): void {
         $nomeCognome = e(($mainRow['nome'] ?? '') . ' ' . ($mainRow['cognome'] ?? ''));
@@ -220,10 +221,12 @@ if (count($rows) > 0) {
             echo '<strong>Anno di diploma: ' . e($annoKey) . '</strong>';
             echo '<span class="badge text-bg-secondary">' . $countGroup . '</span>';
             echo '</div>';
+            echo '<div class="accordion">';
             foreach ($groupRows as $mainRow) {
                 $renderStudentItem($mainRow, $contId);
                 $contId++;
             }
+            echo '</div>';
             echo '</div>';
         }
     } else {
