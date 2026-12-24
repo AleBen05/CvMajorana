@@ -28,6 +28,8 @@ $telefono = trim((string)($_POST['telefono'] ?? ''));
 $indirizzoScolastico = trim((string)($_POST['indirizzo'] ?? ''));
 $votoMaturita = max(60, min(100, (int)($_POST['votoUscita'] ?? 60)));
 $lode = ($votoMaturita === 100 && isset($_POST['lode'])) ? 1 : 0;
+$mostraEmail = isset($_POST['mostraEmail']) ? 1 : 0;
+$mostraTelefono = isset($_POST['mostraTelefono']) ? 1 : 0;
 
 if ($email === '' || $providedToken === '') {
     renderErrorPage(403, 'Token non valido', 'Token di registrazione mancante o non valido.', '../registration.html', 'Torna alla registrazione');
@@ -45,6 +47,19 @@ if ($emailPersonale === false || $emailPersonale === $email) {
 
 if (!isValidPassword($plainPassword)) {
     renderErrorPage(400, 'Password non valida', 'La password non rispetta i requisiti minimi di sicurezza (almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio).', $moduloBackHref, 'Torna al modulo');
+}
+
+$validationError = validateStudentProfileData(
+    $nome,
+    $cognome,
+    $regione,
+    $provincia,
+    $dataNascita,
+    $indirizzoScolastico,
+    $_POST
+);
+if ($validationError !== null) {
+    renderErrorPage(400, 'Dati non validi', $validationError, $moduloBackHref, 'Torna al modulo');
 }
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
@@ -99,28 +114,60 @@ try {
              emailTokenExpiresAt = DATE_ADD(NOW(), INTERVAL 24 HOUR),
              nome = ?, cognome = ?,
              regione = ?, provincia = ?, dataNascita = ?, telefono = ?,
-             indirizzoScolastico = ?, votoMaturita = ?, annoUscita = YEAR(CURRENT_DATE()), lode = ?
+             indirizzoScolastico = ?, votoMaturita = ?, annoUscita = YEAR(CURRENT_DATE()), lode = ?,
+             mostraEmail = ?, mostraTelefono = ?
          WHERE email = ?'
     );
-    if (!$stmt) {
-        throw new RuntimeException($conn->error, (int)$conn->errno);
+    if ($stmt) {
+        $stmt->bind_param(
+            'ssssssssssiiiis',
+            $emailPersonale,
+            $passwordHash,
+            $newEmailToken,
+            $nome,
+            $cognome,
+            $regione,
+            $provincia,
+            $dataNascita,
+            $telefono,
+            $indirizzoScolastico,
+            $votoMaturita,
+            $lode,
+            $mostraEmail,
+            $mostraTelefono,
+            $email
+        );
+    } else {
+        // Fallback compatibile finché le colonne mostraEmail/mostraTelefono non vengono aggiunte al DB
+        $stmt = $conn->prepare(
+            'UPDATE studenti
+             SET emailPersonale = ?, password = ?, emailToken = ?,
+                 emailTokenExpiresAt = DATE_ADD(NOW(), INTERVAL 24 HOUR),
+                 nome = ?, cognome = ?,
+                 regione = ?, provincia = ?, dataNascita = ?, telefono = ?,
+                 indirizzoScolastico = ?, votoMaturita = ?, annoUscita = YEAR(CURRENT_DATE()), lode = ?
+             WHERE email = ?'
+        );
+        if (!$stmt) {
+            throw new RuntimeException($conn->error, (int)$conn->errno);
+        }
+        $stmt->bind_param(
+            'ssssssssssiis',
+            $emailPersonale,
+            $passwordHash,
+            $newEmailToken,
+            $nome,
+            $cognome,
+            $regione,
+            $provincia,
+            $dataNascita,
+            $telefono,
+            $indirizzoScolastico,
+            $votoMaturita,
+            $lode,
+            $email
+        );
     }
-    $stmt->bind_param(
-        'ssssssssssiis',
-        $emailPersonale,
-        $passwordHash,
-        $newEmailToken,
-        $nome,
-        $cognome,
-        $regione,
-        $provincia,
-        $dataNascita,
-        $telefono,
-        $indirizzoScolastico,
-        $votoMaturita,
-        $lode,
-        $email
-    );
     executeStmtOrThrow($stmt, $conn);
     $stmt->close();
 

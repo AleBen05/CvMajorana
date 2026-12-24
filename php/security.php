@@ -307,6 +307,83 @@ function appBaseUrl(): string
 }
 
 /**
+ * Valida i campi principali del profilo studente (lato server).
+ * Restituisce null se valido, oppure un messaggio d'errore leggibile in italiano.
+ */
+function validateStudentProfileData(
+    string $nome,
+    string $cognome,
+    string $regione,
+    string $provincia,
+    string $dataNascita,
+    string $indirizzoScolastico,
+    array $postData
+): ?string {
+    if ($nome === '' || $cognome === '' || $regione === '' || $provincia === '' || $indirizzoScolastico === '') {
+        return 'Compila tutti i campi obbligatori (nome, cognome, regione, provincia e indirizzo scolastico).';
+    }
+
+    // Verifica formato data di nascita e età minima 16 anni
+    $birthDate = DateTimeImmutable::createFromFormat('!Y-m-d', $dataNascita);
+    $birthErrors = DateTimeImmutable::getLastErrors();
+    if (
+        !$birthDate
+        || ($birthErrors !== false && ($birthErrors['warning_count'] > 0 || $birthErrors['error_count'] > 0))
+    ) {
+        return 'Data di nascita non valida.';
+    }
+
+    $today = new DateTimeImmutable('today');
+    $age = $birthDate->diff($today)->y;
+    if ($birthDate > $today || $age < 16) {
+        return 'Lo studente deve avere almeno 16 anni.';
+    }
+
+    // Almeno una competenza linguistica obbligatoria
+    $lingue = is_array($postData['lingua'] ?? null) ? $postData['lingua'] : [];
+    $validLangs = 0;
+    foreach ($lingue as $lang) {
+        if (trim((string)$lang) !== '') {
+            $validLangs++;
+        }
+    }
+    if ($validLangs < 1) {
+        return 'Inserisci almeno una competenza linguistica.';
+    }
+
+    // Almeno un'esperienza lavorativa/PCTO obbligatoria e date coerenti
+    $aziende = is_array($postData['azienda'] ?? null) ? $postData['azienda'] : [];
+    $dateInizio = is_array($postData['dataInizio'] ?? null) ? $postData['dataInizio'] : [];
+    $dateFine = is_array($postData['dataFine'] ?? null) ? $postData['dataFine'] : [];
+    $validExps = 0;
+    foreach ($aziende as $key => $azienda) {
+        $aziendaVal = trim((string)$azienda);
+        $di = trim((string)($dateInizio[$key] ?? ''));
+        $df = trim((string)($dateFine[$key] ?? ''));
+        if ($aziendaVal === '' && $di === '' && $df === '') {
+            continue;
+        }
+        if ($aziendaVal === '' || $di === '' || $df === '') {
+            return 'Completa azienda, data di inizio e data di fine per ogni esperienza lavorativa.';
+        }
+        $dStart = DateTimeImmutable::createFromFormat('!Y-m-d', $di);
+        $dEnd = DateTimeImmutable::createFromFormat('!Y-m-d', $df);
+        if (!$dStart || !$dEnd) {
+            return 'Una delle date inserite nelle esperienze lavorative non è valida.';
+        }
+        if ($dStart > $dEnd) {
+            return 'La data di inizio di un\'esperienza lavorativa non può essere successiva alla data di fine.';
+        }
+        $validExps++;
+    }
+    if ($validExps < 1) {
+        return 'Inserisci almeno un\'esperienza lavorativa o PCTO.';
+    }
+
+    return null;
+}
+
+/**
  * Verifica i requisiti minimi di complessità della password.
  * Almeno 8 caratteri, una maiuscola, un numero, un carattere speciale, nessuno spazio.
  */

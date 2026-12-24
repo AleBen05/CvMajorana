@@ -18,7 +18,11 @@
       exit('Connessione al database fallita.');
   }
 
-  $stmt = $conn->prepare('SELECT email, emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode FROM studenti WHERE email = ? LIMIT 1');
+  $stmt = $conn->prepare('SELECT email, emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, mostraEmail, mostraTelefono FROM studenti WHERE email = ? LIMIT 1');
+  if (!$stmt) {
+      // Fallback compatibile prima dell'aggiunta delle colonne mostraEmail/mostraTelefono
+      $stmt = $conn->prepare('SELECT email, emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode FROM studenti WHERE email = ? LIMIT 1');
+  }
   if (!$stmt) {
       mysqli_close($conn);
       http_response_code(500);
@@ -42,6 +46,8 @@
       $indirizzo = $row['indirizzoScolastico'];
       $votoUscita = $row['votoMaturita'];
       $lode = $row['lode'];
+      $mostraEmail = isset($row['mostraEmail']) ? (int)$row['mostraEmail'] : 1;
+      $mostraTelefono = isset($row['mostraTelefono']) ? (int)$row['mostraTelefono'] : 1;
   } else {
       $stmt->close();
       mysqli_close($conn);
@@ -788,10 +794,38 @@
         </div>
 
 
+        <hr width="100%" size="7" color="#228B22">
+
+        <div class="row">
+          <h5>Visibilità contatti per le aziende</h5>
+          <div class="col">
+            <div class="border rounded p-3 bg-light">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="1" id="mostraEmail" name="mostraEmail" <?php echo ($mostraEmail === 1) ? 'checked' : ''; ?>>
+                <label class="form-check-label" for="mostraEmail">
+                  Mostra la mia email di contatto alle aziende
+                </label>
+              </div>
+              <div class="form-check mt-1">
+                <input class="form-check-input" type="checkbox" value="1" id="mostraTelefono" name="mostraTelefono" <?php echo ($mostraTelefono === 1) ? 'checked' : ''; ?>>
+                <label class="form-check-label" for="mostraTelefono">
+                  Mostra il mio numero di telefono alle aziende
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="py-3"></div>
-        <div class="text-end">
-          <input class="btn btn-danger mt-2" type="button" onclick="window.location.href = window.location.href;" id="annulla" value="Annulla">
-          <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva">
+        <div id="salvaFeedback" class="alert alert-danger d-none" role="alert"></div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-danger mt-2" data-bs-toggle="modal" data-bs-target="#eliminaAccountModal">
+            Elimina account
+          </button>
+          <div>
+            <input class="btn btn-danger mt-2" type="button" onclick="window.location.href = window.location.href;" id="annulla" value="Annulla">
+            <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva">
+          </div>
         </div>
         <div class="py-3"></div>
 
@@ -800,6 +834,33 @@
       <div class="col custom-side"></div>
     </div>
 
+  </div>
+
+  <!-- Modale di conferma eliminazione account -->
+  <div class="modal fade" id="eliminaAccountModal" tabindex="-1" aria-labelledby="eliminaAccountModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="eliminaAccountForm">
+        <?php echo csrfField(); ?>
+        <div class="modal-header">
+          <h5 class="modal-title text-danger" id="eliminaAccountModalLabel">Elimina account e CV</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">
+            Questa operazione è <strong>irreversibile</strong>: il tuo account, il tuo CV e tutti i dati collegati verranno eliminati definitivamente.
+          </p>
+          <div id="eliminaAccountFeedback" class="alert alert-danger d-none" role="alert"></div>
+          <div>
+            <label for="confermaPasswordElimina" class="form-label fw-bold">Inserisci la tua password per confermare</label>
+            <input type="password" class="form-control" id="confermaPasswordElimina" name="password" required autocomplete="current-password">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+          <button type="submit" class="btn btn-danger" id="confermaEliminaAccountBtn">Elimina definitivamente</button>
+        </div>
+      </form>
+    </div>
   </div>
   <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="../javascript/linkNavBar.js"></script>
@@ -835,6 +896,46 @@
     indirizzoSelect.addEventListener('change', function() {
         // Carica le competenze correlate all'indirizzo selezionato
         loadCompetenze();
+    });
+
+    // Gestione eliminazione account dalla modale di conferma
+    const eliminaAccountForm = document.getElementById('eliminaAccountForm');
+    const eliminaAccountFeedback = document.getElementById('eliminaAccountFeedback');
+    const confermaEliminaAccountBtn = document.getElementById('confermaEliminaAccountBtn');
+    const confermaPasswordElimina = document.getElementById('confermaPasswordElimina');
+
+    document.getElementById('eliminaAccountModal').addEventListener('shown.bs.modal', function() {
+      eliminaAccountFeedback.classList.add('d-none');
+      confermaPasswordElimina.value = '';
+      confermaPasswordElimina.focus();
+    });
+
+    eliminaAccountForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+      eliminaAccountFeedback.classList.add('d-none');
+      confermaEliminaAccountBtn.disabled = true;
+
+      const formData = new URLSearchParams(new FormData(eliminaAccountForm));
+      fetch('./eliminaAccount.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: formData.toString()
+      })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.success) {
+            window.location.href = data.redirectUrl || '../index.html';
+          } else {
+            eliminaAccountFeedback.textContent = data.message || "Impossibile eliminare l'account.";
+            eliminaAccountFeedback.classList.remove('d-none');
+            confermaEliminaAccountBtn.disabled = false;
+          }
+        })
+        .catch(function() {
+          eliminaAccountFeedback.textContent = "Errore durante l'invio della richiesta. Riprova più tardi.";
+          eliminaAccountFeedback.classList.remove('d-none');
+          confermaEliminaAccountBtn.disabled = false;
+        });
     });
 
   </script>

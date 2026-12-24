@@ -65,7 +65,7 @@ $stmt->close();
 
 if ($existing && !empty($existing['nome'])) {
     mysqli_close($conn);
-    header('Location: ../login.php');
+    header('Location: ../login.php?msg=already_registered&email=' . urlencode($email));
     exit;
 }
 

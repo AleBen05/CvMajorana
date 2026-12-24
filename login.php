@@ -5,6 +5,9 @@
         header('Location: ' . ($_SESSION['user'] === 'admin' ? './php/admin.php' : './php/privato.php'));
         exit;
     }
+
+    $alreadyRegistered = (($_GET['msg'] ?? '') === 'already_registered');
+    $prefillEmail = trim((string)($_GET['email'] ?? ''));
 ?>
 
 <!doctype html>
@@ -55,11 +58,16 @@
         </div>
 
         <h1 class="text-center mt-3">CVMajorana - Login</h1>
+        <?php if ($alreadyRegistered): ?>
+          <div class="alert alert-info mt-3" role="alert">
+            Questa email risulta già registrata. Puoi accedere direttamente qui sotto oppure usare <strong>Password dimenticata?</strong>.
+          </div>
+        <?php endif; ?>
         <form id="loginForm" class="border border-2 p-3 needs-validation" novalidate>
           <?php echo csrfField(); ?>
           <div class="py-2">
             <label class="form-label" for="emailScolastica">Email</label>
-            <input type="text" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="@majorana.org" required>
+            <input type="text" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="@majorana.org" value="<?php echo e($prefillEmail); ?>" required>
             <div id="emailFeedback" class="invalid-feedback">
               Inserisci la tua email.
             </div>

@@ -564,6 +564,20 @@ $email = $row['email'];
                   È necessario accettare il consenso per completare la registrazione.
                 </div>
               </div>
+              <hr class="my-3">
+              <div class="small fw-semibold mb-1">Visibilità dei recapiti per le aziende</div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="1" id="mostraEmail" name="mostraEmail" checked>
+                <label class="form-check-label" for="mostraEmail">
+                  Mostra la mia email di contatto alle aziende
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="1" id="mostraTelefono" name="mostraTelefono" checked>
+                <label class="form-check-label" for="mostraTelefono">
+                  Mostra il mio numero di telefono alle aziende
+                </label>
+              </div>
             </div>
           </div>
         </div>

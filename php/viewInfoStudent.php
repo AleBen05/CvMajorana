@@ -33,7 +33,11 @@ if (!isset($conn, $email) || !($conn instanceof mysqli) || !is_string($email)) {
     $ownConnection = true;
 }
 
-$studentStmt = $conn->prepare('SELECT emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, annoUscita FROM studenti WHERE email = ? AND nome IS NOT NULL LIMIT 1');
+$studentStmt = $conn->prepare('SELECT emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, annoUscita, mostraEmail, mostraTelefono FROM studenti WHERE email = ? AND nome IS NOT NULL LIMIT 1');
+if (!$studentStmt) {
+    // Fallback compatibile prima dell'aggiunta delle colonne mostraEmail/mostraTelefono
+    $studentStmt = $conn->prepare('SELECT emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, annoUscita FROM studenti WHERE email = ? AND nome IS NOT NULL LIMIT 1');
+}
 if (!$studentStmt) {
     if ($ownConnection) {
         mysqli_close($conn);
@@ -58,6 +62,8 @@ if ($studentRes && $studentRes->num_rows > 0) {
     $votoUscita = $row['votoMaturita'];
     $lode = $row['lode'];
     $annoUscita = $row['annoUscita'];
+    $mostraEmail = isset($row['mostraEmail']) ? (int)$row['mostraEmail'] : 1;
+    $mostraTelefono = isset($row['mostraTelefono']) ? (int)$row['mostraTelefono'] : 1;
     $studentStmt->close();
 } else {
     $studentStmt->close();
@@ -110,13 +116,29 @@ if ($studentRes && $studentRes->num_rows > 0) {
 				<input type="date" class="form-control" name="dataNascita" value="<?php echo e($dataNascita); ?>" readonly>
 			</div>
 		</div>
+		<?php if ($mostraTelefono === 1): ?>
 		<div class="col">
 			<div class="py-2">
 				<label class="form-label" style="font-weight: bold;">Telefono</label>
-				<input type="text" class="form-control" name="telefono" placeholder="Numero di telefono" value="<?php echo e($telefono); ?>" readonly>
+				<input type="text" class="form-control" name="telefono" placeholder="Non indicato" value="<?php echo e($telefono); ?>" readonly>
 			</div>
 		</div>
+		<?php else: ?>
+		<div class="col"></div>
+		<?php endif; ?>
 	</div>
+
+	<?php if ($mostraEmail === 1 && !empty($emailPersonale)): ?>
+	<div class="row">
+		<div class="col">
+			<div class="py-2">
+				<label class="form-label" style="font-weight: bold;">Email di contatto</label>
+				<input type="email" class="form-control" name="emailPersonale" value="<?php echo e($emailPersonale); ?>" readonly>
+			</div>
+		</div>
+		<div class="col"></div>
+	</div>
+	<?php endif; ?>
 
 	<hr width="100%" size="7" color="#228B22">
 

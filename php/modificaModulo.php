@@ -37,9 +37,24 @@ $telefono = trim((string)($_POST['telefono'] ?? ''));
 $indirizzoScolastico = trim((string)($_POST['indirizzo'] ?? ''));
 $votoMaturita = max(60, min(100, (int)($_POST['votoUscita'] ?? 60)));
 $lode = ($votoMaturita === 100 && isset($_POST['lode'])) ? 1 : 0;
+$mostraEmail = isset($_POST['mostraEmail']) ? 1 : 0;
+$mostraTelefono = isset($_POST['mostraTelefono']) ? 1 : 0;
 
 if ($emailPersonale === false || $emailPersonale === strtolower($email)) {
     renderErrorPage(400, 'Email non valida', 'Email personale non valida o uguale a quella scolastica.', './privato.php', "Torna all'area personale");
+}
+
+$validationError = validateStudentProfileData(
+    $nome,
+    $cognome,
+    $regione,
+    $provincia,
+    $dataNascita,
+    $indirizzoScolastico,
+    $_POST
+);
+if ($validationError !== null) {
+    renderErrorPage(400, 'Dati non validi', $validationError, './privato.php', "Torna all'area personale");
 }
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
@@ -70,26 +85,53 @@ try {
     $stmt = $conn->prepare(
         'UPDATE studenti
          SET emailPersonale = ?, nome = ?, cognome = ?, regione = ?, provincia = ?,
-             dataNascita = ?, telefono = ?, indirizzoScolastico = ?, votoMaturita = ?, lode = ?
+             dataNascita = ?, telefono = ?, indirizzoScolastico = ?, votoMaturita = ?, lode = ?,
+             mostraEmail = ?, mostraTelefono = ?
          WHERE email = ?'
     );
-    if (!$stmt) {
-        throw new RuntimeException($conn->error, (int)$conn->errno);
+    if ($stmt) {
+        $stmt->bind_param(
+            'ssssssssiiiis',
+            $emailPersonale,
+            $nome,
+            $cognome,
+            $regione,
+            $provincia,
+            $dataNascita,
+            $telefono,
+            $indirizzoScolastico,
+            $votoMaturita,
+            $lode,
+            $mostraEmail,
+            $mostraTelefono,
+            $email
+        );
+    } else {
+        // Fallback compatibile finché le colonne mostraEmail/mostraTelefono non vengono aggiunte al DB
+        $stmt = $conn->prepare(
+            'UPDATE studenti
+             SET emailPersonale = ?, nome = ?, cognome = ?, regione = ?, provincia = ?,
+                 dataNascita = ?, telefono = ?, indirizzoScolastico = ?, votoMaturita = ?, lode = ?
+             WHERE email = ?'
+        );
+        if (!$stmt) {
+            throw new RuntimeException($conn->error, (int)$conn->errno);
+        }
+        $stmt->bind_param(
+            'ssssssssiis',
+            $emailPersonale,
+            $nome,
+            $cognome,
+            $regione,
+            $provincia,
+            $dataNascita,
+            $telefono,
+            $indirizzoScolastico,
+            $votoMaturita,
+            $lode,
+            $email
+        );
     }
-    $stmt->bind_param(
-        'ssssssssiis',
-        $emailPersonale,
-        $nome,
-        $cognome,
-        $regione,
-        $provincia,
-        $dataNascita,
-        $telefono,
-        $indirizzoScolastico,
-        $votoMaturita,
-        $lode,
-        $email
-    );
     executeStmtOrThrow($stmt, $conn);
     $stmt->close();
 

@@ -50,8 +50,8 @@ function creaAccordion(string $titolo, string $elemento, string $sql, mysqli $co
             echo '<li class="list-group-item d-flex justify-content-between align-items-center">';
             echo '<span>' . $nome . '</span>';
             echo '<div class="text-nowrap ms-2">';
-            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="' . $elementoEsc . '" data-name="' . $nome . '">' . ICON_EDIT . '</button>';
-            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="' . $elementoEsc . '" data-name="' . $nome . '">' . ICON_DELETE . '</button>';
+            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="' . $elementoEsc . '" data-name="' . $nome . '" aria-label="Modifica ' . $nome . '" title="Modifica">' . ICON_EDIT . '</button>';
+            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="' . $elementoEsc . '" data-name="' . $nome . '" aria-label="Elimina ' . $nome . '" title="Elimina">' . ICON_DELETE . '</button>';
             echo '</div>';
             echo '</li>';
         }
@@ -62,7 +62,7 @@ function creaAccordion(string $titolo, string $elemento, string $sql, mysqli $co
     echo '<li class="list-group-item d-flex justify-content-between align-items-center">';
     echo '<span>Aggiungi ' . $titoloEsc . '</span>';
     echo '<div>';
-    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="' . $elementoEsc . '" data-name="add">' . ICON_ADD . '</button>';
+    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="' . $elementoEsc . '" data-name="add" aria-label="Aggiungi ' . $titoloEsc . '" title="Aggiungi">' . ICON_ADD . '</button>';
     echo '</div>';
     echo '</li>';
 
@@ -110,8 +110,8 @@ function creaAccordionLingue(mysqli $conn): void
             echo '<button type="button" class="btn btn-sm btn-outline-secondary collapsed" data-bs-toggle="collapse" data-bs-target="#' . $subId . '" aria-expanded="false" aria-controls="' . $subId . '">Certificazioni (' . $count . ')</button>';
             echo '</div>';
             echo '<div class="text-nowrap">';
-            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Lingua" data-name="' . $linguaEsc . '">' . ICON_EDIT . '</button>';
-            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="Lingua" data-name="' . $linguaEsc . '">' . ICON_DELETE . '</button>';
+            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Lingua" data-name="' . $linguaEsc . '" aria-label="Modifica lingua ' . $linguaEsc . '" title="Modifica">' . ICON_EDIT . '</button>';
+            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="Lingua" data-name="' . $linguaEsc . '" aria-label="Elimina lingua ' . $linguaEsc . '" title="Elimina">' . ICON_DELETE . '</button>';
             echo '</div>';
             echo '</div>';
 
@@ -123,8 +123,8 @@ function creaAccordionLingue(mysqli $conn): void
                     echo '<li class="list-group-item d-flex justify-content-between align-items-center bg-light">';
                     echo '<span>' . $certEsc . '</span>';
                     echo '<div class="text-nowrap ms-2">';
-                    echo '<button type="button" class="btn btn-sm btn-primary me-2 admin-action-btn" data-action="edit" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '">' . ICON_EDIT . '</button>';
-                    echo '<button type="button" class="btn btn-sm btn-danger admin-action-btn" data-action="delete" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '">' . ICON_DELETE . '</button>';
+                    echo '<button type="button" class="btn btn-sm btn-primary me-2 admin-action-btn" data-action="edit" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '" aria-label="Modifica certificazione ' . $certEsc . '" title="Modifica">' . ICON_EDIT . '</button>';
+                    echo '<button type="button" class="btn btn-sm btn-danger admin-action-btn" data-action="delete" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '" aria-label="Elimina certificazione ' . $certEsc . '" title="Elimina">' . ICON_DELETE . '</button>';
                     echo '</div>';
                     echo '</li>';
                 }
@@ -133,7 +133,7 @@ function creaAccordionLingue(mysqli $conn): void
             }
             echo '<li class="list-group-item d-flex justify-content-between align-items-center bg-light">';
             echo '<span>Aggiungi certificazione per ' . $linguaEsc . '</span>';
-            echo '<button type="button" class="btn btn-sm btn-success admin-action-btn" data-action="add" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="add">' . ICON_ADD . '</button>';
+            echo '<button type="button" class="btn btn-sm btn-success admin-action-btn" data-action="add" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="add" aria-label="Aggiungi certificazione per ' . $linguaEsc . '" title="Aggiungi">' . ICON_ADD . '</button>';
             echo '</li>';
             echo '</ul>';
             echo '</div>';
@@ -147,7 +147,7 @@ function creaAccordionLingue(mysqli $conn): void
 
     echo '<li class="list-group-item d-flex justify-content-between align-items-center">';
     echo '<span>Aggiungi Lingue</span>';
-    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="Lingua" data-name="add">' . ICON_ADD . '</button>';
+    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="Lingua" data-name="add" aria-label="Aggiungi lingua" title="Aggiungi">' . ICON_ADD . '</button>';
     echo '</li>';
 
     echo '        </ul>
@@ -197,8 +197,8 @@ function creaAccordionIndirizzi(mysqli $conn): void
             echo '<button type="button" class="btn btn-sm btn-outline-secondary collapsed" data-bs-toggle="collapse" data-bs-target="#' . $subId . '" aria-expanded="false" aria-controls="' . $subId . '">Competenze (' . $count . ')</button>';
             echo '</div>';
             echo '<div class="text-nowrap">';
-            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Indirizzo" data-name="' . $indEsc . '">' . ICON_EDIT . '</button>';
-            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="Indirizzo" data-name="' . $indEsc . '">' . ICON_DELETE . '</button>';
+            echo '<button type="button" class="btn btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Indirizzo" data-name="' . $indEsc . '" aria-label="Modifica indirizzo ' . $indEsc . '" title="Modifica">' . ICON_EDIT . '</button>';
+            echo '<button type="button" class="btn btn-danger admin-action-btn" data-action="delete" data-entity="Indirizzo" data-name="' . $indEsc . '" aria-label="Elimina indirizzo ' . $indEsc . '" title="Elimina">' . ICON_DELETE . '</button>';
             echo '</div>';
             echo '</div>';
 
@@ -211,8 +211,8 @@ function creaAccordionIndirizzi(mysqli $conn): void
                     echo '<li class="list-group-item d-flex justify-content-between align-items-start bg-light gap-3">';
                     echo '<div><strong>' . $codiceEsc . '</strong><div class="small text-muted">' . $descEsc . '</div></div>';
                     echo '<div class="text-nowrap">';
-                    echo '<button type="button" class="btn btn-sm btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="' . $codiceEsc . '" data-desc="' . $descEsc . '">' . ICON_EDIT . '</button>';
-                    echo '<button type="button" class="btn btn-sm btn-danger admin-action-btn" data-action="delete" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="' . $codiceEsc . '">' . ICON_DELETE . '</button>';
+                    echo '<button type="button" class="btn btn-sm btn-primary me-2 admin-action-btn" data-action="edit" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="' . $codiceEsc . '" data-desc="' . $descEsc . '" aria-label="Modifica competenza ' . $codiceEsc . '" title="Modifica">' . ICON_EDIT . '</button>';
+                    echo '<button type="button" class="btn btn-sm btn-danger admin-action-btn" data-action="delete" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="' . $codiceEsc . '" aria-label="Elimina competenza ' . $codiceEsc . '" title="Elimina">' . ICON_DELETE . '</button>';
                     echo '</div>';
                     echo '</li>';
                 }
@@ -221,7 +221,7 @@ function creaAccordionIndirizzi(mysqli $conn): void
             }
             echo '<li class="list-group-item d-flex justify-content-between align-items-center bg-light">';
             echo '<span>Aggiungi competenza per ' . $indEsc . '</span>';
-            echo '<button type="button" class="btn btn-sm btn-success admin-action-btn" data-action="add" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="add">' . ICON_ADD . '</button>';
+            echo '<button type="button" class="btn btn-sm btn-success admin-action-btn" data-action="add" data-entity="Competenza" data-parent="' . $indEsc . '" data-name="add" aria-label="Aggiungi competenza per ' . $indEsc . '" title="Aggiungi">' . ICON_ADD . '</button>';
             echo '</li>';
             echo '</ul>';
             echo '</div>';
@@ -235,7 +235,7 @@ function creaAccordionIndirizzi(mysqli $conn): void
 
     echo '<li class="list-group-item d-flex justify-content-between align-items-center">';
     echo '<span>Aggiungi Indirizzi</span>';
-    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="Indirizzo" data-name="add">' . ICON_ADD . '</button>';
+    echo '<button type="button" class="btn btn-success admin-action-btn" data-action="add" data-entity="Indirizzo" data-name="add" aria-label="Aggiungi indirizzo" title="Aggiungi">' . ICON_ADD . '</button>';
     echo '</li>';
 
     echo '        </ul>

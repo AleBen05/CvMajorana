@@ -1,87 +1,166 @@
-// Seleziona gli elementi del form per email scolastica e personale
+// Validazione lato client del modulo di modifica profilo (php/privato.php)
 const emailScolastica = document.getElementById('emailScolastica');
 const emailPersonale = document.getElementById('emailPersonale');
 const dataNascita = document.getElementById('dataNascita');
 
 const emailScolasticaFeedback = document.getElementById('emailScolasticaFeedback');
 const emailPersonaleFeedback = document.getElementById('emailPersonaleFeedback');
-const esperienzaFeedback = document.getElementById('esperienzaFeedback');
 const dataNascitaFeedback = document.getElementById('dataNascitaFeedback');
+const salvaFeedback = document.getElementById('salvaFeedback');
 
-// Funzione principale per la validazione del form
 (function () {
   'use strict';
 
+  function impostaErrore(input, feedbackEl, messaggio) {
+    if (!input) {
+      return;
+    }
+    input.setCustomValidity(messaggio);
+    input.classList.add('is-invalid');
+    if (feedbackEl) {
+      feedbackEl.textContent = messaggio;
+      feedbackEl.style.display = 'block';
+    }
+  }
+
+  function pulisciErrore(input, feedbackEl) {
+    if (!input) {
+      return;
+    }
+    input.setCustomValidity('');
+    input.classList.remove('is-invalid');
+    if (feedbackEl) {
+      feedbackEl.style.display = '';
+    }
+  }
+
   // Trova tutti i form che necessitano di validazione
   var forms = document.querySelectorAll('.needs-validation');
-  
+
   Array.from(forms).forEach(function (form) {
     form.addEventListener('submit', function (event) {
-      // Impedisci l'invio del form se non è valido
-      if (!form.checkValidity()) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      var haErroriCustom = false;
 
       // Controllo che l'email scolastica e quella personale siano diverse
-      if (emailScolastica.value === emailPersonale.value) {
-        emailScolastica.classList.add('is-invalid');
-        emailPersonale.classList.add('is-invalid');
-        emailPersonaleFeedback.style.display = "block";
-        emailScolasticaFeedback.style.display = "block";
-        event.preventDefault();
-        event.stopPropagation();
-      } else {
-        emailScolastica.classList.remove('is-invalid');
-        emailPersonale.classList.remove('is-invalid');
-        emailPersonaleFeedback.style.display = "none";
-        emailScolasticaFeedback.style.display = "none";
+      if (emailScolastica && emailPersonale) {
+        var emailScolVal = emailScolastica.value.trim().toLowerCase();
+        var emailPersVal = emailPersonale.value.trim().toLowerCase();
+        if (emailPersVal !== '' && emailScolVal === emailPersVal) {
+          impostaErrore(
+            emailPersonale,
+            emailPersonaleFeedback,
+            "L'email personale deve essere diversa da quella scolastica."
+          );
+          if (emailScolasticaFeedback) {
+            emailScolasticaFeedback.style.display = 'none';
+          }
+          haErroriCustom = true;
+        } else {
+          pulisciErrore(emailPersonale, emailPersonaleFeedback);
+          pulisciErrore(emailScolastica, emailScolasticaFeedback);
+        }
       }
 
       // Controllo che lo studente abbia almeno 16 anni
-      const oggi = new Date();
-      const nascita = new Date(dataNascita.value);
-      let eta = oggi.getFullYear() - nascita.getFullYear();
-      const mesi = oggi.getMonth() - nascita.getMonth();
-      if (mesi < 0 || (mesi === 0 && oggi.getDate() < nascita.getDate())) {
-        eta--;
-      }
+      if (dataNascita && dataNascita.value) {
+        const oggi = new Date();
+        const nascita = new Date(dataNascita.value);
+        let eta = oggi.getFullYear() - nascita.getFullYear();
+        const mesi = oggi.getMonth() - nascita.getMonth();
+        if (mesi < 0 || (mesi === 0 && oggi.getDate() < nascita.getDate())) {
+          eta--;
+        }
 
-      if (eta < 16) {
-        dataNascitaFeedback.style.display = "block";
-        dataNascita.classList.add('is-invalid');
-        event.preventDefault();
-        event.stopPropagation();
-      } else {
-        dataNascita.classList.remove('is-invalid');
-        dataNascitaFeedback.style.display = "none";
+        if (eta < 16) {
+          impostaErrore(dataNascita, dataNascitaFeedback, 'Lo studente deve avere almeno 16 anni.');
+          haErroriCustom = true;
+        } else {
+          pulisciErrore(dataNascita, dataNascitaFeedback);
+        }
       }
 
       // Controllo sulle date di inizio e fine per ogni sezione di esperienza lavorativa
       var sections = form.querySelectorAll('.esperienzaLavorativa');
       for (let i = 0; i < sections.length; i++) {
-          var dataInizio = sections[i].querySelector('.dataInizio').value;
-          var dataFine = sections[i].querySelector('.dataFine').value;
-          var dataFeedback = sections[i].querySelector('.dataFeedback, [id^="dataFeedback"]'); // Seleziona il messaggio di errore delle date
+        var dataInizioInput = sections[i].querySelector('.dataInizio');
+        var dataFineInput = sections[i].querySelector('.dataFine');
+        var dataFeedback = sections[i].querySelector('.dataFeedback, [id^="dataFeedback"]');
+        var dataInizio = dataInizioInput ? dataInizioInput.value : '';
+        var dataFine = dataFineInput ? dataFineInput.value : '';
 
-          // Verifica se la data di inizio è maggiore della data di fine
-          if (dataInizio && dataFine && dataInizio > dataFine) {
-              if (dataFeedback) dataFeedback.style.display = "block";  // Mostra il messaggio di errore
-              sections[i].querySelector('.dataInizio').classList.add('is-invalid');
-              sections[i].querySelector('.dataFine').classList.add('is-invalid');
-              event.preventDefault();
-              event.stopPropagation();
-          } else {
-              if (dataFeedback) dataFeedback.style.display = "none";  // Nasconde il messaggio di errore
-              sections[i].querySelector('.dataInizio').classList.remove('is-invalid');
-              sections[i].querySelector('.dataFine').classList.remove('is-invalid');
+        if (dataInizio && dataFine && dataInizio > dataFine) {
+          impostaErrore(
+            dataInizioInput,
+            dataFeedback,
+            'La data di inizio non può essere successiva alla data di fine.'
+          );
+          if (dataFineInput) {
+            dataFineInput.classList.add('is-invalid');
           }
+          haErroriCustom = true;
+        } else {
+          pulisciErrore(dataInizioInput, dataFeedback);
+          if (dataFineInput) {
+            dataFineInput.classList.remove('is-invalid');
+          }
+        }
       }
 
+      if (haErroriCustom || !form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
 
-      // Aggiunge lo stato di validazione al form
-      //form.classList.add('was-validated');
+        // Scorre e porta il focus al primo campo non valido per rendere chiaro cosa blocca il salvataggio
+        var primoErrore = form.querySelector('.is-invalid, :invalid');
+        if (salvaFeedback) {
+          var labelText = '';
+          if (primoErrore) {
+            var container = primoErrore.closest('.py-2') || primoErrore.parentElement;
+            var labelEl = container ? container.querySelector('label') : null;
+            if (labelEl) {
+              labelText = labelEl.textContent.trim();
+            }
+          }
+          salvaFeedback.textContent = labelText
+            ? 'Impossibile salvare: controlla il campo "' + labelText + '" e gli altri campi evidenziati in rosso.'
+            : 'Impossibile salvare: controlla i campi evidenziati in rosso.';
+          salvaFeedback.classList.remove('d-none');
+        }
+        if (primoErrore && typeof primoErrore.scrollIntoView === 'function') {
+          primoErrore.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof primoErrore.focus === 'function') {
+            primoErrore.focus({ preventScroll: true });
+          }
+        }
+      } else if (salvaFeedback) {
+        salvaFeedback.classList.add('d-none');
+      }
 
+      // Aggiunge lo stato di validazione Bootstrap al form
+      form.classList.add('was-validated');
     }, false);
+
+    // Pulisce gli errori personalizzati mentre l'utente modifica i campi
+    form.addEventListener('input', function (event) {
+      var target = event.target;
+      if (salvaFeedback) {
+        salvaFeedback.classList.add('d-none');
+      }
+      if (target && (target.id === 'emailPersonale' || target.id === 'dataNascita')) {
+        var fb = target.id === 'emailPersonale' ? emailPersonaleFeedback : dataNascitaFeedback;
+        pulisciErrore(target, fb);
+      } else if (target && (target.classList.contains('dataInizio') || target.classList.contains('dataFine'))) {
+        var expRow = target.closest('.esperienzaLavorativa');
+        if (expRow) {
+          var di = expRow.querySelector('.dataInizio');
+          var df = expRow.querySelector('.dataFine');
+          var dfb = expRow.querySelector('.dataFeedback, [id^="dataFeedback"]');
+          pulisciErrore(di, dfb);
+          if (df) {
+            df.classList.remove('is-invalid');
+          }
+        }
+      }
+    });
   });
 })();
