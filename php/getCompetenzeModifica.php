@@ -7,7 +7,7 @@ require_once __DIR__ . '/security.php';
 
 startSecureSession();
 
-if (!isset($_SESSION['user']) || $_SESSION['user'] === 'admin') {
+if (!isset($_SESSION['user'])) {
     http_response_code(401);
     exit('Sessione non valida.');
 }
@@ -24,8 +24,12 @@ if (!$conn) {
 }
 
 $indirizzo = trim((string)($_POST['indirizzo'] ?? ''));
-// Usa sempre l'email dalla sessione autenticata (impedisce IDOR)
-$email = (string)$_SESSION['user'];
+// Gli studenti possono leggere solo le proprie competenze; l'admin può indicare lo studente da modificare
+if ($_SESSION['user'] === 'admin') {
+    $email = trim((string)($_POST['email'] ?? ''));
+} else {
+    $email = (string)$_SESSION['user'];
+}
 
 $stmtp = $conn->prepare('SELECT nomeCompetenza FROM possiede WHERE email = ?');
 $stmtp->bind_param('s', $email);

@@ -44,6 +44,7 @@ $csrf = csrfToken();
         <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
       <div>
+        <a class="btn btn-outline-success" href="./adminStudenti.php">Studenti</a>
         <a class="btn btn-outline-primary" href="./cambiaPassword.php">Cambia password</a>
         <a class="btn btn-primary" href="./logout.php">Logout</a>
         <a class="btn btn-primary" href="../index.html">Home</a>
