@@ -154,14 +154,31 @@ if (!$isUpdateMode) {
 $sent = 0;
 $failed = 0;
 $skipped = 0;
+$failedDetails = [];
+$totalRows = count($rows);
 
-foreach ($rows as $row) {
+if ($totalRows > 1 && function_exists('set_time_limit')) {
+    @set_time_limit(max(60, $totalRows * 3));
+}
+
+foreach ($rows as $index => $row) {
+    // Pausa tra invii consecutivi in modalità batch per evitare limiti di raffica SMTP/mail()
+    if ($index > 0 && $totalRows > 1) {
+        usleep(1500000);
+    }
+
     $emailScol = (string)$row['email'];
     $emailPers = trim((string)($row['emailPersonale'] ?? ''));
     $nome = trim((string)($row['nome'] ?? ''));
     $hasPassword = !empty($row['password']);
     $hasToken = trim((string)($row['emailToken'] ?? '')) !== '';
     $isAttivo = ($nome !== '' && $hasPassword && !$hasToken);
+
+    $ok = false;
+    $mailError = '';
+    if (function_exists('error_clear_last')) {
+        error_clear_last();
+    }
 
     if ($isUpdateMode) {
         if (!$isAttivo) {
@@ -188,6 +205,10 @@ foreach ($rows as $row) {
             $loginUrl,
             'Un curriculum aggiornato aiuta le aziende a trovare il tuo profilo più facilmente. Se i tuoi dati sono già corretti, puoi ignorare questa email.'
         );
+        if (!$ok) {
+            $lastErr = error_get_last();
+            $mailError = is_array($lastErr) && !empty($lastErr['message']) ? (string)$lastErr['message'] : 'mail() ha restituito false';
+        }
     } else {
         // Account già attivo: niente promemoria di registrazione/verifica
         if ($isAttivo) {
@@ -204,14 +225,16 @@ foreach ($rows as $row) {
 
         try {
             $newToken = generateUniqueReminderToken($conn);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
             $failed++;
+            $failedDetails[] = ['email' => $destEmail, 'error' => $e->getMessage()];
             continue;
         }
 
         $updateStmt->bind_param('ss', $newToken, $emailScol);
         if (!$updateStmt->execute()) {
             $failed++;
+            $failedDetails[] = ['email' => $destEmail, 'error' => 'Errore aggiornamento token'];
             continue;
         }
 
@@ -238,12 +261,17 @@ foreach ($rows as $row) {
                 'Abbiamo rinnovato il tuo link: è valido per 48 ore. Se non hai richiesto tu questo account, puoi ignorare questa email.'
             );
         }
+        if (!$ok) {
+            $lastErr = error_get_last();
+            $mailError = is_array($lastErr) && !empty($lastErr['message']) ? (string)$lastErr['message'] : 'mail() ha restituito false';
+        }
     }
 
     if ($ok) {
         $sent++;
     } else {
         $failed++;
+        $failedDetails[] = ['email' => $destEmail ?? $emailScol, 'error' => $mailError];
     }
 }
 
@@ -259,6 +287,7 @@ if ($sent === 0 && $failed > 0) {
         'sent' => $sent,
         'failed' => $failed,
         'skipped' => $skipped,
+        'failedDetails' => $failedDetails,
         'message' => "Impossibile inviare il promemoria ({$failed} errori).",
     ]);
     exit;
@@ -288,6 +317,7 @@ echo json_encode([
     'sent' => $sent,
     'failed' => $failed,
     'skipped' => $skipped,
+    'failedDetails' => $failedDetails,
     'message' => $msg,
 ]);
 exit;

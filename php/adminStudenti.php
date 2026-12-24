@@ -399,41 +399,101 @@ mysqli_close($conn);
       deleteModal.show();
     });
 
-    confirmRemindBtn.addEventListener('click', function() {
-      if (!pendingRemind) {
-        return;
-      }
-      const reqData = pendingRemind;
-      pendingRemind = null;
-      confirmRemindBtn.disabled = true;
-      if (remindAllBtn) {
-        remindAllBtn.disabled = true;
-      }
-      remindModal.hide();
-
-      const body = new URLSearchParams({ mode: reqData.mode, email: reqData.email });
-      fetch('./aggiorna/inviaPromemoriaAdmin.php', {
+    function inviaRichiestaPromemoria(mode, email) {
+      const body = new URLSearchParams({ mode: mode, email: email });
+      return fetch('./aggiorna/inviaPromemoriaAdmin.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
           'X-CSRF-Token': csrfToken
         },
         body: body.toString()
-      })
-        .then(function(res) { return res.json().then(function(data) { return { ok: res.ok, data: data }; }); })
-        .then(function(result) {
+      }).then(function(res) {
+        return res.json().then(function(data) { return { ok: res.ok, data: data }; });
+      });
+    }
+
+    confirmRemindBtn.addEventListener('click', async function() {
+      if (!pendingRemind) {
+        return;
+      }
+      const reqData = pendingRemind;
+      pendingRemind = null;
+      confirmRemindBtn.disabled = true;
+      if (remindAllBtn) remindAllBtn.disabled = true;
+      if (remindUpdateAllBtn) remindUpdateAllBtn.disabled = true;
+      if (remindDropdownBtn) remindDropdownBtn.disabled = true;
+      remindModal.hide();
+
+      const originalDropdownHtml = remindDropdownBtn ? remindDropdownBtn.innerHTML : '';
+
+      try {
+        if (reqData.mode === 'all' || reqData.mode === 'update_all') {
+          const singleMode = reqData.mode === 'update_all' ? 'update_single' : 'single';
+          const selector = reqData.mode === 'update_all' ? '.remind-update-btn' : '.remind-student-btn';
+          const targets = Array.from(tbody.querySelectorAll(selector)).map(function(btn) {
+            return { email: btn.dataset.email, label: btn.dataset.label || btn.dataset.email };
+          });
+
+          if (targets.length === 0) {
+            mostraToast('Nessuno studente idoneo trovato.', true);
+            return;
+          }
+
+          let sentCount = 0;
+          let skippedCount = 0;
+          const failedList = [];
+
+          // Invio sequenziale con pausa per rispettare il limite di raffica mail() di Altervista
+          for (let i = 0; i < targets.length; i++) {
+            if (remindDropdownBtn) {
+              remindDropdownBtn.textContent = 'Invio ' + (i + 1) + '/' + targets.length + '...';
+            }
+            try {
+              const result = await inviaRichiestaPromemoria(singleMode, targets[i].email);
+              if (result.ok && result.data && result.data.success) {
+                sentCount += Number(result.data.sent || 0);
+                skippedCount += Number(result.data.skipped || 0);
+                if ((result.data.failed || 0) > 0) {
+                  failedList.push(targets[i].label);
+                }
+              } else {
+                const detail = (result.data && result.data.failedDetails && result.data.failedDetails[0] && result.data.failedDetails[0].error)
+                  ? ' (' + result.data.failedDetails[0].error + ')'
+                  : '';
+                failedList.push(targets[i].label + detail);
+              }
+            } catch (e) {
+              failedList.push(targets[i].label);
+            }
+
+            if (i < targets.length - 1) {
+              await new Promise(function(resolve) { setTimeout(resolve, 1600); });
+            }
+          }
+
+          const parts = [sentCount + ' promemoria inviati'];
+          if (skippedCount > 0) parts.push(skippedCount + ' saltati');
+          if (failedList.length > 0) {
+            parts.push(failedList.length + ' falliti: ' + failedList.join(', '));
+          }
+          mostraToast(parts.join(', ') + '.', failedList.length > 0);
+        } else {
+          const result = await inviaRichiestaPromemoria(reqData.mode, reqData.email);
           if (!result.ok || !result.data.success) {
             throw new Error(result.data.message || "Impossibile inviare il promemoria.");
           }
           mostraToast(result.data.message || 'Promemoria inviato con successo.', (result.data.failed || 0) > 0);
-        })
-        .catch(function(err) {
-          mostraToast(err.message || "Errore durante l'invio del promemoria.", true);
-        })
-        .finally(function() {
-          confirmRemindBtn.disabled = false;
-          aggiornaContatorePromemoria();
-        });
+        }
+      } catch (err) {
+        mostraToast(err.message || "Errore durante l'invio del promemoria.", true);
+      } finally {
+        if (remindDropdownBtn) {
+          remindDropdownBtn.innerHTML = originalDropdownHtml;
+        }
+        confirmRemindBtn.disabled = false;
+        aggiornaContatorePromemoria();
+      }
     });
 
     function aggiornaContatorePromemoria() {
