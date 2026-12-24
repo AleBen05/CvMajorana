@@ -46,6 +46,28 @@ function startSecureSession(): void
 }
 
 /**
+ * Azzera completamente la sessione corrente e il relativo cookie (es. account rimosso/rinominato).
+ */
+function clearUserSession(): void
+{
+    startSecureSession();
+    $_SESSION = [];
+    if (PHP_SAPI !== 'cli' && !headers_sent() && ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            (bool)$params['secure'],
+            (bool)$params['httponly']
+        );
+    }
+    session_destroy();
+}
+
+/**
  * Escape sicuro per output HTML/attributi contro XSS.
  */
 function e(mixed $value): string
@@ -381,8 +403,14 @@ function validateStudentProfileData(
             return 'Completa azienda, data di inizio e data di fine per ogni esperienza lavorativa.';
         }
         $dStart = DateTimeImmutable::createFromFormat('!Y-m-d', $di);
+        $dStartErr = DateTimeImmutable::getLastErrors();
         $dEnd = DateTimeImmutable::createFromFormat('!Y-m-d', $df);
-        if (!$dStart || !$dEnd) {
+        $dEndErr = DateTimeImmutable::getLastErrors();
+        if (
+            !$dStart || !$dEnd
+            || ($dStartErr !== false && ($dStartErr['warning_count'] > 0 || $dStartErr['error_count'] > 0))
+            || ($dEndErr !== false && ($dEndErr['warning_count'] > 0 || $dEndErr['error_count'] > 0))
+        ) {
             return 'Una delle date inserite nelle esperienze lavorative non è valida.';
         }
         if ($dStart > $dEnd) {
@@ -392,6 +420,19 @@ function validateStudentProfileData(
     }
     if ($validExps < 1) {
         return 'Inserisci almeno un\'esperienza lavorativa o PCTO.';
+    }
+
+    // Se è selezionata un'università (diversa da Nessuna), la facoltà è obbligatoria
+    $universitaList = is_array($postData['universita'] ?? null) ? $postData['universita'] : [];
+    $facoltaList = is_array($postData['facoltaUniversita'] ?? null) ? $postData['facoltaUniversita'] : [];
+    foreach ($universitaList as $key => $uni) {
+        $uniVal = trim((string)$uni);
+        if ($uniVal !== '' && $uniVal !== 'Nessuna') {
+            $facVal = trim((string)($facoltaList[$key] ?? ''));
+            if ($facVal === '') {
+                return 'Inserisci la facoltà per ogni università selezionata.';
+            }
+        }
     }
 
     return null;

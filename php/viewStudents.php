@@ -82,7 +82,7 @@ if ($anniResult) {
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
         <span class="d-none d-sm-inline" id="home" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
-        <span id="" style=""><?php echo ($indirizzoParam === '%') ? 'Tutti gli indirizzi' : e($indirizzoParam); ?></span>
+        <span><?php echo ($indirizzoParam === '%') ? 'Tutti gli indirizzi' : e($indirizzoParam); ?></span>
       </div>
       <a class="btn btn-primary" href="../home.html">Torna all'elenco</a>
     </div>
@@ -93,7 +93,7 @@ if ($anniResult) {
   <div class="container-fluid">
     <div class="row">
       <div class="col custom-filtri">
-        <h4><strong><img src="../images/iconaFiltri.webp" style="width:1.5rem"> Filtri</strong></h4>
+        <h4><strong><img src="../images/iconaFiltri.webp" alt="Filtri" style="width:1.5rem"> Filtri</strong></h4>
         <div class="row">
           <div class="col-12">
             <div class="py-2">

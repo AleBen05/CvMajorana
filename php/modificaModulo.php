@@ -74,6 +74,7 @@ $oldStmt->close();
 
 if (!$oldRow) {
     mysqli_close($conn);
+    clearUserSession();
     renderErrorPage(404, 'Account non trovato', 'Impossibile trovare il tuo account.', '../login.php', 'Vai al login');
 }
 
@@ -217,15 +218,15 @@ try {
     }
 
     // Percorsi universitari
-    if (isset($_POST['universita']) && is_array($_POST['universita'])) {
-        $delStmt = $conn->prepare('DELETE FROM frequenta WHERE email = ?');
-        if (!$delStmt) {
-            throw new RuntimeException($conn->error, (int)$conn->errno);
-        }
-        $delStmt->bind_param('s', $email);
-        executeStmtOrThrow($delStmt, $conn);
-        $delStmt->close();
+    $delStmt = $conn->prepare('DELETE FROM frequenta WHERE email = ?');
+    if (!$delStmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
+    $delStmt->bind_param('s', $email);
+    executeStmtOrThrow($delStmt, $conn);
+    $delStmt->close();
 
+    if (isset($_POST['universita']) && is_array($_POST['universita'])) {
         $insStmt = $conn->prepare(
             'INSERT INTO frequenta (email, nomeUniversita, facoltaUniversita, statusUniversita)
              VALUES (?, ?, ?, ?)'
@@ -273,6 +274,8 @@ try {
             $altreCertificazioni = trim((string)($_POST['altraCertificazioneLingua'][$key] ?? ''));
             if ($certificazioniLingua === 'Altro') {
                 $certificazioniLingua = $altreCertificazioni !== '' ? $altreCertificazioni : 'Nessuna';
+            } elseif ($certificazioniLingua === '') {
+                $certificazioniLingua = 'Nessuna';
             }
             $insStmt->bind_param('ssss', $email, $linguaVal, $livello, $certificazioniLingua);
             executeStmtOrThrow($insStmt, $conn);

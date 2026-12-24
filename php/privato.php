@@ -51,6 +51,7 @@
   } else {
       $stmt->close();
       mysqli_close($conn);
+      clearUserSession();
       header('Location: ../login.php');
       exit;
   }
@@ -320,25 +321,26 @@
                       }
                       $stmtp->close();
                       
-                      $sql = "SELECT nomeCertificazione FROM certificazioniTecniche";    
+                      $sql = "SELECT nomeCertificazione FROM certificazioniTecniche ORDER BY nomeCertificazione ASC";    
                       $result = mysqli_query($conn, $sql);
-                      $totalCert = $result ? mysqli_num_rows($result) : 0;
-                      $riga = (int)ceil($totalCert / 2);
-                      $cont = 1;
-                      $id = 0;
-
-                      if ($result && $totalCert > 0) {
-                          while (($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) && ($cont <= $riga)) {
-                              $certRaw = $row['nomeCertificazione'];
-                              $cert = e($certRaw);
-                              $checked = in_array($certRaw, $certificazioniUtente, true) ? ' checked' : '';
-                              echo "<div class=\"form-check\">";
-                              echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\"{$checked}>";
-                              echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
-                              echo "</div>";
-                              $cont++;
-                              $id++;
+                      $tutteCertificazioni = [];
+                      if ($result) {
+                          while ($row = mysqli_fetch_assoc($result)) {
+                              $tutteCertificazioni[] = (string)$row['nomeCertificazione'];
                           }
+                          mysqli_free_result($result);
+                      }
+                      $totalCert = count($tutteCertificazioni);
+                      $riga = (int)ceil($totalCert / 2);
+
+                      for ($id = 0; $id < $riga; $id++) {
+                          $certRaw = $tutteCertificazioni[$id];
+                          $cert = e($certRaw);
+                          $checked = in_array($certRaw, $certificazioniUtente, true) ? ' checked' : '';
+                          echo "<div class=\"form-check\">";
+                          echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\"{$checked}>";
+                          echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
+                          echo "</div>";
                       }
                       
                   ?>
@@ -349,17 +351,14 @@
           <div class="col">
             <div class="py-2">
               <?php
-                if ($result && $totalCert > $riga) {
-                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-                        $certRaw = $row['nomeCertificazione'];
-                        $cert = e($certRaw);
-                        $checked = in_array($certRaw, $certificazioniUtente, true) ? ' checked' : '';
-                        echo "<div class=\"form-check\">";
-                        echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\"{$checked}>";
-                        echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
-                        echo "</div>";
-                        $id++;
-                    }
+                for ($id = $riga; $id < $totalCert; $id++) {
+                    $certRaw = $tutteCertificazioni[$id];
+                    $cert = e($certRaw);
+                    $checked = in_array($certRaw, $certificazioniUtente, true) ? ' checked' : '';
+                    echo "<div class=\"form-check\">";
+                    echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\"{$checked}>";
+                    echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
+                    echo "</div>";
                 }
               ?>
             </div>

@@ -48,14 +48,24 @@ if (!$conn) {
     exit('Connessione al database fallita.');
 }
 
-$sql = 'SELECT DISTINCT s.email, s.nome, s.cognome, s.votoMaturita, s.lode, s.annoUscita
+$sql = "SELECT DISTINCT s.email, s.nome, s.cognome, s.votoMaturita, s.lode, s.annoUscita
         FROM studenti AS s
         LEFT JOIN frequenta AS u ON s.email = u.email
         WHERE s.nome IS NOT NULL
-          AND s.votoMaturita >= ?';
+          AND s.email <> 'admin'";
 
-$types = 'i';
-$params = [$votoUscita];
+$types = '';
+$params = [];
+
+if ($votoUscita > 60) {
+    $sql .= ' AND s.votoMaturita >= ?';
+    $types .= 'i';
+    $params[] = $votoUscita;
+} else {
+    $sql .= ' AND (s.votoMaturita IS NULL OR s.votoMaturita >= ?)';
+    $types .= 'i';
+    $params[] = $votoUscita;
+}
 
 if ($annoUscita !== '%') {
     $sql .= ' AND s.annoUscita = ?';
@@ -131,18 +141,16 @@ mysqli_close($conn);
 if (count($rows) > 0) {
     $renderStudentItem = static function (array $mainRow, int $contId): void {
         $nomeCognome = e(($mainRow['nome'] ?? '') . ' ' . ($mainRow['cognome'] ?? ''));
-        $voto = e($mainRow['votoMaturita'] ?? '');
-        $anno = e($mainRow['annoUscita'] ?? '');
+        $votoLabel = ($mainRow['votoMaturita'] !== null && $mainRow['votoMaturita'] !== '')
+            ? e($mainRow['votoMaturita']) . '/100' . ((int)($mainRow['lode'] ?? 0) === 1 ? ' con lode' : '')
+            : 'N/D';
+        $anno = ($mainRow['annoUscita'] !== null && $mainRow['annoUscita'] !== '') ? e($mainRow['annoUscita']) : 'N/D';
         $emailAttr = e((string)$mainRow['email']);
         echo '<div class="accordion-item">';
         echo '<h2 class="accordion-header">';
         echo '<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse' . $contId . '" aria-expanded="false" aria-controls="collapse' . $contId . '">';
         echo '<span class="col-5">' . $nomeCognome . '</span>';
-        echo '<span class="col-3">' . $voto . '/100';
-        if ((int)($mainRow['lode'] ?? 0) === 1) {
-            echo ' con lode';
-        }
-        echo '</span>';
+        echo '<span class="col-3">' . $votoLabel . '</span>';
         echo '<span class="col-3">' . $anno . '</span>';
         echo '</button>';
         echo '</h2>';

@@ -52,7 +52,7 @@ function createUniqueEmailToken(mysqli $conn): string
     return $token;
 }
 
-$stmt = $conn->prepare('SELECT nome FROM studenti WHERE email = ? LIMIT 1');
+$stmt = $conn->prepare('SELECT nome, password FROM studenti WHERE email = ? LIMIT 1');
 if (!$stmt) {
     mysqli_close($conn);
     renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', '../registration.html', 'Torna alla registrazione');
@@ -63,7 +63,7 @@ $result = $stmt->get_result();
 $existing = $result ? $result->fetch_assoc() : null;
 $stmt->close();
 
-if ($existing && !empty($existing['nome'])) {
+if ($existing && (!empty($existing['nome']) || !empty($existing['password']))) {
     mysqli_close($conn);
     header('Location: ../login.php?msg=already_registered&email=' . urlencode($email));
     exit;
@@ -76,10 +76,14 @@ $emailToken = createUniqueEmailToken($conn);
 
 if ($existing) {
     $writeStmt = $conn->prepare('UPDATE studenti SET emailToken = ?, emailTokenExpiresAt = DATE_ADD(NOW(), INTERVAL 24 HOUR) WHERE email = ?');
-    $writeStmt->bind_param('ss', $emailToken, $email);
+    if ($writeStmt) {
+        $writeStmt->bind_param('ss', $emailToken, $email);
+    }
 } else {
     $writeStmt = $conn->prepare('INSERT INTO studenti (email, emailToken, emailTokenExpiresAt) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 24 HOUR))');
-    $writeStmt->bind_param('ss', $email, $emailToken);
+    if ($writeStmt) {
+        $writeStmt->bind_param('ss', $email, $emailToken);
+    }
 }
 
 if (!$writeStmt || !$writeStmt->execute()) {

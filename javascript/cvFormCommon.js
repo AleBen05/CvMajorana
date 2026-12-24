@@ -173,6 +173,15 @@ function bloccaAltriCampi() {
       statusSelect.removeAttribute('readonly');
       statusSelect.setAttribute('required', 'required');
       statusSelect.disabled = false;
+      // Ripristina un valore valido se la tendina era stata svuotata selezionando "Nessuna"
+      if (!statusSelect.value) {
+        const defaultStatusOpt = statusSelect.querySelector('option[value="Laurea in corso"]');
+        if (defaultStatusOpt) {
+          defaultStatusOpt.selected = true;
+        } else if (statusSelect.options.length > 0) {
+          statusSelect.selectedIndex = 0;
+        }
+      }
 
       // Rimuove il campo nascosto se il select è attivo
       const hiddenInput = percorso.querySelector('.hiddenStatusInput');
@@ -183,12 +192,35 @@ function bloccaAltriCampi() {
   });
 }
 
+// Ripulisce eventuali classi/messaggi di errore clonati da una riga precedente
+function pulisciStatoValidazioneBlocco(blocco) {
+  blocco.querySelectorAll('.is-invalid, .is-valid').forEach(function(el) {
+    el.classList.remove('is-invalid', 'is-valid');
+    if (typeof el.setCustomValidity === 'function') {
+      el.setCustomValidity('');
+    }
+  });
+  blocco.querySelectorAll('.invalid-feedback').forEach(function(fb) {
+    fb.style.display = '';
+  });
+}
+
 // Inizializza la logica comune dei form CV (registrazione e modifica)
 function initCvFormCommon(options) {
   const certificazioniUrl = options.certificazioniUrl;
   const preserveSelectedCert = Boolean(options.preserveSelectedCert);
   const defaultLingua = options.defaultLingua || null;
   const onReady = typeof options.onReady === 'function' ? options.onReady : null;
+
+  // Imposta subito l'eventuale lingua predefinita prima di caricare le certificazioni (evita race condition)
+  if (defaultLingua) {
+    document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
+      const defaultOpt = linguaSelect.querySelector('option[value="' + defaultLingua + '"]');
+      if (defaultOpt) {
+        defaultOpt.selected = true;
+      }
+    });
+  }
 
   // Carica le certificazioni linguistiche dal server al caricamento della pagina
   fetch(certificazioniUrl)
@@ -283,12 +315,16 @@ function initCvFormCommon(options) {
       regioneSelect.dispatchEvent(new Event('change'));
     }
 
-    // Imposta l'eventuale lingua predefinita (es. Inglese in registrazione)
+    // Imposta l'eventuale lingua predefinita e riallinea le certificazioni se già caricate
     if (defaultLingua) {
       document.querySelectorAll('.form-select[name="lingua[]"]').forEach(function(linguaSelect) {
         const defaultOpt = linguaSelect.querySelector('option[value="' + defaultLingua + '"]');
-        if (defaultOpt) {
+        if (defaultOpt && !defaultOpt.selected) {
           defaultOpt.selected = true;
+          if (certificazioniPerLingua) {
+            const certSel = linguaSelect.closest('.competenzaLinguistica').querySelector('.form-select[name="certificazioniLingua[]"]');
+            aggiornaCertificazioniLinguaInBlocco(linguaSelect, certSel, false);
+          }
         }
       });
     }
@@ -347,6 +383,7 @@ function initCvFormCommon(options) {
       });
 
       // Reset dei campi nel nuovo blocco clonato
+      pulisciStatoValidazioneBlocco(newExperience);
       newExperience.querySelector('.azienda').value = '';
       newExperience.querySelector('.dataInizio').value = '';
       newExperience.querySelector('.dataFine').value = '';
@@ -378,6 +415,7 @@ function initCvFormCommon(options) {
       });
 
       // Reset dei campi nel nuovo blocco clonato
+      pulisciStatoValidazioneBlocco(newPercorsoStudi);
       newPercorsoStudi.querySelector('.universita').value = 'Nessuna';
       newPercorsoStudi.querySelector('.facoltaUniversita').value = '';
       newPercorsoStudi.querySelector('.statusUniversita').value = 'Laurea in corso';
@@ -405,7 +443,8 @@ function initCvFormCommon(options) {
         toggleRemoveCompetenzaBtnVisibility();
       });
 
-      // Reset del campo libero "altre certificazioni"
+      // Reset del campo libero "altre certificazioni" e stato validazione
+      pulisciStatoValidazioneBlocco(newCompetenzaLinguistica);
       const linguaSelect = newCompetenzaLinguistica.querySelector('.form-select[name="lingua[]"]');
       const certificazioniLinguaSelect = newCompetenzaLinguistica.querySelector('.form-select[name="certificazioniLingua[]"]');
       const altraInput = newCompetenzaLinguistica.querySelector('.altreCertificazioni');

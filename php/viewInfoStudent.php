@@ -254,7 +254,9 @@ if ($studentRes && $studentRes->num_rows > 0) {
 			$langStmt->bind_param('s', $email);
 			$langStmt->execute();
 			$langRes = $langStmt->get_result();
-			if ($langRes) {
+			if (!$langRes || $langRes->num_rows === 0) {
+				echo '<div class="row"><div class="col"><input type="text" class="form-control mb-2" placeholder="Nessuna" value="Nessuna" readonly></div><div class="col"></div></div>';
+			} else {
 				while ($row = $langRes->fetch_assoc()) {
 					echo '<div>
 							<div class="row">
@@ -296,7 +298,9 @@ if ($studentRes && $studentRes->num_rows > 0) {
 			$expStmt->bind_param('s', $email);
 			$expStmt->execute();
 			$expRes = $expStmt->get_result();
-			if ($expRes) {
+			if (!$expRes || $expRes->num_rows === 0) {
+				echo '<div class="row"><div class="col"><input type="text" class="form-control mb-2" placeholder="Nessuna" value="Nessuna" readonly></div><div class="col"></div></div>';
+			} else {
 				while ($row = $expRes->fetch_assoc()) {
 					$pctoChecked = ((int)$row['pcto'] === 1) ? ' checked' : '';
 					echo '<div class="col-6">

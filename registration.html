@@ -68,12 +68,12 @@
       var emailError = document.getElementById('emailError');
       var emailValue = emailField.value.trim().toLowerCase();
 
-      if (emailValue.length <= '@majorana.org'.length || !emailValue.endsWith('@majorana.org')) {
+      emailField.value = emailValue;
+      if (!emailField.checkValidity() || emailValue.length <= '@majorana.org'.length || !emailValue.endsWith('@majorana.org')) {
         event.preventDefault(); // Blocca l'invio del modulo
         emailField.classList.add('is-invalid');
         emailError.style.display = 'block';
       } else {
-        emailField.value = emailValue;
         emailField.classList.remove('is-invalid');
         emailError.style.display = 'none';
       }

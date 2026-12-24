@@ -22,6 +22,7 @@ $stmt = $conn->prepare(
      FROM studenti
      WHERE emailToken = ?
        AND nome IS NULL
+       AND password IS NULL
        AND emailTokenExpiresAt IS NOT NULL
        AND emailTokenExpiresAt > NOW()
      LIMIT 1'

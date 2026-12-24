@@ -95,13 +95,13 @@ function creaAccordionLingue(mysqli $conn): void
 
     $result = mysqli_query($conn, 'SELECT nomeLingua FROM lingue ORDER BY nomeLingua ASC');
     if ($result && mysqli_num_rows($result) > 0) {
-        $idx = 0;
         while ($row = mysqli_fetch_assoc($result)) {
             $linguaRaw = (string)$row['nomeLingua'];
             $linguaEsc = e($linguaRaw);
             $certs = $certsByLang[$linguaRaw] ?? [];
             $count = count($certs);
-            $subId = 'collapseLangCert_' . $idx;
+            // ID stabile basato sul nome della lingua (evita di riaprire la lingua sbagliata dopo inserimenti/eliminazioni)
+            $subId = 'collapseLangCert_' . substr(md5($linguaRaw), 0, 10);
 
             echo '<li class="list-group-item">';
             echo '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">';
@@ -120,11 +120,16 @@ function creaAccordionLingue(mysqli $conn): void
             if ($count > 0) {
                 foreach ($certs as $certRaw) {
                     $certEsc = e($certRaw);
+                    $isSystemCert = in_array(strtolower($certRaw), ['nessuna', 'altro'], true);
                     echo '<li class="list-group-item d-flex justify-content-between align-items-center bg-light">';
                     echo '<span>' . $certEsc . '</span>';
                     echo '<div class="text-nowrap ms-2">';
-                    echo '<button type="button" class="btn btn-sm btn-primary me-2 admin-action-btn" data-action="edit" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '" aria-label="Modifica certificazione ' . $certEsc . '" title="Modifica">' . ICON_EDIT . '</button>';
-                    echo '<button type="button" class="btn btn-sm btn-danger admin-action-btn" data-action="delete" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '" aria-label="Elimina certificazione ' . $certEsc . '" title="Elimina">' . ICON_DELETE . '</button>';
+                    if ($isSystemCert) {
+                        echo '<span class="badge text-bg-secondary">Di sistema</span>';
+                    } else {
+                        echo '<button type="button" class="btn btn-sm btn-primary me-2 admin-action-btn" data-action="edit" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '" aria-label="Modifica certificazione ' . $certEsc . '" title="Modifica">' . ICON_EDIT . '</button>';
+                        echo '<button type="button" class="btn btn-sm btn-danger admin-action-btn" data-action="delete" data-entity="CertificazioneLingua" data-parent="' . $linguaEsc . '" data-name="' . $certEsc . '" aria-label="Elimina certificazione ' . $certEsc . '" title="Elimina">' . ICON_DELETE . '</button>';
+                    }
                     echo '</div>';
                     echo '</li>';
                 }
@@ -138,7 +143,6 @@ function creaAccordionLingue(mysqli $conn): void
             echo '</ul>';
             echo '</div>';
             echo '</li>';
-            $idx++;
         }
         mysqli_free_result($result);
     } else {
@@ -182,13 +186,13 @@ function creaAccordionIndirizzi(mysqli $conn): void
 
     $result = mysqli_query($conn, 'SELECT nomeIndirizzo FROM indirizzi ORDER BY nomeIndirizzo ASC');
     if ($result && mysqli_num_rows($result) > 0) {
-        $idx = 0;
         while ($row = mysqli_fetch_assoc($result)) {
             $indRaw = (string)$row['nomeIndirizzo'];
             $indEsc = e($indRaw);
             $comps = $compByIndirizzo[$indRaw] ?? [];
             $count = count($comps);
-            $subId = 'collapseIndComp_' . $idx;
+            // ID stabile basato sul nome dell'indirizzo
+            $subId = 'collapseIndComp_' . substr(md5($indRaw), 0, 10);
 
             echo '<li class="list-group-item">';
             echo '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">';
@@ -226,7 +230,6 @@ function creaAccordionIndirizzi(mysqli $conn): void
             echo '</ul>';
             echo '</div>';
             echo '</li>';
-            $idx++;
         }
         mysqli_free_result($result);
     } else {

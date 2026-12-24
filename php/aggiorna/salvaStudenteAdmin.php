@@ -81,7 +81,7 @@ if ($annoUscita !== null && ($annoUscita < 1950 || $annoUscita > 2100)) {
     renderErrorPage(400, 'Anno di diploma non valido', "L'anno di diploma deve essere compreso tra 1950 e 2100.", $backHref, 'Torna al form', '../..');
 }
 
-// Validazione date esperienze (opzionali per l'admin, ma coerenti se compilate)
+// Validazione esperienze (opzionali per l'admin, ma formato date e azienda coerenti se compilate)
 if (isset($_POST['azienda']) && is_array($_POST['azienda'])) {
     foreach ($_POST['azienda'] as $key => $azienda) {
         $aziendaVal = trim((string)$azienda);
@@ -89,6 +89,18 @@ if (isset($_POST['azienda']) && is_array($_POST['azienda'])) {
         $df = trim((string)($_POST['dataFine'][$key] ?? ''));
         if ($aziendaVal === '' && $di === '' && $df === '') {
             continue;
+        }
+        if ($aziendaVal === '' && ($di !== '' || $df !== '')) {
+            renderErrorPage(400, 'Azienda mancante', 'Inserisci il nome dell\'azienda per ogni esperienza lavorativa con date compilate.', $backHref, 'Torna al form', '../..');
+        }
+        foreach ([$di, $df] as $dateVal) {
+            if ($dateVal !== '') {
+                $dObj = DateTimeImmutable::createFromFormat('!Y-m-d', $dateVal);
+                $dErr = DateTimeImmutable::getLastErrors();
+                if (!$dObj || ($dErr !== false && ($dErr['warning_count'] > 0 || $dErr['error_count'] > 0))) {
+                    renderErrorPage(400, 'Date non valide', 'Una delle date inserite nelle esperienze lavorative non è valida.', $backHref, 'Torna al form', '../..');
+                }
+            }
         }
         if ($di !== '' && $df !== '' && $di > $df) {
             renderErrorPage(400, 'Date non valide', 'La data di inizio di una esperienza lavorativa non può essere successiva alla data di fine.', $backHref, 'Torna al form', '../..');
@@ -357,6 +369,8 @@ try {
             $altreCertificazioni = trim((string)($_POST['altraCertificazioneLingua'][$key] ?? ''));
             if ($certificazioniLingua === 'Altro') {
                 $certificazioniLingua = $altreCertificazioni !== '' ? $altreCertificazioni : 'Nessuna';
+            } elseif ($certificazioniLingua === '') {
+                $certificazioniLingua = 'Nessuna';
             }
             $insStmt->bind_param('ssss', $email, $linguaVal, $livello, $certificazioniLingua);
             executeStmtOrThrow($insStmt, $conn);

@@ -83,9 +83,12 @@ if (!$ok || $affected !== 1) {
       <div class="col custom-side"></div>
       <div class="col custom-col">
 
-        <h1 class="text-center" style="font-size: 50px; margin-top: 200px">Registrazione effettuata</h1>
+        <h1 class="text-center" style="font-size: 50px; margin-top: 160px">Registrazione effettuata</h1>
         <div class="d-flex justify-content-center">
           <img src="../images/check.webp" alt="Check" id="check" style="width:9rem" class="mt-4">
+        </div>
+        <div class="d-flex justify-content-center mt-4">
+          <a class="btn btn-primary" href="../login.php">Vai al login</a>
         </div>
 
       </div>

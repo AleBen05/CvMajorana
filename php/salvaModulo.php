@@ -74,6 +74,7 @@ $authStmt = $conn->prepare(
      WHERE email = ?
        AND emailToken = ?
        AND nome IS NULL
+       AND password IS NULL
        AND emailTokenExpiresAt IS NOT NULL
        AND emailTokenExpiresAt > NOW()
      LIMIT 1'
@@ -94,6 +95,10 @@ if (!$authRow) {
 
 // Genera nuovo token crittografico univoco per la verifica dell'email personale
 $checkTokenStmt = $conn->prepare('SELECT COUNT(*) AS count FROM studenti WHERE emailToken = ?');
+if (!$checkTokenStmt) {
+    mysqli_close($conn);
+    renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', $moduloBackHref, 'Torna al modulo');
+}
 do {
     $newEmailToken = generateSecureToken(32);
     $checkTokenStmt->bind_param('s', $newEmailToken);
@@ -253,15 +258,15 @@ try {
     }
 
     // Percorsi universitari
-    if (isset($_POST['universita']) && is_array($_POST['universita'])) {
-        $delStmt = $conn->prepare('DELETE FROM frequenta WHERE email = ?');
-        if (!$delStmt) {
-            throw new RuntimeException($conn->error, (int)$conn->errno);
-        }
-        $delStmt->bind_param('s', $email);
-        executeStmtOrThrow($delStmt, $conn);
-        $delStmt->close();
+    $delStmt = $conn->prepare('DELETE FROM frequenta WHERE email = ?');
+    if (!$delStmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
+    $delStmt->bind_param('s', $email);
+    executeStmtOrThrow($delStmt, $conn);
+    $delStmt->close();
 
+    if (isset($_POST['universita']) && is_array($_POST['universita'])) {
         $insStmt = $conn->prepare(
             'INSERT INTO frequenta (email, nomeUniversita, facoltaUniversita, statusUniversita)
              VALUES (?, ?, ?, ?)'
@@ -309,6 +314,8 @@ try {
             $altreCertificazioni = trim((string)($_POST['altraCertificazioneLingua'][$key] ?? ''));
             if ($certificazioniLingua === 'Altro') {
                 $certificazioniLingua = $altreCertificazioni !== '' ? $altreCertificazioni : 'Nessuna';
+            } elseif ($certificazioniLingua === '') {
+                $certificazioniLingua = 'Nessuna';
             }
             $insStmt->bind_param('ssss', $email, $linguaVal, $livello, $certificazioniLingua);
             executeStmtOrThrow($insStmt, $conn);
