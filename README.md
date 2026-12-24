@@ -36,6 +36,15 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 > **Nota:** per gli ambienti locali alcuni link/redirect in `javascript/linkNavBar.js` e nelle email inviate da `php/registration.php`, `php/salvaModulo.php` e `php/modificaModulo.php` puntano al dominio Altervista.
 
+## Deploy automatico su Altervista
+
+Il workflow `.github/workflows/deploy.yml` esegue il controllo sintassi PHP (`php -l`) e sincronizza automaticamente i file modificati su Altervista via FTPS ad ogni `push` su `main` (oppure manualmente dalla scheda **Actions** di GitHub), escludendo `php/config.php`, `database/`, `imagesPNG/`, `imagesUpscaled/`, `.github/`, `README.md`, `LICENSE` e `Bug.txt`.
+
+Per attivarlo, configurare in **Settings → Secrets and variables → Actions** i tre secret:
+- `FTP_SERVER` (`ftp.cvmajorana.altervista.org`)
+- `FTP_USERNAME` (`cvmajorana`)
+- `FTP_PASSWORD`
+
 ## Licenza
 
 Distribuito sotto licenza **GNU General Public License v3.0** (vedi [LICENSE](LICENSE)).
