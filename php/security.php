@@ -197,3 +197,20 @@ function openDbConnection(string $dbhost, string $dbuser, string $dbpwd, string 
     mysqli_set_charset($conn, 'utf8mb4');
     return $conn;
 }
+
+/**
+ * Esegue uno statement preparato e lancia RuntimeException con codice errore MySQL in caso di fallimento.
+ * Necessario perché openDbConnection() usa MYSQLI_REPORT_OFF.
+ */
+function executeStmtOrThrow(mysqli_stmt|false $stmt, mysqli $conn): void
+{
+    if (!$stmt) {
+        throw new RuntimeException($conn->error ?: 'Errore preparazione query.', (int)$conn->errno);
+    }
+    if (!$stmt->execute()) {
+        $errno = (int)($stmt->errno ?: $conn->errno);
+        $error = $stmt->error ?: $conn->error ?: 'Errore esecuzione query.';
+        $stmt->close();
+        throw new RuntimeException($error, $errno);
+    }
+}

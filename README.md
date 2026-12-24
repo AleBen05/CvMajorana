@@ -18,7 +18,7 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 ## Struttura della cartella
 
 - `/` — pagine principali (`index.html`, `home.html`, `login.php`, `registration.html`, `modulo.php`, `email.html`, `updateDati.html`).
-- `php/` — endpoint backend, sicurezza (`security.php`), aree riservate e gestione filtri (`accordation.php`, `viewStudents.php`, `viewInfoStudent.php`, `privato.php`, `admin.php`, `cambiaPassword.php`, `config.php`, ecc.).
+- `php/` — endpoint backend, sicurezza (`security.php`), aree riservate e gestione filtri (`accordation.php`, `viewStudents.php`, `viewInfoStudent.php`, `privato.php`, `admin.php`, `cambiaPassword.php`, `config.example.php`, ecc.).
 - `php/aggiorna/` — endpoint CRUD del pannello amministratore (`aggiornaCertificazioni.php`, `aggiornaUniversita.php`, `aggiornaLingue.php`, `aggiornaAccordation.php`).
 - `javascript/` — script condivisi (`cvFormCommon.js`), gestione form (`module.js`, `precomp.js`), validazione, filtri desktop/mobile e navigazione.
 - `images/` — immagini `.webp` usate dal sito.
@@ -31,7 +31,11 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 1. Copiare la cartella nella root di un server locale con PHP 8.2 e MySQL (es. XAMPP / Laragon / WAMP).
 2. Creare il database `my_cvmajorana` e importare `database/schema.sql`.
-3. Configurare le credenziali di connessione in `php/config.php` (`$dbhost`, `$dbuser`, `$dbpwd`, `$dbname`).
+3. Copiare `php/config.example.php` in `php/config.php` e configurare le credenziali di connessione (`$dbhost`, `$dbuser`, `$dbpwd`, `$dbname`).
 4. Aprire il progetto dal browser (es. `http://localhost/CvMajorana/index.html`).
 
 > **Nota:** per gli ambienti locali alcuni link/redirect in `javascript/linkNavBar.js` e nelle email inviate da `php/registration.php`, `php/salvaModulo.php` e `php/modificaModulo.php` puntano al dominio Altervista.
+
+## Licenza
+
+Distribuito sotto licenza **GNU General Public License v3.0** (vedi [LICENSE](LICENSE)).

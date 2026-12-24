@@ -107,7 +107,8 @@
       <div class="col custom-col">
 
         <h1 class="text-center mt-3">CVMajorana - Cambio password</h1>
-        <form class="border border-2 p-3 needs-validation" novalidate>
+        <div id="formFeedback" class="alert d-none mt-3" role="alert"></div>
+        <form id="cambiaPasswordForm" class="border border-2 p-3 needs-validation" novalidate>
             <?php echo csrfField(); ?>
             <div class="py-2">
                 <label class="form-label">Email</label>
@@ -201,107 +202,123 @@
 
     function togglePasswordVisibility(event, id) {
       event.preventDefault();
-      var input = document.getElementById(id);
-      if (input.type === "password") {
-          input.type = "text";
-      } else {
-          input.type = "password";
-      }
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
     }
 
-    salva.addEventListener("click", function(event) {
+    document.getElementById('cambiaPasswordForm').addEventListener('submit', function(event) {
       event.preventDefault();
 
       const oldPasswordField = document.getElementById('oldPassword');
       const newPasswordField = document.getElementById('newPassword');
       const confermaPasswordField = document.getElementById('confermaPassword');
+      const oldPassword = oldPasswordField.value;
       const newPassword = newPasswordField.value;
       const confermaPassword = confermaPasswordField.value;
-      const oldPassword = oldPasswordField.value;
 
       const oldPasswordFeedback = document.getElementById('oldPasswordFeedback');
       const newPasswordFeedback = document.getElementById('newPasswordFeedback');
       const confermaPasswordFeedback = document.getElementById('confermaPasswordFeedback');
+      const formFeedback = document.getElementById('formFeedback');
+
+      formFeedback.className = 'alert d-none mt-3';
+      formFeedback.textContent = '';
 
       let valid = true;
 
-      if (oldPassword === "") {
+      if (oldPassword === '') {
         oldPasswordField.classList.add('is-invalid');
-        oldPasswordFeedback.textContent = "La vecchia password non può essere vuota.";
-        oldPasswordFeedback.style.display = "block";
+        oldPasswordFeedback.textContent = 'La vecchia password non può essere vuota.';
+        oldPasswordFeedback.style.display = 'block';
         valid = false;
       } else {
         oldPasswordField.classList.remove('is-invalid');
-        oldPasswordFeedback.style.display = "none";
+        oldPasswordFeedback.style.display = 'none';
       }
 
-      // Controllo se i campi sono vuoti
-      if (newPassword === "" || confermaPassword === "") {
+      const passwordValida = newPassword.length >= 8 &&
+        !/\s/.test(newPassword) &&
+        /[A-Z]/.test(newPassword) &&
+        /[0-9]/.test(newPassword) &&
+        /[^a-zA-Z0-9]/.test(newPassword);
+
+      if (newPassword === '' || confermaPassword === '') {
         newPasswordField.classList.add('is-invalid');
-        newPasswordFeedback.textContent = "La nuova password non può essere vuota.";
-        newPasswordFeedback.style.display = "block";
+        newPasswordFeedback.textContent = 'La nuova password non può essere vuota.';
+        newPasswordFeedback.style.display = 'block';
         confermaPasswordField.classList.add('is-invalid');
-        confermaPasswordFeedback.textContent = "La conferma della password non può essere vuota.";
-        confermaPasswordFeedback.style.display = "block";
+        confermaPasswordFeedback.textContent = 'La conferma della password non può essere vuota.';
+        confermaPasswordFeedback.style.display = 'block';
+        valid = false;
+      } else if (!passwordValida) {
+        newPasswordField.classList.add('is-invalid');
+        newPasswordFeedback.textContent = 'La nuova password deve avere almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio.';
+        newPasswordFeedback.style.display = 'block';
+        confermaPasswordField.classList.remove('is-invalid');
+        confermaPasswordFeedback.style.display = 'none';
+        valid = false;
+      } else if (newPassword !== confermaPassword) {
+        newPasswordField.classList.add('is-invalid');
+        confermaPasswordField.classList.add('is-invalid');
+        newPasswordFeedback.textContent = 'Le password non corrispondono.';
+        confermaPasswordFeedback.textContent = 'Le password non corrispondono.';
+        newPasswordFeedback.style.display = 'block';
+        confermaPasswordFeedback.style.display = 'block';
         valid = false;
       } else {
         newPasswordField.classList.remove('is-invalid');
         confermaPasswordField.classList.remove('is-invalid');
-        newPasswordFeedback.style.display = "none";
-        confermaPasswordFeedback.style.display = "none";
+        newPasswordFeedback.style.display = 'none';
+        confermaPasswordFeedback.style.display = 'none';
       }
 
-      // Controllo se le password corrispondono
-      if (newPassword !== confermaPassword) {
-        newPasswordField.classList.add('is-invalid');
-        confermaPasswordField.classList.add('is-invalid');
-        newPasswordFeedback.textContent = "Le password non corrispondono.";
-        confermaPasswordFeedback.textContent = "Le password non corrispondono.";
-        newPasswordFeedback.style.display = "block";
-        confermaPasswordFeedback.style.display = "block";
-        valid = false;
+      if (!valid) {
+        return;
       }
 
-      if (valid) {
-          // Invia la richiesta AJAX
-          const xhr = new XMLHttpRequest();
-          xhr.open("POST", "./salvaNuovaPassword.php", true);
-          xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
-          xhr.onreadystatechange = function() {
-              if (xhr.readyState === XMLHttpRequest.DONE) {
-                  if (xhr.status === 200) {
-                      const response = JSON.parse(xhr.responseText);
+      const csrfInput = document.querySelector('input[name="csrf_token"]');
+      const body = new URLSearchParams({
+        csrf_token: csrfInput ? csrfInput.value : '',
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+        confermaPassword: confermaPassword
+      });
 
-                      // Se errore, mostra il messaggio di errore vicino ai campi
-                      if (!response.success) {
-                          if (response.message.includes('vecchia password')) {
-                              oldPasswordField.classList.add('is-invalid');
-                              oldPasswordFeedback.textContent = response.message;
-                              oldPasswordFeedback.style.display = "block";
-                          } else {
-                              newPasswordField.classList.add('is-invalid');
-                              confermaPasswordField.classList.add('is-invalid');
-                              newPasswordFeedback.textContent = response.message;
-                              confermaPasswordFeedback.textContent = response.message;
-                              newPasswordFeedback.style.display = "block";
-                              confermaPasswordFeedback.style.display = "block";
-                          }
-                      } else {
-                          // Se successo, resetta i campi e mostra un messaggio di successo
-                          oldPasswordField.value = '';
-                          newPasswordField.value = '';
-                          confermaPasswordField.value = '';
-                          alert("Password cambiata con successo!");
-                      }
-                  } else {
-                      alert('Errore durante il cambio della password. Riprova.');
-                  }
-              }
-          };
-          const csrfInput = document.querySelector('input[name="csrf_token"]');
-          const csrfValue = csrfInput ? csrfInput.value : '';
-          xhr.send(`csrf_token=${encodeURIComponent(csrfValue)}&oldPassword=${encodeURIComponent(oldPasswordField.value)}&newPassword=${encodeURIComponent(newPassword)}&confermaPassword=${encodeURIComponent(confermaPassword)}`);
-      }
+      fetch('./salvaNuovaPassword.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: body.toString()
+      })
+        .then(function(res) {
+          return res.json();
+        })
+        .then(function(response) {
+          if (!response.success) {
+            const msg = response.message || 'Errore durante il cambio della password.';
+            if (msg.includes('vecchia password')) {
+              oldPasswordField.classList.add('is-invalid');
+              oldPasswordFeedback.textContent = msg;
+              oldPasswordFeedback.style.display = 'block';
+            } else {
+              newPasswordField.classList.add('is-invalid');
+              confermaPasswordField.classList.add('is-invalid');
+              newPasswordFeedback.textContent = msg;
+              confermaPasswordFeedback.textContent = msg;
+              newPasswordFeedback.style.display = 'block';
+              confermaPasswordFeedback.style.display = 'block';
+            }
+          } else {
+            oldPasswordField.value = '';
+            newPasswordField.value = '';
+            confermaPasswordField.value = '';
+            formFeedback.className = 'alert alert-success mt-3';
+            formFeedback.textContent = response.message || 'Password cambiata con successo!';
+          }
+        })
+        .catch(function() {
+          formFeedback.className = 'alert alert-danger mt-3';
+          formFeedback.textContent = 'Errore durante il cambio della password. Riprova.';
+        });
     });
 
 

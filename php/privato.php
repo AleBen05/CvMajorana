@@ -226,7 +226,7 @@
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Indirizzo</label>
                 <div>
-                  <select id="indirizzo" class="form-select" name="indirizzo" required onchange="loadCompetenze()">
+                  <select id="indirizzo" class="form-select" name="indirizzo" required>
                   <?php
 
                     $sql="SELECT nomeIndirizzo FROM indirizzi";    
@@ -367,6 +367,15 @@
           <h5>Competenze linguistiche</h5>
           <div class="competenzeLinguisticheContainer">
           <?php
+            $lingueDisponibili = [];
+            $resLingue = mysqli_query($conn, 'SELECT nomeLingua FROM lingue');
+            if ($resLingue) {
+              while ($rowl = mysqli_fetch_assoc($resLingue)) {
+                $lingueDisponibili[] = $rowl['nomeLingua'];
+              }
+              mysqli_free_result($resLingue);
+            }
+
             $stmt = $conn->prepare('SELECT * FROM parla WHERE email = ?');
             $stmt->bind_param('s', $email);
             $stmt->execute();
@@ -384,15 +393,11 @@
                           <label class=\"form-label\" style=\"font-weight: bold;\">Lingua</label>
                           <div>
                             <select class=\"form-select lingua\" name=\"lingua[]\">";
-                              
-                                $sqll = "SELECT nomeLingua FROM lingue";    
-                                $resultl = mysqli_query($conn, $sqll);
-                                while ($rowl = mysqli_fetch_array($resultl, MYSQLI_ASSOC)) {
-                                  $linguaEsc = e($rowl['nomeLingua']);
-                                  $selected = ($row['nomeLingua'] === $rowl['nomeLingua']) ? 'selected' : '';
-                                  echo "<option value=\"{$linguaEsc}\" {$selected}>{$linguaEsc}</option>";
-                                }
-                              
+                              foreach ($lingueDisponibili as $linguaRaw) {
+                                $linguaEsc = e($linguaRaw);
+                                $selected = ($row['nomeLingua'] === $linguaRaw) ? 'selected' : '';
+                                echo "<option value=\"{$linguaEsc}\" {$selected}>{$linguaEsc}</option>";
+                              }
                 echo "
                             </select>
                           </div>
@@ -417,7 +422,7 @@
                       <div class=\"col\">
                         <div class=\"py-2\">
                           <label class=\"form-label\" style=\"font-weight: bold;\">Certificazioni</label>
-                          <div id=\"myForm\">
+                          <div>
                             <select class=\"form-select certificazioniLingua\" name=\"certificazioniLingua[]\" onchange=\"checkOther(this)\" required>";
                               echo "<option value=\"{$certLinguaEsc}\" selected>{$certLinguaEsc}</option>";
                 echo "
@@ -448,11 +453,9 @@
                         <label class=\"form-label\" style=\"font-weight: bold;\">Lingua</label>
                         <div>
                           <select class=\"form-select lingua\" name=\"lingua[]\">";
-                            $sqll = "SELECT nomeLingua FROM lingue";
-                            $resultl = mysqli_query($conn, $sqll);
-                            while ($rowl = mysqli_fetch_array($resultl, MYSQLI_ASSOC)) {
-                              $linguaEsc = e($rowl['nomeLingua']);
-                              $selected = ($rowl['nomeLingua'] === 'Inglese') ? 'selected' : '';
+                            foreach ($lingueDisponibili as $linguaRaw) {
+                              $linguaEsc = e($linguaRaw);
+                              $selected = ($linguaRaw === 'Inglese') ? 'selected' : '';
                               echo "<option value=\"{$linguaEsc}\" {$selected}>{$linguaEsc}</option>";
                             }
               echo "
@@ -478,7 +481,7 @@
                     <div class=\"col\">
                       <div class=\"py-2\">
                         <label class=\"form-label\" style=\"font-weight: bold;\">Certificazioni</label>
-                        <div id=\"myForm\">
+                        <div>
                           <select class=\"form-select certificazioniLingua\" name=\"certificazioniLingua[]\" onchange=\"checkOther(this)\" required>
                             <option value=\"Nessuna\" selected>Nessuna</option>
                           </select>
@@ -583,7 +586,7 @@
                               <label class=\"form-label\" style=\"font-weight: bold;\">Data di inizio</label>
                               <input type=\"date\" class=\"form-control dataInizio\" name=\"dataInizio[]\" required
                                 value=\"{$diEsc}\">
-                                <div class=\"invalid-feedback\" id=\"dataFeedback[]\">Error</div>
+                                <div class=\"invalid-feedback dataFeedback\">La data di inizio non può essere successiva alla data di fine.</div>
                             </div>
                           </div>
 
@@ -623,7 +626,7 @@
                           <div class=\"py-2\">
                             <label class=\"form-label\" style=\"font-weight: bold;\">Data di inizio</label>
                             <input type=\"date\" class=\"form-control dataInizio\" name=\"dataInizio[]\" required>
-                            <div class=\"invalid-feedback\" id=\"dataFeedback[]\">Error</div>
+                            <div class=\"invalid-feedback dataFeedback\">La data di inizio non può essere successiva alla data di fine.</div>
                           </div>
                         </div>
                         <div class=\"col\">
@@ -661,6 +664,15 @@
           <div id="percorsoStudiContainer">
 
           <?php
+            $universitaDisponibili = [];
+            $resUniAll = mysqli_query($conn, 'SELECT nomeUniversita FROM universita');
+            if ($resUniAll) {
+              while ($rowUniAll = mysqli_fetch_assoc($resUniAll)) {
+                $universitaDisponibili[] = $rowUniAll['nomeUniversita'];
+              }
+              mysqli_free_result($resUniAll);
+            }
+
             $stmt = $conn->prepare('SELECT * FROM frequenta WHERE email = ?');
             $stmt->bind_param('s', $email);
             $stmt->execute();
@@ -677,12 +689,9 @@
                               <label class=\"form-label\" style=\"font-weight: bold;\">Università</label>
                               <select class=\"form-select universita\" name=\"universita[]\" required>
                                 <option value=\"Nessuna\">Nessuna</option>";
-                    
-                                $sqll = "SELECT nomeUniversita FROM universita";    
-                                $resultl = mysqli_query($conn, $sqll);
-                                while ($rowl = mysqli_fetch_array($resultl, MYSQLI_ASSOC)) {
-                                  $uniEsc = e($rowl['nomeUniversita']);
-                                  $selected = ($row['nomeUniversita'] === $rowl['nomeUniversita']) ? 'selected' : '';
+                                foreach ($universitaDisponibili as $uniRaw) {
+                                  $uniEsc = e($uniRaw);
+                                  $selected = ($row['nomeUniversita'] === $uniRaw) ? 'selected' : '';
                                   echo "<option value=\"{$uniEsc}\" {$selected}>{$uniEsc}</option>";
                                 }
                                 echo "
@@ -730,11 +739,8 @@
                         <div>
                           <select class=\"form-select universita\" name=\"universita[]\" required>
                           <option value=\"Nessuna\" selected>Nessuna</option>";
-                            
-                              $sql = "SELECT nomeUniversita FROM universita";    
-                              $resultUni = mysqli_query($conn, $sql);
-                              while ($rowUni = mysqli_fetch_array($resultUni, MYSQLI_ASSOC)) {
-                                $uniEsc = e($rowUni['nomeUniversita']);
+                              foreach ($universitaDisponibili as $uniRaw) {
+                                $uniEsc = e($uniRaw);
                                 echo "<option value=\"{$uniEsc}\">{$uniEsc}</option>";
                               }
                             echo "
@@ -824,7 +830,6 @@
       regioneSelect.dispatchEvent(changeEvent);
       selectOptionByValue(provinciaSelect, savedProvincia);
       selectOptionByValue(indirizzoSelect, savedIndirizzo);
-      indirizzoSelect.dispatchEvent(changeEvent);
       loadCompetenze();
     });
 
@@ -839,3 +844,4 @@
 </body>
 
 </html>
+<?php mysqli_close($conn); ?>

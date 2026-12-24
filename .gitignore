@@ -22,10 +22,11 @@ $RECYCLE.BIN/
 *.bak
 *.orig
 
-# Variabili d'ambiente locali (per configurazioni future)
+# Variabili d'ambiente locali e configurazione database
 .env
 .env.*
 !.env.example
+php/config.php
 
 # File di servizio FTP / hosting
 .ftpquota

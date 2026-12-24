@@ -394,7 +394,7 @@ $email = $row['email'];
                 <div class="col">
                   <div class="py-2">
                     <label class="form-label" style="font-weight: bold;">Certificazioni</label>
-                    <div id="myForm">
+                    <div>
                       <select class="form-select certificazioniLingua" name="certificazioniLingua[]" onchange="checkOther(this)" required>
                         
                       </select>
@@ -552,3 +552,4 @@ $email = $row['email'];
 </body>
 
 </html>
+<?php mysqli_close($conn); ?>

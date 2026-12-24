@@ -25,10 +25,10 @@ function loadCompetenze() {
     });
 }
 
-// Avvia la logica condivisa in modalità modifica (preserva le certificazioni già selezionate)
+// Avvia la logica condivisa in modalità modifica (privato.php chiama loadCompetenze dopo aver impostato l'indirizzo salvato)
 initCvFormCommon({
   certificazioniUrl: './getCertificazioniPerLingua.php',
   preserveSelectedCert: true,
   defaultLingua: null,
-  onReady: loadCompetenze
+  onReady: null
 });

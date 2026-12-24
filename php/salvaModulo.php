@@ -102,6 +102,9 @@ try {
              indirizzoScolastico = ?, votoMaturita = ?, annoUscita = YEAR(CURRENT_DATE()), lode = ?
          WHERE email = ?'
     );
+    if (!$stmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
     $stmt->bind_param(
         'ssssssssssiis',
         $emailPersonale,
@@ -118,13 +121,16 @@ try {
         $lode,
         $email
     );
-    $stmt->execute();
+    executeStmtOrThrow($stmt, $conn);
     $stmt->close();
 
     // Esperienze lavorative
     $delStmt = $conn->prepare('DELETE FROM esperienzeLavorative WHERE email = ?');
+    if (!$delStmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
     $delStmt->bind_param('s', $email);
-    $delStmt->execute();
+    executeStmtOrThrow($delStmt, $conn);
     $delStmt->close();
 
     if (isset($_POST['azienda']) && is_array($_POST['azienda'])) {
@@ -132,6 +138,9 @@ try {
             'INSERT INTO esperienzeLavorative (email, nomeAzienda, dataInizio, dataFine, pcto)
              VALUES (?, ?, ?, ?, ?)'
         );
+        if (!$insStmt) {
+            throw new RuntimeException($conn->error, (int)$conn->errno);
+        }
         foreach ($_POST['azienda'] as $key => $azienda) {
             $aziendaVal = trim((string)$azienda);
             if ($aziendaVal === '') {
@@ -141,45 +150,57 @@ try {
             $dataFine = trim((string)($_POST['dataFine'][$key] ?? ''));
             $pcto = ((string)($_POST['pcto'][$key] ?? '0') === '1') ? 1 : 0;
             $insStmt->bind_param('ssssi', $email, $aziendaVal, $dataInizio, $dataFine, $pcto);
-            $insStmt->execute();
+            executeStmtOrThrow($insStmt, $conn);
         }
         $insStmt->close();
     }
 
     // Certificazioni tecniche
     $delStmt = $conn->prepare('DELETE FROM ha WHERE email = ?');
+    if (!$delStmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
     $delStmt->bind_param('s', $email);
-    $delStmt->execute();
+    executeStmtOrThrow($delStmt, $conn);
     $delStmt->close();
 
     if (isset($_POST['certificazione']) && is_array($_POST['certificazione'])) {
         $insStmt = $conn->prepare('INSERT INTO ha (email, nomeCertificazione) VALUES (?, ?)');
+        if (!$insStmt) {
+            throw new RuntimeException($conn->error, (int)$conn->errno);
+        }
         foreach ($_POST['certificazione'] as $certificazione) {
             $certVal = trim((string)$certificazione);
             if ($certVal === '') {
                 continue;
             }
             $insStmt->bind_param('ss', $email, $certVal);
-            $insStmt->execute();
+            executeStmtOrThrow($insStmt, $conn);
         }
         $insStmt->close();
     }
 
     // Competenze tecniche
     $delStmt = $conn->prepare('DELETE FROM possiede WHERE email = ?');
+    if (!$delStmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
     $delStmt->bind_param('s', $email);
-    $delStmt->execute();
+    executeStmtOrThrow($delStmt, $conn);
     $delStmt->close();
 
     if (isset($_POST['competenze']) && is_array($_POST['competenze'])) {
         $insStmt = $conn->prepare('INSERT INTO possiede (email, nomeCompetenza) VALUES (?, ?)');
+        if (!$insStmt) {
+            throw new RuntimeException($conn->error, (int)$conn->errno);
+        }
         foreach ($_POST['competenze'] as $competenza) {
             $compVal = trim((string)$competenza);
             if ($compVal === '') {
                 continue;
             }
             $insStmt->bind_param('ss', $email, $compVal);
-            $insStmt->execute();
+            executeStmtOrThrow($insStmt, $conn);
         }
         $insStmt->close();
     }
@@ -187,14 +208,20 @@ try {
     // Percorsi universitari
     if (isset($_POST['universita']) && is_array($_POST['universita'])) {
         $delStmt = $conn->prepare('DELETE FROM frequenta WHERE email = ?');
+        if (!$delStmt) {
+            throw new RuntimeException($conn->error, (int)$conn->errno);
+        }
         $delStmt->bind_param('s', $email);
-        $delStmt->execute();
+        executeStmtOrThrow($delStmt, $conn);
         $delStmt->close();
 
         $insStmt = $conn->prepare(
             'INSERT INTO frequenta (email, nomeUniversita, facoltaUniversita, statusUniversita)
              VALUES (?, ?, ?, ?)'
         );
+        if (!$insStmt) {
+            throw new RuntimeException($conn->error, (int)$conn->errno);
+        }
         foreach ($_POST['universita'] as $key => $universita) {
             $nomeUniversita = trim((string)$universita);
             if ($nomeUniversita === '' || $nomeUniversita === 'Nessuna') {
@@ -203,15 +230,18 @@ try {
             $facoltaUniversita = trim((string)($_POST['facoltaUniversita'][$key] ?? ''));
             $statusUniversita = trim((string)($_POST['statusUniversita'][$key] ?? ''));
             $insStmt->bind_param('ssss', $email, $nomeUniversita, $facoltaUniversita, $statusUniversita);
-            $insStmt->execute();
+            executeStmtOrThrow($insStmt, $conn);
         }
         $insStmt->close();
     }
 
     // Competenze linguistiche
     $delStmt = $conn->prepare('DELETE FROM parla WHERE email = ?');
+    if (!$delStmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
+    }
     $delStmt->bind_param('s', $email);
-    $delStmt->execute();
+    executeStmtOrThrow($delStmt, $conn);
     $delStmt->close();
 
     if (isset($_POST['lingua']) && is_array($_POST['lingua'])) {
@@ -219,6 +249,9 @@ try {
             'INSERT INTO parla (email, nomeLingua, livello, certificazioni)
              VALUES (?, ?, ?, ?)'
         );
+        if (!$insStmt) {
+            throw new RuntimeException($conn->error, (int)$conn->errno);
+        }
         foreach ($_POST['lingua'] as $key => $lingua) {
             $linguaVal = trim((string)$lingua);
             if ($linguaVal === '') {
@@ -231,15 +264,34 @@ try {
                 $certificazioniLingua = $altreCertificazioni !== '' ? $altreCertificazioni : 'Nessuna';
             }
             $insStmt->bind_param('ssss', $email, $linguaVal, $livello, $certificazioniLingua);
-            $insStmt->execute();
+            executeStmtOrThrow($insStmt, $conn);
         }
         $insStmt->close();
     }
 
-    $conn->commit();
+    if (!$conn->commit()) {
+        throw new RuntimeException($conn->error ?: 'Errore durante il commit.', (int)$conn->errno);
+    }
 } catch (Throwable $e) {
     $conn->rollback();
+    $errno = (int)$e->getCode();
+    $errMsg = $e->getMessage();
     mysqli_close($conn);
+
+    if ($errno === 1062) {
+        http_response_code(409);
+        if (str_contains($errMsg, 'emailPersonale')) {
+            exit('Email personale già associata a un altro account.');
+        }
+        if (str_contains($errMsg, 'frequenta')) {
+            exit('Hai inserito due volte lo stesso percorso universitario.');
+        }
+        exit('Valore duplicato non consentito.');
+    }
+    if ($errno === 3819) {
+        http_response_code(400);
+        exit('Uno dei valori inseriti non rispetta i vincoli previsti.');
+    }
     http_response_code(500);
     exit('Errore durante il salvataggio dei dati.');
 }

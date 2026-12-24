@@ -62,17 +62,17 @@ const dataNascitaFeedback = document.getElementById('dataNascitaFeedback');
       for (let i = 0; i < sections.length; i++) {
           var dataInizio = sections[i].querySelector('.dataInizio').value;
           var dataFine = sections[i].querySelector('.dataFine').value;
-          var dataFeedback = sections[i].querySelector('[id^="dataFeedback"]'); // Seleziona l'elemento con id che inizia con "dataFeedback"
+          var dataFeedback = sections[i].querySelector('.dataFeedback, [id^="dataFeedback"]'); // Seleziona il messaggio di errore delle date
 
           // Verifica se la data di inizio è maggiore della data di fine
           if (dataInizio && dataFine && dataInizio > dataFine) {
-              dataFeedback.style.display = "block";  // Mostra il messaggio di errore
+              if (dataFeedback) dataFeedback.style.display = "block";  // Mostra il messaggio di errore
               sections[i].querySelector('.dataInizio').classList.add('is-invalid');
               sections[i].querySelector('.dataFine').classList.add('is-invalid');
               event.preventDefault();
               event.stopPropagation();
           } else {
-              dataFeedback.style.display = "none";  // Nasconde il messaggio di errore
+              if (dataFeedback) dataFeedback.style.display = "none";  // Nasconde il messaggio di errore
               sections[i].querySelector('.dataInizio').classList.remove('is-invalid');
               sections[i].querySelector('.dataFine').classList.remove('is-invalid');
           }
