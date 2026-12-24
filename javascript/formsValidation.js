@@ -2,86 +2,168 @@
   'use strict';
 
   var forms = document.querySelectorAll('.needs-validation');
-  var pwd = document.querySelector('#password');  // Password
+  var pwd = document.querySelector('#password'); // Password
   var cpwd = document.querySelector('#confermaPassword'); // Conferma password
   var emailScolastica = document.querySelector('#emailScolastica'); // Email scolastica
   var emailPersonale = document.querySelector('#emailPersonale'); // Email di contatto
   var dataNascita = document.querySelector('#dataNascita'); // Data di nascita
 
+  function impostaErrore(input, feedbackEl, messaggio) {
+    if (!input) {
+      return;
+    }
+    input.setCustomValidity(messaggio);
+    input.classList.add('is-invalid');
+    if (feedbackEl) {
+      feedbackEl.textContent = messaggio;
+      feedbackEl.style.display = 'block';
+    }
+  }
+
+  function pulisciErrore(input, feedbackEl) {
+    if (!input) {
+      return;
+    }
+    input.setCustomValidity('');
+    input.classList.remove('is-invalid');
+    if (feedbackEl) {
+      feedbackEl.style.display = '';
+    }
+  }
+
   Array.from(forms).forEach(function (form) {
     form.addEventListener('submit', function (event) {
-      if (!form.checkValidity()) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      var haErroriCustom = false;
 
-      // Controllo sulle date di inizio e fine del PCTO
+      // Controllo sulle date di inizio e fine del PCTO / esperienze lavorative
       var sections = form.querySelectorAll('.esperienzaLavorativa');
       for (var i = 0; i < sections.length; i++) {
-        var dataInizio = sections[i].querySelector('.dataInizio').value;
-        var dataFine = sections[i].querySelector('.dataFine').value;
+        var dataInizioInput = sections[i].querySelector('.dataInizio');
+        var dataFineInput = sections[i].querySelector('.dataFine');
+        var dataFeedback = sections[i].querySelector('.dataFeedback');
+        var dataInizio = dataInizioInput ? dataInizioInput.value : '';
+        var dataFine = dataFineInput ? dataFineInput.value : '';
 
         if (dataInizio && dataFine && dataInizio > dataFine) {
-          alert('La data di inizio non può essere successiva alla data di fine.');
-          event.preventDefault();
-          event.stopPropagation();
-          return;
+          impostaErrore(
+            dataInizioInput,
+            dataFeedback,
+            'La data di inizio non può essere successiva alla data di fine.'
+          );
+          if (dataFineInput) {
+            dataFineInput.classList.add('is-invalid');
+          }
+          haErroriCustom = true;
+        } else {
+          pulisciErrore(dataInizioInput, dataFeedback);
+          if (dataFineInput) {
+            dataFineInput.classList.remove('is-invalid');
+          }
         }
       }
 
       // Controllo complessità e corrispondenza password
-      var passwordValida = pwd.value.length >= 8 &&
-        !/\s/.test(pwd.value) &&
-        /[A-Z]/.test(pwd.value) &&
-        /[0-9]/.test(pwd.value) &&
-        /[^a-zA-Z0-9]/.test(pwd.value);
+      var pwdFeedback = form.querySelector('#passwordFeedback');
+      var cpwdFeedback = form.querySelector('#confermaPasswordFeedback');
+      if (pwd && cpwd) {
+        var passwordValida = pwd.value.length >= 8 &&
+          !/\s/.test(pwd.value) &&
+          /[A-Z]/.test(pwd.value) &&
+          /[0-9]/.test(pwd.value) &&
+          /[^a-zA-Z0-9]/.test(pwd.value);
 
-      if (!passwordValida) {
-        alert('La password deve avere almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio.');
-        pwd.classList.add('is-invalid');
-        event.preventDefault();
-        event.stopPropagation();
-      } else if (pwd.value !== cpwd.value) {
-        alert('I valori dei campi password non corrispondono.');
-        pwd.classList.add('is-invalid');
-        cpwd.classList.add('is-invalid');
-        event.preventDefault();
-        event.stopPropagation();
-      } else {
-        pwd.classList.remove('is-invalid');
-        cpwd.classList.remove('is-invalid');
+        if (!passwordValida) {
+          impostaErrore(
+            pwd,
+            pwdFeedback,
+            'La password deve avere almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio.'
+          );
+          pulisciErrore(cpwd, cpwdFeedback);
+          haErroriCustom = true;
+        } else if (pwd.value !== cpwd.value) {
+          pulisciErrore(pwd, pwdFeedback);
+          impostaErrore(cpwd, cpwdFeedback, 'I valori dei campi password non corrispondono.');
+          haErroriCustom = true;
+        } else {
+          pulisciErrore(pwd, pwdFeedback);
+          pulisciErrore(cpwd, cpwdFeedback);
+        }
       }
 
       // Controllo che l'email scolastica non sia uguale all'email di contatto
-      if (emailScolastica.value === emailPersonale.value) {
-        alert('L\'email scolastica non può essere uguale all\'email di contatto.');
-        emailScolastica.classList.add('is-invalid');
-        emailPersonale.classList.add('is-invalid');
-        event.preventDefault();
-        event.stopPropagation();
-      } else {
-        emailScolastica.classList.remove('is-invalid');
-        emailPersonale.classList.remove('is-invalid');
+      var emailPersonaleFeedback = form.querySelector('#emailPersonaleFeedback');
+      if (emailScolastica && emailPersonale) {
+        var emailScolVal = emailScolastica.value.trim().toLowerCase();
+        var emailPersVal = emailPersonale.value.trim().toLowerCase();
+        if (emailPersVal !== '' && emailScolVal === emailPersVal) {
+          impostaErrore(
+            emailPersonale,
+            emailPersonaleFeedback,
+            "L'email di contatto non può essere uguale all'email scolastica."
+          );
+          haErroriCustom = true;
+        } else {
+          pulisciErrore(emailPersonale, emailPersonaleFeedback);
+        }
       }
 
       // Controllo che lo studente abbia almeno 16 anni
-      var today = new Date();
-      var birthDate = new Date(dataNascita.value);
-      var age = today.getFullYear() - birthDate.getFullYear();
-      var monthDiff = today.getMonth() - birthDate.getMonth();
-      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
+      var dataNascitaFeedback = form.querySelector('#dataNascitaFeedback');
+      if (dataNascita && dataNascita.value) {
+        var today = new Date();
+        var birthDate = new Date(dataNascita.value);
+        var age = today.getFullYear() - birthDate.getFullYear();
+        var monthDiff = today.getMonth() - birthDate.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+          age--;
+        }
+        if (age < 16) {
+          impostaErrore(dataNascita, dataNascitaFeedback, 'Lo studente deve avere almeno 16 anni.');
+          haErroriCustom = true;
+        } else {
+          pulisciErrore(dataNascita, dataNascitaFeedback);
+        }
       }
-      if (age < 16) {
-        alert('Lo studente deve avere almeno 16 anni.');
-        dataNascita.classList.add('is-invalid');
+
+      if (haErroriCustom || !form.checkValidity()) {
         event.preventDefault();
         event.stopPropagation();
-      } else {
-        dataNascita.classList.remove('is-invalid');
+
+        // Scorre e porta il focus al primo campo non valido
+        var primoErrore = form.querySelector('.is-invalid, :invalid');
+        if (primoErrore && typeof primoErrore.scrollIntoView === 'function') {
+          primoErrore.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof primoErrore.focus === 'function') {
+            primoErrore.focus({ preventScroll: true });
+          }
+        }
       }
 
       form.classList.add('was-validated');
     }, false);
+
+    // Rimuove lo stato di errore personalizzato mentre l'utente corregge i campi
+    form.addEventListener('input', function (event) {
+      var target = event.target;
+      if (target && (target.id === 'password' || target.id === 'confermaPassword' || target.id === 'emailPersonale' || target.id === 'dataNascita')) {
+        target.setCustomValidity('');
+        target.classList.remove('is-invalid');
+        var fb = form.querySelector('#' + target.id + 'Feedback');
+        if (fb) {
+          fb.style.display = '';
+        }
+      } else if (target && (target.classList.contains('dataInizio') || target.classList.contains('dataFine'))) {
+        var expRow = target.closest('.esperienzaLavorativa');
+        if (expRow) {
+          var di = expRow.querySelector('.dataInizio');
+          var df = expRow.querySelector('.dataFine');
+          var dfb = expRow.querySelector('.dataFeedback');
+          pulisciErrore(di, dfb);
+          if (df) {
+            df.classList.remove('is-invalid');
+          }
+        }
+      }
+    });
   });
 })();

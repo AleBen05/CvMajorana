@@ -109,6 +109,9 @@ $email = $row['email'];
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Email di contatto</label>
               <input type="email" class="form-control" id="emailPersonale" name="emailPersonale" placeholder="name@example.com" required>
+              <div id="emailPersonaleFeedback" class="invalid-feedback">
+                Inserisci un'email di contatto valida e diversa da quella scolastica.
+              </div>
             </div>
           </div>
         </div>
@@ -117,6 +120,9 @@ $email = $row['email'];
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Password</label>
               <input type="password" class="form-control" id="password" name="password" aria-describedby="passwordHelpBlock" required>
+              <div id="passwordFeedback" class="invalid-feedback">
+                La password deve avere almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio.
+              </div>
               <div id="passwordHelpBlock" class="form-text">
                 La password deve essere di almeno 8 caratteri, contenere almeno un numero, una lettera maiuscola e un
                 carattere speciale. Non deve contenere spazi o emoji.
@@ -126,10 +132,12 @@ $email = $row['email'];
           <div class="col">
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Conferma password</label>
-              <input type="password" class="form-control" id="confermaPassword" aria-describedby="passwordHelpBlock" required>
-              <div id="passwordHelpBlock" class="form-text">
-                La password deve essere di almeno 8 caratteri, contenere almeno un numero, una lettera maiuscola e un
-                carattere speciale. Non deve contenere spazi o emoji.
+              <input type="password" class="form-control" id="confermaPassword" aria-describedby="confermaPasswordHelpBlock" required>
+              <div id="confermaPasswordFeedback" class="invalid-feedback">
+                I valori dei campi password non corrispondono.
+              </div>
+              <div id="confermaPasswordHelpBlock" class="form-text">
+                Reinserisci la stessa password per conferma.
               </div>
             </div>
           </div>
@@ -206,6 +214,9 @@ $email = $row['email'];
             <div class="py-2">
               <label class="form-label" style="font-weight: bold;">Data di nascita</label>
               <input type="date" class="form-control" id="dataNascita" name="dataNascita" required>
+              <div id="dataNascitaFeedback" class="invalid-feedback">
+                Lo studente deve avere almeno 16 anni.
+              </div>
             </div>
 
           </div>
@@ -439,6 +450,9 @@ $email = $row['email'];
                 <div class="py-2">
                   <label class="form-label" style="font-weight: bold;">Data di inizio</label>
                   <input type="date" class="form-control dataInizio" name="dataInizio[]" required>
+                  <div class="invalid-feedback dataFeedback">
+                    La data di inizio non può essere successiva alla data di fine.
+                  </div>
                 </div>
               </div>
               <div class="col">
