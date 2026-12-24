@@ -70,12 +70,12 @@ $imagesByIndirizzo = [
   <main class="container">
     <h1 class="text-center mb-5 mt-5">CVMajorana</h1>
     <div class="row justify-content-center">
-      <div class="col-xxl-3 col-xl-4 col-lg-auto align-self-center mb-4">
-        <div class="card text-center mx-auto" style="width: 18rem;">
+      <div class="col-xxl-3 col-xl-4 col-lg-auto align-self-center mb-2">
+        <div class="card mb-4 text-center mx-auto" style="width: 18rem; height: 18rem;">
           <img src="./images/indirizzoInformatico.webp" class="card-img-top h-auto" width="991" height="554" fetchpriority="high" alt="Tutti gli indirizzi">
-          <div class="card-body d-flex flex-column">
+          <div class="card-body">
             <h2 class="card-title h5 mt-2">Tutti gli indirizzi</h2>
-            <a href="./php/viewStudents.php?i=%25" class="btn btn-primary mt-auto" aria-label="Consulta gli studenti di tutti gli indirizzi">Consulta</a>
+            <a href="./php/viewStudents.php?i=%25" class="btn btn-primary mt-2" aria-label="Consulta gli studenti di tutti gli indirizzi">Consulta</a>
           </div>
         </div>
       </div>
@@ -96,12 +96,12 @@ $imagesByIndirizzo = [
                 $nomeEsc = e($nome);
                 $hrefEsc = './php/viewStudents.php?i=' . rawurlencode($nome);
               ?>
-              <div class="col-auto mb-4 mx-auto d-flex">
-                <div class="card text-center h-100" style="width: 18rem;">
+              <div class="col-auto mb-2 mx-auto">
+                <div class="card mb-4 text-center" style="width: 18rem; height: 18rem;">
                   <img src="<?php echo e($imgSrc); ?>" class="card-img-top h-auto" width="991" height="554" decoding="async" alt="<?php echo $nomeEsc; ?>">
-                  <div class="card-body d-flex flex-column">
+                  <div class="card-body">
                     <h2 class="card-title h5 mt-2"><?php echo $nomeEsc; ?></h2>
-                    <a href="<?php echo e($hrefEsc); ?>" class="btn btn-primary mt-auto" aria-label="Consulta gli studenti di <?php echo $nomeEsc; ?>">Consulta</a>
+                    <a href="<?php echo e($hrefEsc); ?>" class="btn btn-primary mt-2" aria-label="Consulta gli studenti di <?php echo $nomeEsc; ?>">Consulta</a>
                   </div>
                 </div>
               </div>
