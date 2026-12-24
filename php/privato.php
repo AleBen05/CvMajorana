@@ -105,6 +105,8 @@
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="./cambiaPassword.php">Cambia password</a></li>
             <li><a class="dropdown-item" href="./logout.php">Logout</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#eliminaAccountModal">Elimina account</button></li>
           </ul>
         </div>
         <!-- <a class="btn btn-primary" href="./logout.php">Logout</a> -->
@@ -818,14 +820,9 @@
 
         <div class="py-3"></div>
         <div id="salvaFeedback" class="alert alert-danger d-none" role="alert"></div>
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <button type="button" class="btn btn-outline-danger mt-2" data-bs-toggle="modal" data-bs-target="#eliminaAccountModal">
-            Elimina account
-          </button>
-          <div>
-            <input class="btn btn-danger mt-2" type="button" onclick="window.location.href = window.location.href;" id="annulla" value="Annulla">
-            <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva">
-          </div>
+        <div class="text-end">
+          <input class="btn btn-danger mt-2" type="button" onclick="window.location.href = window.location.href;" id="annulla" value="Annulla">
+          <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva">
         </div>
         <div class="py-3"></div>
 
