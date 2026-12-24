@@ -19,7 +19,7 @@ if (isset($_SESSION['user'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="./images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana - Recupera password</title>
-  <link href="./bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="./bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 310px;
@@ -42,7 +42,7 @@ if (isset($_SESSION['user'])) {
     <div class="container">
       <div class="navbar-brand">
         <img src="./images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="fw-bold d-none d-sm-inline">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
@@ -82,8 +82,8 @@ if (isset($_SESSION['user'])) {
       <div class="col custom-side"></div>
     </div>
   </div>
-  <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="./javascript/linkNavBar.js"></script>
+  <script src="./bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
+  <script src="./javascript/linkNavBar.js?v=<?php echo assetVersion('javascript/linkNavBar.js'); ?>"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       const form = document.getElementById('recuperaPasswordForm');

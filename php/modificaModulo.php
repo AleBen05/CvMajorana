@@ -28,8 +28,8 @@ requireValidCsrf(false);
 $email = (string)$_SESSION['user'];
 $emailPersonaleRaw = trim(strtolower((string)($_POST['emailPersonale'] ?? '')));
 $emailPersonale = filter_var($emailPersonaleRaw, FILTER_VALIDATE_EMAIL);
-$nome = ucwords(strtolower(trim((string)($_POST['nome'] ?? ''))));
-$cognome = ucwords(strtolower(trim((string)($_POST['cognome'] ?? ''))));
+$nome = formatPersonName((string)($_POST['nome'] ?? ''));
+$cognome = formatPersonName((string)($_POST['cognome'] ?? ''));
 $regione = trim((string)($_POST['regione'] ?? ''));
 $provincia = trim((string)($_POST['provincia'] ?? ''));
 $dataNascita = trim((string)($_POST['dataNascita'] ?? ''));
@@ -90,49 +90,25 @@ try {
              mostraEmail = ?, mostraTelefono = ?
          WHERE email = ?'
     );
-    if ($stmt) {
-        $stmt->bind_param(
-            'ssssssssiiiis',
-            $emailPersonale,
-            $nome,
-            $cognome,
-            $regione,
-            $provincia,
-            $dataNascita,
-            $telefono,
-            $indirizzoScolastico,
-            $votoMaturita,
-            $lode,
-            $mostraEmail,
-            $mostraTelefono,
-            $email
-        );
-    } else {
-        // Fallback compatibile finché le colonne mostraEmail/mostraTelefono non vengono aggiunte al DB
-        $stmt = $conn->prepare(
-            'UPDATE studenti
-             SET emailPersonale = ?, nome = ?, cognome = ?, regione = ?, provincia = ?,
-                 dataNascita = ?, telefono = ?, indirizzoScolastico = ?, votoMaturita = ?, lode = ?
-             WHERE email = ?'
-        );
-        if (!$stmt) {
-            throw new RuntimeException($conn->error, (int)$conn->errno);
-        }
-        $stmt->bind_param(
-            'ssssssssiis',
-            $emailPersonale,
-            $nome,
-            $cognome,
-            $regione,
-            $provincia,
-            $dataNascita,
-            $telefono,
-            $indirizzoScolastico,
-            $votoMaturita,
-            $lode,
-            $email
-        );
+    if (!$stmt) {
+        throw new RuntimeException($conn->error, (int)$conn->errno);
     }
+    $stmt->bind_param(
+        'ssssssssiiiis',
+        $emailPersonale,
+        $nome,
+        $cognome,
+        $regione,
+        $provincia,
+        $dataNascita,
+        $telefono,
+        $indirizzoScolastico,
+        $votoMaturita,
+        $lode,
+        $mostraEmail,
+        $mostraTelefono,
+        $email
+    );
     executeStmtOrThrow($stmt, $conn);
     $stmt->close();
 
@@ -181,11 +157,8 @@ try {
         if (!$insStmt) {
             throw new RuntimeException($conn->error, (int)$conn->errno);
         }
-        foreach ($_POST['certificazione'] as $certificazione) {
-            $certVal = trim((string)$certificazione);
-            if ($certVal === '') {
-                continue;
-            }
+        $uniqueCerts = array_unique(array_filter(array_map(static fn($v): string => trim((string)$v), $_POST['certificazione']), static fn(string $v): bool => $v !== ''));
+        foreach ($uniqueCerts as $certVal) {
             $insStmt->bind_param('ss', $email, $certVal);
             executeStmtOrThrow($insStmt, $conn);
         }
@@ -206,11 +179,8 @@ try {
         if (!$insStmt) {
             throw new RuntimeException($conn->error, (int)$conn->errno);
         }
-        foreach ($_POST['competenze'] as $competenza) {
-            $compVal = trim((string)$competenza);
-            if ($compVal === '') {
-                continue;
-            }
+        $uniqueComps = array_unique(array_filter(array_map(static fn($v): string => trim((string)$v), $_POST['competenze']), static fn(string $v): bool => $v !== ''));
+        foreach ($uniqueComps as $compVal) {
             $insStmt->bind_param('ss', $email, $compVal);
             executeStmtOrThrow($insStmt, $conn);
         }
@@ -326,8 +296,8 @@ try {
         }
         renderErrorPage(409, 'Valore duplicato', 'Valore duplicato non consentito.', './privato.php', "Torna all'area personale");
     }
-    if ($errno === 3819) {
-        renderErrorPage(400, 'Dati non validi', 'Uno dei valori inseriti non rispetta i vincoli previsti.', './privato.php', "Torna all'area personale");
+    if (in_array($errno, [3819, 1452, 1406], true)) {
+        renderErrorPage(400, 'Dati non validi', 'Uno dei valori inseriti non è valido o supera la lunghezza consentita.', './privato.php', "Torna all'area personale");
     }
     renderErrorPage(500, 'Errore di aggiornamento', "Errore durante l'aggiornamento dei dati. Riprova più tardi.", './privato.php', "Torna all'area personale");
 }
@@ -339,12 +309,7 @@ if ($newEmailToken !== null) {
     $messaggio = "Verifica la tua email cliccando questo link:\n";
     $messaggio .= appBaseUrl() . '/php/checkMail.php?token=' . urlencode($newEmailToken);
 
-    $intestazioni = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
-    $intestazioni .= "MIME-Version: 1.0\r\n";
-    $intestazioni .= "Content-type: text/plain; charset=UTF-8\r\n";
-    $intestazioni .= "Content-Language: it-IT\r\n";
-
-    if (mail($emailPersonale, $oggetto, $messaggio, $intestazioni)) {
+    if (sendAppEmail($emailPersonale, $oggetto, $messaggio)) {
         header('Location: ../email.html');
         exit;
     }

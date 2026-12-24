@@ -38,6 +38,14 @@ if (!$conn) {
     exit;
 }
 
+$rateKey = getClientIp() . '|' . strtolower($email);
+if (isRateLimited($conn, 'delete_account', $rateKey, 5, 300)) {
+    mysqli_close($conn);
+    http_response_code(429);
+    echo json_encode(['success' => false, 'message' => 'Troppi tentativi falliti. Riprova tra qualche minuto.']);
+    exit;
+}
+
 $stmt = $conn->prepare('SELECT password FROM studenti WHERE email = ? LIMIT 1');
 if (!$stmt) {
     mysqli_close($conn);
@@ -51,11 +59,13 @@ $row = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 if (!$row || !verifyPasswordWithLegacyUpgrade($conn, $email, $password, $row['password'])) {
+    recordRateLimitAttempt($conn, 'delete_account', $rateKey);
     mysqli_close($conn);
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Password non corretta.']);
     exit;
 }
+clearRateLimitAttempts($conn, 'delete_account', $rateKey);
 
 // Le FK ON DELETE CASCADE eliminano automaticamente esperienze, lingue, competenze, certificazioni e università
 $delStmt = $conn->prepare('DELETE FROM studenti WHERE email = ? LIMIT 1');
@@ -78,12 +88,7 @@ if (!$ok || $affected !== 1) {
 }
 
 // Termina la sessione e rimuove il cookie di sessione
-$_SESSION = [];
-if (ini_get('session.use_cookies')) {
-    $params = session_get_cookie_params();
-    setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], (bool)$params['secure'], (bool)$params['httponly']);
-}
-session_destroy();
+clearUserSession();
 
 echo json_encode([
     'success' => true,

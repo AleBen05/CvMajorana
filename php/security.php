@@ -54,15 +54,14 @@ function clearUserSession(): void
     $_SESSION = [];
     if (PHP_SAPI !== 'cli' && !headers_sent() && ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
-        setcookie(
-            session_name(),
-            '',
-            time() - 42000,
-            $params['path'],
-            $params['domain'],
-            (bool)$params['secure'],
-            (bool)$params['httponly']
-        );
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $params['path'],
+            'domain' => $params['domain'],
+            'secure' => (bool)$params['secure'],
+            'httponly' => (bool)$params['httponly'],
+            'samesite' => $params['samesite'] ?: 'Lax',
+        ]);
     }
     session_destroy();
 }
@@ -189,7 +188,7 @@ function renderErrorPage(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="{$prefix}/images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana - {$titleEsc}</title>
-  <link href="{$prefix}/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{$prefix}/bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 310px;
@@ -210,7 +209,7 @@ function renderErrorPage(
     <div class="container">
       <div class="navbar-brand">
         <img src="{$prefix}/images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="fw-bold d-none d-sm-inline">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
@@ -240,7 +239,7 @@ function renderErrorPage(
       <div class="col custom-side"></div>
     </div>
   </div>
-  <script src="{$prefix}/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="{$prefix}/bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
   <script src="{$prefix}/javascript/linkNavBar.js"></script>
 </body>
 
@@ -330,6 +329,117 @@ function generateSecureToken(int $bytes = 32): string
 }
 
 /**
+ * Restituisce una stringa versione (timestamp filemtime) per il cache-busting degli asset statici.
+ */
+function assetVersion(string $relativePath): string
+{
+    $root = dirname(__DIR__);
+    $fullPath = $root . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, ltrim($relativePath, '/\\'));
+    $mtime = @filemtime($fullPath);
+    return $mtime !== false ? (string)$mtime : '1';
+}
+
+/**
+ * Formatta nome/cognome in Title Case rispettando i caratteri accentati UTF-8.
+ */
+function formatPersonName(string $raw): string
+{
+    $trimmed = trim($raw);
+    if ($trimmed === '') {
+        return '';
+    }
+    if (function_exists('mb_convert_case')) {
+        return mb_convert_case($trimmed, MB_CASE_TITLE, 'UTF-8');
+    }
+    return ucwords(strtolower($trimmed));
+}
+
+/**
+ * Invia un'email in formato testo UTF-8 con intestazioni standard dell'applicazione.
+ */
+function sendAppEmail(string $to, string $subject, string $body): bool
+{
+    $headers = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
+    $headers .= "MIME-Version: 1.0\r\n";
+    $headers .= "Content-type: text/plain; charset=UTF-8\r\n";
+    $headers .= "Content-Language: it-IT\r\n";
+
+    return mail($to, $subject, $body, $headers);
+}
+
+/**
+ * Chiave simmetrica derivata dalla configurazione per cifrare i token pubblici degli studenti.
+ */
+function studentPublicTokenKey(): string
+{
+    global $dbpwd, $dbname;
+    $seed = (defined('APP_TOKEN_SECRET') && is_string(APP_TOKEN_SECRET) && APP_TOKEN_SECRET !== '')
+        ? APP_TOKEN_SECRET
+        : ((string)($dbpwd ?? '') . '|' . (string)($dbname ?? '') . '|cvmajorana_public_student_v1');
+    return hash('sha256', $seed, true);
+}
+
+/**
+ * Codifica l'email studente in un token opaco cifrato e autenticato (evita di esporre l'email nel DOM pubblico).
+ */
+function encodeStudentPublicToken(string $email): string
+{
+    $key = studentPublicTokenKey();
+    if (function_exists('openssl_encrypt')) {
+        $iv = random_bytes(16);
+        $cipher = openssl_encrypt($email, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+        if ($cipher !== false) {
+            $mac = hash_hmac('sha256', $iv . $cipher, $key, true);
+            return rtrim(strtr(base64_encode($iv . $mac . $cipher), '+/', '-_'), '=');
+        }
+    }
+    $mac = hash_hmac('sha256', $email, $key, true);
+    return rtrim(strtr(base64_encode($mac . $email), '+/', '-_'), '=');
+}
+
+/**
+ * Decodifica e verifica un token pubblico studente, restituendo l'email originale o null se non valido.
+ */
+function decodeStudentPublicToken(string $token): ?string
+{
+    $token = trim($token);
+    if ($token === '') {
+        return null;
+    }
+    $pad = strlen($token) % 4;
+    if ($pad > 0) {
+        $token .= str_repeat('=', 4 - $pad);
+    }
+    $raw = base64_decode(strtr($token, '-_', '+/'), true);
+    if ($raw === false) {
+        return null;
+    }
+
+    $key = studentPublicTokenKey();
+    if (function_exists('openssl_decrypt') && strlen($raw) > 48) {
+        $iv = substr($raw, 0, 16);
+        $mac = substr($raw, 16, 32);
+        $cipher = substr($raw, 48);
+        $expectedMac = hash_hmac('sha256', $iv . $cipher, $key, true);
+        if (hash_equals($expectedMac, $mac)) {
+            $plain = openssl_decrypt($cipher, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+            return ($plain !== false && $plain !== '') ? $plain : null;
+        }
+        return null;
+    }
+
+    if (strlen($raw) > 32) {
+        $mac = substr($raw, 0, 32);
+        $plain = substr($raw, 32);
+        $expectedMac = hash_hmac('sha256', $plain, $key, true);
+        if (hash_equals($expectedMac, $mac) && $plain !== '') {
+            return $plain;
+        }
+    }
+    return null;
+}
+
+/**
  * Restituisce l'URL base dell'applicazione (senza slash finale).
  * Configurabile tramite la costante APP_BASE_URL in php/config.php.
  */
@@ -371,15 +481,21 @@ function validateStudentProfileData(
 
     $today = new DateTimeImmutable('today');
     $age = $birthDate->diff($today)->y;
-    if ($birthDate > $today || $age < 16) {
-        return 'Lo studente deve avere almeno 16 anni.';
+    if ($birthDate > $today || $age < 16 || $age > 100) {
+        return 'La data di nascita deve corrispondere a un\'età compresa tra 16 e 100 anni.';
     }
 
-    // Almeno una competenza linguistica obbligatoria
+    // Almeno una competenza linguistica obbligatoria e livello valido
+    $allowedLivelli = ['Principiante', 'Intermedio', 'Avanzato', 'Madrelingua'];
     $lingue = is_array($postData['lingua'] ?? null) ? $postData['lingua'] : [];
+    $livelli = is_array($postData['livello'] ?? null) ? $postData['livello'] : [];
     $validLangs = 0;
-    foreach ($lingue as $lang) {
+    foreach ($lingue as $key => $lang) {
         if (trim((string)$lang) !== '') {
+            $liv = trim((string)($livelli[$key] ?? ''));
+            if (!in_array($liv, $allowedLivelli, true)) {
+                return 'Seleziona un livello valido per ogni competenza linguistica.';
+            }
             $validLangs++;
         }
     }
@@ -422,15 +538,21 @@ function validateStudentProfileData(
         return 'Inserisci almeno un\'esperienza lavorativa o PCTO.';
     }
 
-    // Se è selezionata un'università (diversa da Nessuna), la facoltà è obbligatoria
+    // Se è selezionata un'università (diversa da Nessuna), facoltà e status sono obbligatori
+    $allowedStatusUni = ['Laurea Triennale', 'Laurea Magistrale', 'Laurea in corso'];
     $universitaList = is_array($postData['universita'] ?? null) ? $postData['universita'] : [];
     $facoltaList = is_array($postData['facoltaUniversita'] ?? null) ? $postData['facoltaUniversita'] : [];
+    $statusList = is_array($postData['statusUniversita'] ?? null) ? $postData['statusUniversita'] : [];
     foreach ($universitaList as $key => $uni) {
         $uniVal = trim((string)$uni);
         if ($uniVal !== '' && $uniVal !== 'Nessuna') {
             $facVal = trim((string)($facoltaList[$key] ?? ''));
+            $statVal = trim((string)($statusList[$key] ?? ''));
             if ($facVal === '') {
                 return 'Inserisci la facoltà per ogni università selezionata.';
+            }
+            if (!in_array($statVal, $allowedStatusUni, true)) {
+                return 'Seleziona uno status valido per ogni percorso universitario.';
             }
         }
     }

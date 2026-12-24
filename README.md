@@ -10,7 +10,7 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 
 ## Stack tecnologico
 
-- **Frontend:** HTML5, CSS3, Bootstrap 5.3.3 (`bootstrap/`), JavaScript vanilla (`fetch()` / `XMLHttpRequest`)
+- **Frontend:** HTML5, CSS3, Bootstrap 5.3.9 (`bootstrap/`), JavaScript vanilla (`fetch()` / `XMLHttpRequest`)
 - **Backend:** PHP 8.4 (`mysqli` con prepared statements, CSRF, `password_hash()`, rate limiting su DB, header HTTP di sicurezza, `.htaccess`)
 - **Database:** MySQL / MariaDB (`my_cvmajorana`)
 - **Hosting target:** Altervista (`cvmajorana.altervista.org`)
@@ -25,7 +25,7 @@ Piattaforma web sviluppata nell'ambito del progetto scolastico **5@ Solutions** 
 - `imagesPNG/` — sorgenti PNG originali delle immagini.
 - `imagesUpscaled/` — versioni PNG ad alta risoluzione di backup.
 - `database/` — schema SQL pulito (`schema.sql`) con struttura e tabelle di lookup pubbliche (senza dati personali).
-- `bootstrap/` — file minificati di Bootstrap 5.3.3 (`bootstrap.min.css`, `bootstrap.bundle.min.js`).
+- `bootstrap/` — file minificati di Bootstrap 5.3.9 (`bootstrap.min.css`, `bootstrap.bundle.min.js`). Per aggiornare Bootstrap sostituire i due file e cambiare il parametro `?v=...` usato nei tag `<link>`/`<script>` per forzare il refresh della cache del browser (gli script in `javascript/` usano invece `assetVersion()` di `php/security.php`).
 
 ## Avvio in locale
 

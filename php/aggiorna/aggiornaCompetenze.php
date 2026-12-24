@@ -82,6 +82,7 @@ if ($nomeCompetenzaOld === 'add') {
 }
 
 $errno = (int)($stmt->errno ?: $conn->errno);
+$affected = $stmt->affected_rows;
 $stmt->close();
 mysqli_close($conn);
 
@@ -95,8 +96,14 @@ if (!$ok) {
     } elseif ($errno === 1452) {
         http_response_code(400);
         $msg = 'Indirizzo selezionato non valido.';
+    } elseif ($errno === 1406) {
+        http_response_code(400);
+        $msg = 'Il codice o la descrizione supera la lunghezza massima consentita.';
     } else {
         http_response_code(500);
     }
+} elseif ($nomeCompetenzaOld === 'del' && $affected === 0) {
+    http_response_code(404);
+    $msg = 'Competenza non trovata.';
 }
 echo $msg;

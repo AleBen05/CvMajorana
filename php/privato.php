@@ -14,19 +14,13 @@
 
   $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
   if (!$conn) {
-      http_response_code(500);
-      exit('Connessione al database fallita.');
+      renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', '../index.html', 'Torna alla home');
   }
 
-  $stmt = $conn->prepare('SELECT email, emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, mostraEmail, mostraTelefono FROM studenti WHERE email = ? LIMIT 1');
-  if (!$stmt) {
-      // Fallback compatibile prima dell'aggiunta delle colonne mostraEmail/mostraTelefono
-      $stmt = $conn->prepare('SELECT email, emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode FROM studenti WHERE email = ? LIMIT 1');
-  }
+  $stmt = $conn->prepare('SELECT email, emailPersonale, emailToken, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, mostraEmail, mostraTelefono FROM studenti WHERE email = ? LIMIT 1');
   if (!$stmt) {
       mysqli_close($conn);
-      http_response_code(500);
-      exit('Errore interno del server.');
+      renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', '../index.html', 'Torna alla home');
   }
   $stmt->bind_param('s', $_SESSION['user']);
   $stmt->execute();
@@ -37,6 +31,7 @@
       $stmt->close();
       $email = $row['email'];
       $emailPersonale = $row['emailPersonale'];
+      $emailToken = trim((string)($row['emailToken'] ?? ''));
       $nome = $row['nome'];
       $cognome = $row['cognome'];
       $regione = $row['regione'];
@@ -44,8 +39,8 @@
       $dataNascita = $row['dataNascita'];
       $telefono = $row['telefono'];
       $indirizzo = $row['indirizzoScolastico'];
-      $votoUscita = $row['votoMaturita'];
-      $lode = $row['lode'];
+      $votoUscita = ($row['votoMaturita'] !== null && $row['votoMaturita'] !== '') ? (int)$row['votoMaturita'] : 60;
+      $lode = (int)($row['lode'] ?? 0);
       $mostraEmail = isset($row['mostraEmail']) ? (int)$row['mostraEmail'] : 1;
       $mostraTelefono = isset($row['mostraTelefono']) ? (int)$row['mostraTelefono'] : 1;
   } else {
@@ -66,7 +61,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
-  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 365px;
@@ -90,9 +85,9 @@
       <div class="navbar-brand">
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30"
           class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="fw-bold d-none d-sm-inline">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
-        <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
+        <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
       <div>
         <div class="btn-group" role="group">
@@ -123,6 +118,11 @@
       <form class="col custom-col needs-validation" novalidate action="../php/modificaModulo.php" method="POST">
         <?php echo csrfField(); ?>
         <div class="py-3"></div>
+        <?php if ($emailToken !== ''): ?>
+          <div class="alert alert-warning" role="alert">
+            <strong>Email di contatto in attesa di verifica:</strong> controlla la casella <code><?php echo e($emailPersonale); ?></code> (anche spam) e clicca il link di conferma per abilitare l'accesso e il recupero password tramite email personale.
+          </div>
+        <?php endif; ?>
 
         <div class="row">
           <h5>Dati di accesso</h5>
@@ -236,9 +236,9 @@
                   <select id="indirizzo" class="form-select" name="indirizzo" required>
                   <?php
 
-                    $sql="SELECT nomeIndirizzo FROM indirizzi";    
+                    $sql="SELECT nomeIndirizzo FROM indirizzi ORDER BY nomeIndirizzo ASC";    
                     $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                    while ($result && ($row = mysqli_fetch_array($result, MYSQLI_ASSOC))) {
                       $indVal = e($row['nomeIndirizzo']);
                       echo "<option value=\"{$indVal}\">{$indVal}</option>";
                     }
@@ -373,12 +373,22 @@
           <div class="competenzeLinguisticheContainer">
           <?php
             $lingueDisponibili = [];
-            $resLingue = mysqli_query($conn, 'SELECT nomeLingua FROM lingue');
+            $resLingue = mysqli_query($conn, 'SELECT nomeLingua FROM lingue ORDER BY nomeLingua ASC');
             if ($resLingue) {
               while ($rowl = mysqli_fetch_assoc($resLingue)) {
                 $lingueDisponibili[] = $rowl['nomeLingua'];
               }
               mysqli_free_result($resLingue);
+            }
+
+            // Carica le certificazioni ufficiali per lingua così da precompilare "Altre certificazioni" solo se personalizzata
+            $certLinguaNote = [];
+            $resCertLingua = mysqli_query($conn, 'SELECT nomeLingua, nomeCertificazione FROM certificazioniLingua');
+            if ($resCertLingua) {
+              while ($rowCl = mysqli_fetch_assoc($resCertLingua)) {
+                $certLinguaNote[$rowCl['nomeLingua']][] = $rowCl['nomeCertificazione'];
+              }
+              mysqli_free_result($resCertLingua);
             }
 
             $stmt = $conn->prepare('SELECT * FROM parla WHERE email = ?');
@@ -389,7 +399,11 @@
             if ($result && $result->num_rows > 0) {
               while ($row = $result->fetch_assoc())
               {
-                $certLinguaEsc = e($row['certificazioni']);
+                $certLinguaRaw = (string)$row['certificazioni'];
+                $certLinguaEsc = e($certLinguaRaw);
+                $certsForLang = $certLinguaNote[$row['nomeLingua']] ?? ['Nessuna', 'Altro'];
+                $isCustomCert = ($certLinguaRaw !== '' && !in_array($certLinguaRaw, $certsForLang, true));
+                $altreCertValEsc = $isCustomCert ? $certLinguaEsc : '';
                 echo "
                   <div class=\"row competenzaLinguistica\">
                     <div class=\"row\">
@@ -439,7 +453,7 @@
                       <div class=\"col\">
                         <div class=\"py-2\">
                           <label class=\"form-label altreCertificazioniLabel\" style=\"font-weight: bold; display: none;\">Altre certificazioni</label>
-                          <input type=\"text\" class=\"form-control altreCertificazioni\" name=\"altraCertificazioneLingua[]\" value=\"{$certLinguaEsc}\" style=\"display: none;\">
+                          <input type=\"text\" class=\"form-control altreCertificazioni\" name=\"altraCertificazioneLingua[]\" value=\"{$altreCertValEsc}\" style=\"display: none;\">
                         </div>
                       </div>
                     </div>
@@ -613,7 +627,7 @@
                             </div>
                           </div>
                           <div class=\"text-end\">
-                            <button class=\"btn btn-danger mt-2 removeExperienceBtn\" type=\"button\" style=\"display: block;\">-</button>
+                            <button class=\"btn btn-danger mt-2 removeExperienceBtn\" type=\"button\" style=\"display: none;\">-</button>
                           </div>
                         </div>
                   ";
@@ -670,7 +684,7 @@
 
           <?php
             $universitaDisponibili = [];
-            $resUniAll = mysqli_query($conn, 'SELECT nomeUniversita FROM universita');
+            $resUniAll = mysqli_query($conn, 'SELECT nomeUniversita FROM universita ORDER BY nomeUniversita ASC');
             if ($resUniAll) {
               while ($rowUniAll = mysqli_fetch_assoc($resUniAll)) {
                 $universitaDisponibili[] = $rowUniAll['nomeUniversita'];
@@ -858,11 +872,11 @@
       </form>
     </div>
   </div>
-  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="../javascript/linkNavBar.js"></script>
-  <script src="../javascript/cvFormCommon.js"></script>
-  <script src="../javascript/precomp.js"></script>
-  <script src="../javascript/modificaFormsValidation.js"></script>
+  <script src="../bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
+  <script src="../javascript/linkNavBar.js?v=<?php echo assetVersion('javascript/linkNavBar.js'); ?>"></script>
+  <script src="../javascript/cvFormCommon.js?v=<?php echo assetVersion('javascript/cvFormCommon.js'); ?>"></script>
+  <script src="../javascript/precomp.js?v=<?php echo assetVersion('javascript/precomp.js'); ?>"></script>
+  <script src="../javascript/modificaFormsValidation.js?v=<?php echo assetVersion('javascript/modificaFormsValidation.js'); ?>"></script>
   <script>
     const indirizzoSelect = document.getElementById('indirizzo');
     const savedRegione = <?php echo json_encode((string)$regione, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;

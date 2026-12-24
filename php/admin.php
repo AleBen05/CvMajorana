@@ -19,7 +19,7 @@ $csrf = csrfToken();
   <meta name="csrf-token" content="<?php echo e($csrf); ?>">
   <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
-  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 365px;
@@ -39,9 +39,9 @@ $csrf = csrfToken();
     <div class="container">
       <div class="navbar-brand">
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="fw-bold d-none d-sm-inline">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
-        <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
+        <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
       <div>
         <a class="btn btn-outline-success" href="./adminStudenti.php">Studenti</a>
@@ -67,7 +67,7 @@ $csrf = csrfToken();
       <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheCertificazione();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalCertificazioniLabel">Modifica Certificazione</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
         </div>
         <div class="modal-body">
           <input type="text" class="form-control" id="nomeCertificazioneInput" placeholder="Nuova certificazione">
@@ -85,7 +85,7 @@ $csrf = csrfToken();
       <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheUniversita();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalUniversitaLabel">Modifica Università</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
         </div>
         <div class="modal-body">
           <input type="text" class="form-control" id="nomeUniversitaInput" placeholder="Nuova università">
@@ -103,7 +103,7 @@ $csrf = csrfToken();
       <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheLingua();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalLingueLabel">Modifica Lingua</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
         </div>
         <div class="modal-body">
           <input type="text" class="form-control" id="nomeLinguaInput" placeholder="Nuova lingua">
@@ -121,7 +121,7 @@ $csrf = csrfToken();
       <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheCertificazioneLingua();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalCertificazioniLinguaLabel">Certificazione Linguistica</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
         </div>
         <div class="modal-body">
           <p class="small text-muted mb-2">Lingua: <strong id="certLinguaParentLabel"></strong></p>
@@ -140,7 +140,7 @@ $csrf = csrfToken();
       <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheIndirizzo();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalIndirizziLabel">Modifica Indirizzo</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
         </div>
         <div class="modal-body">
           <input type="text" class="form-control" id="nomeIndirizzoInput" placeholder="Nuovo indirizzo">
@@ -158,7 +158,7 @@ $csrf = csrfToken();
       <form class="modal-content" onsubmit="event.preventDefault(); salvaModificheCompetenza();">
         <div class="modal-header">
           <h5 class="modal-title" id="modificaModalCompetenzeLabel">Competenza Tecnica</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
         </div>
         <div class="modal-body">
           <p class="small text-muted mb-2">Indirizzo: <strong id="compIndirizzoParentLabel"></strong></p>
@@ -184,7 +184,7 @@ $csrf = csrfToken();
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="confermaEliminaModalLabel">Conferma eliminazione</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
         </div>
         <div class="modal-body">
           <p class="mb-0" id="confermaEliminaMessaggio">Sei sicuro di voler eliminare questa voce?</p>
@@ -201,7 +201,7 @@ $csrf = csrfToken();
     <div id="liveToast" class="toast bg-success text-white" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="3000">
       <div class="toast-header">
         <strong class="me-auto">Successo</strong>
-        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Chiudi"></button>
       </div>
       <div class="toast-body">
         Modifica salvata con successo
@@ -209,8 +209,8 @@ $csrf = csrfToken();
     </div>
   </div>
 
-  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="../javascript/linkNavBar.js"></script>
+  <script src="../bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
+  <script src="../javascript/linkNavBar.js?v=<?php echo assetVersion('javascript/linkNavBar.js'); ?>"></script>
   <script>
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const toastEl = document.getElementById('liveToast');
@@ -421,13 +421,13 @@ $csrf = csrfToken();
       const nomeCertificazioneOld = old;
       adminPost('./aggiorna/aggiornaCertificazioni.php', { nomeCertificazione: nomeCertificazione, nomeCertificazioneOld: nomeCertificazioneOld })
         .then(function(response) {
+          certificazioniModal.hide();
           aggiornaAccordation();
           mostraToast(response || 'Modifica salvata con successo');
         })
         .catch(function(err) {
           mostraToast(err.message || 'Errore durante il salvataggio della certificazione.', true);
         });
-      certificazioniModal.hide();
     }
 
     function salvaModificheUniversita() {
@@ -435,13 +435,13 @@ $csrf = csrfToken();
       const nomeUniversitaOld = old;
       adminPost('./aggiorna/aggiornaUniversita.php', { nomeUniversita: nomeUniversita, nomeUniversitaOld: nomeUniversitaOld })
         .then(function(response) {
+          universitaModal.hide();
           aggiornaAccordation();
           mostraToast(response || 'Modifica salvata con successo');
         })
         .catch(function(err) {
           mostraToast(err.message || "Errore durante il salvataggio dell'università.", true);
         });
-      universitaModal.hide();
     }
 
     function salvaModificheLingua() {
@@ -449,13 +449,13 @@ $csrf = csrfToken();
       const nomeLinguaOld = old;
       adminPost('./aggiorna/aggiornaLingue.php', { nomeLingua: nomeLingua, nomeLinguaOld: nomeLinguaOld })
         .then(function(response) {
+          lingueModal.hide();
           aggiornaAccordation();
           mostraToast(response || 'Modifica salvata con successo');
         })
         .catch(function(err) {
           mostraToast(err.message || 'Errore durante il salvataggio della lingua.', true);
         });
-      lingueModal.hide();
     }
 
     function salvaModificheCertificazioneLingua() {
@@ -466,26 +466,26 @@ $csrf = csrfToken();
         nomeCertificazioneOld: old
       })
         .then(function(response) {
+          certificazioniLinguaModal.hide();
           aggiornaAccordation();
           mostraToast(response || 'Modifica salvata con successo');
         })
         .catch(function(err) {
           mostraToast(err.message || 'Errore durante il salvataggio della certificazione linguistica.', true);
         });
-      certificazioniLinguaModal.hide();
     }
 
     function salvaModificheIndirizzo() {
       const nomeIndirizzo = document.getElementById('nomeIndirizzoInput').value;
       adminPost('./aggiorna/aggiornaIndirizzi.php', { nomeIndirizzo: nomeIndirizzo, nomeIndirizzoOld: old })
         .then(function(response) {
+          indirizziModal.hide();
           aggiornaAccordation();
           mostraToast(response || 'Modifica salvata con successo');
         })
         .catch(function(err) {
           mostraToast(err.message || "Errore durante il salvataggio dell'indirizzo.", true);
         });
-      indirizziModal.hide();
     }
 
     function salvaModificheCompetenza() {
@@ -498,13 +498,13 @@ $csrf = csrfToken();
         descrizioneCompetenza: descrizioneCompetenza
       })
         .then(function(response) {
+          competenzeModal.hide();
           aggiornaAccordation();
           mostraToast(response || 'Modifica salvata con successo');
         })
         .catch(function(err) {
           mostraToast(err.message || 'Errore durante il salvataggio della competenza.', true);
         });
-      competenzeModal.hide();
     }
 
     function eliminaCertificazioni(nomeCertificazione) {

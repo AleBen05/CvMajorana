@@ -157,7 +157,7 @@ CREATE TABLE `esperienzeLavorative` (
   `nomeAzienda` varchar(250) NOT NULL,
   `dataInizio` date DEFAULT NULL,
   `dataFine` date DEFAULT NULL,
-  `pcto` tinyint(1) NOT NULL
+  `pcto` tinyint NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -289,11 +289,11 @@ CREATE TABLE `studenti` (
   `regione` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `provincia` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `votoMaturita` int DEFAULT NULL,
-  `lode` tinyint(1) DEFAULT NULL,
+  `lode` tinyint DEFAULT NULL,
   `annoUscita` year DEFAULT NULL,
   `indirizzoScolastico` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
-  `mostraEmail` tinyint(1) NOT NULL DEFAULT '1',
-  `mostraTelefono` tinyint(1) NOT NULL DEFAULT '1',
+  `mostraEmail` tinyint NOT NULL DEFAULT '1',
+  `mostraTelefono` tinyint NOT NULL DEFAULT '1',
   CONSTRAINT `chk_studenti_votoMaturita` CHECK ((`votoMaturita` IS NULL OR (`votoMaturita` BETWEEN 60 AND 100)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

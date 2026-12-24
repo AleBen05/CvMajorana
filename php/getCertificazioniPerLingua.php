@@ -14,7 +14,7 @@ if (!$conn) {
     exit;
 }
 
-$sql = 'SELECT nomeCertificazione, nomeLingua FROM certificazioniLingua';
+$sql = 'SELECT nomeCertificazione, nomeLingua FROM certificazioniLingua ORDER BY nomeLingua ASC, nomeCertificazione ASC';
 $result = mysqli_query($conn, $sql);
 
 $certificazioniPerLingua = [];

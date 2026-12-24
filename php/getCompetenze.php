@@ -18,7 +18,7 @@ if (!$conn) {
 
 $indirizzo = trim((string)($_POST['indirizzo'] ?? ''));
 
-$stmt = $conn->prepare('SELECT nomeCompetenza, descrizioneCompetenza FROM competenze WHERE nomeIndirizzo = ?');
+$stmt = $conn->prepare('SELECT nomeCompetenza, descrizioneCompetenza FROM competenze WHERE nomeIndirizzo = ? ORDER BY nomeCompetenza ASC');
 if (!$stmt) {
     mysqli_close($conn);
     http_response_code(500);

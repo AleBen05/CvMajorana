@@ -30,8 +30,8 @@ $segnaVerificato = isset($_POST['segnaVerificato']);
 
 $nomeRaw = trim((string)($_POST['nome'] ?? ''));
 $cognomeRaw = trim((string)($_POST['cognome'] ?? ''));
-$nome = $nomeRaw === '' ? null : ucwords(strtolower($nomeRaw));
-$cognome = $cognomeRaw === '' ? null : ucwords(strtolower($cognomeRaw));
+$nome = $nomeRaw === '' ? null : formatPersonName($nomeRaw);
+$cognome = $cognomeRaw === '' ? null : formatPersonName($cognomeRaw);
 $regione = trim((string)($_POST['regione'] ?? ''));
 $provincia = trim((string)($_POST['provincia'] ?? ''));
 $dataNascitaRaw = trim((string)($_POST['dataNascita'] ?? ''));
@@ -108,14 +108,32 @@ if (isset($_POST['azienda']) && is_array($_POST['azienda'])) {
     }
 }
 
-// Validazione percorsi universitari (facoltà obbligatoria se università selezionata)
+// Validazione percorsi universitari (facoltà e status obbligatori se università selezionata)
+$allowedStatusUni = ['Laurea Triennale', 'Laurea Magistrale', 'Laurea in corso'];
 if (isset($_POST['universita']) && is_array($_POST['universita'])) {
     foreach ($_POST['universita'] as $key => $universita) {
         $nomeUni = trim((string)$universita);
         if ($nomeUni !== '' && $nomeUni !== 'Nessuna') {
             $fac = trim((string)($_POST['facoltaUniversita'][$key] ?? ''));
+            $stat = trim((string)($_POST['statusUniversita'][$key] ?? ''));
             if ($fac === '') {
                 renderErrorPage(400, 'Facoltà mancante', 'Inserisci la facoltà per ogni università selezionata.', $backHref, 'Torna al form', '../..');
+            }
+            if (!in_array($stat, $allowedStatusUni, true)) {
+                renderErrorPage(400, 'Status non valido', 'Seleziona uno status valido per ogni percorso universitario.', $backHref, 'Torna al form', '../..');
+            }
+        }
+    }
+}
+
+// Validazione livello competenze linguistiche
+$allowedLivelli = ['Principiante', 'Intermedio', 'Avanzato', 'Madrelingua'];
+if (isset($_POST['lingua']) && is_array($_POST['lingua'])) {
+    foreach ($_POST['lingua'] as $key => $lingua) {
+        if (trim((string)$lingua) !== '') {
+            $liv = trim((string)($_POST['livello'][$key] ?? ''));
+            if (!in_array($liv, $allowedLivelli, true)) {
+                renderErrorPage(400, 'Livello non valido', 'Seleziona un livello valido per ogni lingua inserita.', $backHref, 'Torna al form', '../..');
             }
         }
     }
@@ -276,11 +294,8 @@ try {
         if (!$insStmt) {
             throw new RuntimeException($conn->error, (int)$conn->errno);
         }
-        foreach ($_POST['certificazione'] as $certificazione) {
-            $certVal = trim((string)$certificazione);
-            if ($certVal === '') {
-                continue;
-            }
+        $uniqueCerts = array_unique(array_filter(array_map(static fn($v): string => trim((string)$v), $_POST['certificazione']), static fn(string $v): bool => $v !== ''));
+        foreach ($uniqueCerts as $certVal) {
             $insStmt->bind_param('ss', $email, $certVal);
             executeStmtOrThrow($insStmt, $conn);
         }
@@ -301,11 +316,8 @@ try {
         if (!$insStmt) {
             throw new RuntimeException($conn->error, (int)$conn->errno);
         }
-        foreach ($_POST['competenze'] as $competenza) {
-            $compVal = trim((string)$competenza);
-            if ($compVal === '') {
-                continue;
-            }
+        $uniqueComps = array_unique(array_filter(array_map(static fn($v): string => trim((string)$v), $_POST['competenze']), static fn(string $v): bool => $v !== ''));
+        foreach ($uniqueComps as $compVal) {
             $insStmt->bind_param('ss', $email, $compVal);
             executeStmtOrThrow($insStmt, $conn);
         }
@@ -396,8 +408,8 @@ try {
         }
         renderErrorPage(409, 'Email già esistente', "Esiste già un account con l'email scolastica indicata.", $backHref, 'Torna al form', '../..');
     }
-    if ($errno === 3819) {
-        renderErrorPage(400, 'Dati non validi', 'Uno dei valori inseriti non rispetta i vincoli del database.', $backHref, 'Torna al form', '../..');
+    if (in_array($errno, [3819, 1452, 1406], true)) {
+        renderErrorPage(400, 'Dati non validi', 'Uno dei valori inseriti non è valido o supera la lunghezza consentita.', $backHref, 'Torna al form', '../..');
     }
     renderErrorPage(500, 'Errore di salvataggio', 'Errore durante il salvataggio dei dati dello studente.', $backHref, 'Torna al form', '../..');
 }

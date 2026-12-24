@@ -7,6 +7,7 @@
   var emailScolastica = document.querySelector('#emailScolastica'); // Email scolastica
   var emailPersonale = document.querySelector('#emailPersonale'); // Email di contatto
   var dataNascita = document.querySelector('#dataNascita'); // Data di nascita
+  var salvaFeedback = document.querySelector('#salvaFeedback'); // Banner riepilogo errori
 
   function impostaErrore(input, feedbackEl, messaggio) {
     if (!input) {
@@ -107,7 +108,7 @@
         }
       }
 
-      // Controllo che lo studente abbia almeno 16 anni
+      // Controllo che lo studente abbia un'età compresa tra 16 e 100 anni
       var dataNascitaFeedback = form.querySelector('#dataNascitaFeedback');
       if (dataNascita && dataNascita.value) {
         var today = new Date();
@@ -117,8 +118,8 @@
         if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
           age--;
         }
-        if (age < 16) {
-          impostaErrore(dataNascita, dataNascitaFeedback, 'Lo studente deve avere almeno 16 anni.');
+        if (age < 16 || age > 100) {
+          impostaErrore(dataNascita, dataNascitaFeedback, "La data di nascita deve corrispondere a un'età compresa tra 16 e 100 anni.");
           haErroriCustom = true;
         } else {
           pulisciErrore(dataNascita, dataNascitaFeedback);
@@ -131,12 +132,28 @@
 
         // Scorre e porta il focus al primo campo non valido
         var primoErrore = form.querySelector('.is-invalid, :invalid');
+        if (salvaFeedback) {
+          var labelText = '';
+          if (primoErrore) {
+            var container = primoErrore.closest('.py-2') || primoErrore.parentElement;
+            var labelEl = container ? container.querySelector('label') : null;
+            if (labelEl) {
+              labelText = labelEl.textContent.trim();
+            }
+          }
+          salvaFeedback.textContent = labelText
+            ? 'Impossibile salvare: controlla il campo "' + labelText + '" e gli altri campi evidenziati in rosso.'
+            : 'Impossibile salvare: controlla i campi evidenziati in rosso.';
+          salvaFeedback.classList.remove('d-none');
+        }
         if (primoErrore && typeof primoErrore.scrollIntoView === 'function') {
           primoErrore.scrollIntoView({ behavior: 'smooth', block: 'center' });
           if (typeof primoErrore.focus === 'function') {
             primoErrore.focus({ preventScroll: true });
           }
         }
+      } else if (salvaFeedback) {
+        salvaFeedback.classList.add('d-none');
       }
 
       form.classList.add('was-validated');
@@ -145,6 +162,9 @@
     // Rimuove lo stato di errore personalizzato mentre l'utente corregge i campi
     form.addEventListener('input', function (event) {
       var target = event.target;
+      if (salvaFeedback) {
+        salvaFeedback.classList.add('d-none');
+      }
       if (target && (target.id === 'password' || target.id === 'confermaPassword' || target.id === 'emailPersonale' || target.id === 'dataNascita')) {
         target.setCustomValidity('');
         target.classList.remove('is-invalid');

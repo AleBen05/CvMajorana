@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="./images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
-  <link href="./bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="./bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 310px;
@@ -29,7 +29,7 @@
     <div class="container">
       <div class="navbar-brand">
         <img src="./images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="d-none d-sm-inline fw-bold">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
@@ -48,7 +48,7 @@
         <h1 class="text-center mt-3">CVMajorana - Registrazione</h1>
         <form class="border border-2 p-3 needs-validation" id="registrationForm" action="./php/registration.php" method="post" novalidate>
           <div class="py-2">
-            <label class="form-label">Email scolastica</label>
+            <label class="form-label" for="emailScolastica">Email scolastica</label>
             <input type="email" class="form-control" id="emailScolastica" name="emailScolastica" placeholder="name@majorana.org" required>
             <div class="invalid-feedback" id="emailError">L'email deve essere del dominio @majorana.org</div>
           </div>
@@ -60,7 +60,7 @@
       <div class="col custom-side"></div>
     </div>
   </div>
-  <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="./bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
   <script src="./javascript/linkNavBar.js"></script>
   <script>
     document.getElementById('registrationForm').addEventListener('submit', function(event) {

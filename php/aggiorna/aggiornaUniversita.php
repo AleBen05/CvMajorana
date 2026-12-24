@@ -75,6 +75,7 @@ if ($nomeUniversitaOld === 'add') {
 }
 
 $errno = (int)($stmt->errno ?: $conn->errno);
+$affected = $stmt->affected_rows;
 $stmt->close();
 mysqli_close($conn);
 
@@ -85,8 +86,14 @@ if (!$ok) {
     } elseif ($errno === 1062) {
         http_response_code(409);
         $msg = 'Università già presente.';
+    } elseif ($errno === 1406) {
+        http_response_code(400);
+        $msg = "Il nome dell'università supera la lunghezza massima consentita.";
     } else {
         http_response_code(500);
     }
+} elseif ($nomeUniversitaOld === 'del' && $affected === 0) {
+    http_response_code(404);
+    $msg = 'Università non trovata.';
 }
 echo $msg;

@@ -12,18 +12,20 @@ if (!isset($conn, $email) || !($conn instanceof mysqli) || !is_string($email)) {
         exit('Metodo non consentito.');
     }
 
-    $email = trim((string)($_POST['email'] ?? ''));
-    if ($email === '') {
+    $token = trim((string)($_POST['token'] ?? ''));
+    if ($token === '') {
         $json = json_decode(file_get_contents('php://input') ?: '', true);
         if (is_array($json)) {
-            $email = trim((string)($json['email'] ?? ''));
+            $token = trim((string)($json['token'] ?? ''));
         }
     }
 
-    if ($email === '' || strtolower($email) === 'admin') {
+    $decodedEmail = decodeStudentPublicToken($token);
+    if ($decodedEmail === null || strtolower($decodedEmail) === 'admin') {
         http_response_code(400);
         exit('Richiesta non valida.');
     }
+    $email = $decodedEmail;
 
     $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
     if (!$conn) {
@@ -34,10 +36,6 @@ if (!isset($conn, $email) || !($conn instanceof mysqli) || !is_string($email)) {
 }
 
 $studentStmt = $conn->prepare('SELECT emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, annoUscita, mostraEmail, mostraTelefono FROM studenti WHERE email = ? AND nome IS NOT NULL LIMIT 1');
-if (!$studentStmt) {
-    // Fallback compatibile prima dell'aggiunta delle colonne mostraEmail/mostraTelefono
-    $studentStmt = $conn->prepare('SELECT emailPersonale, nome, cognome, regione, provincia, dataNascita, telefono, indirizzoScolastico, votoMaturita, lode, annoUscita FROM studenti WHERE email = ? AND nome IS NOT NULL LIMIT 1');
-}
 if (!$studentStmt) {
     if ($ownConnection) {
         mysqli_close($conn);
@@ -155,6 +153,7 @@ if ($studentRes && $studentRes->num_rows > 0) {
 				<div class="row">
 					<div class="col-8">
 						<label class="form-label" style="font-weight: bold;">Voto di Maturità</label>
+						<?php if ($votoUscita !== null && $votoUscita !== ''): ?>
 						<div class="range-wrap">
 							<div class="row">
 								<div class="col-10">
@@ -167,6 +166,9 @@ if ($studentRes && $studentRes->num_rows > 0) {
 								</div>
 							</div>
 						</div>
+						<?php else: ?>
+						<input type="text" class="form-control" value="N/D" readonly>
+						<?php endif; ?>
 					</div>
 					<div class="col-2">
 						<label class="form-label" style="font-weight: bold;">Lode</label>
@@ -194,7 +196,7 @@ if ($studentRes && $studentRes->num_rows > 0) {
 					echo '<div class="row"><div class="col"><input type="text" class="form-control mb-2" placeholder="Nessuna" value="Nessuna" readonly></div><div class="col"></div></div>';
 				} else {
 					while ($row = $compRes->fetch_assoc()) {
-						echo '<textarea class="form-control mb-2" placeholder="Competenza" style="min-height: fit-content;" readonly>' . e($row['descrizioneCompetenza']) . '</textarea>';
+						echo '<div class="form-control mb-2 bg-body-tertiary">' . e($row['descrizioneCompetenza']) . '</div>';
 					}
 				}
 				$compStmt->close();
@@ -303,29 +305,31 @@ if ($studentRes && $studentRes->num_rows > 0) {
 			} else {
 				while ($row = $expRes->fetch_assoc()) {
 					$pctoChecked = ((int)$row['pcto'] === 1) ? ' checked' : '';
-					echo '<div class="col-6">
-							<div class="py-2">
-								<label class="form-label" style="font-weight: bold;">Azienda</label>
-								<input type="text" class="form-control" placeholder="Azienda" value="' . e($row['nomeAzienda']) . '" readonly>
+					echo '<div class="row g-2 align-items-end mb-2">
+							<div class="col-12 col-md-5">
+								<div class="py-1">
+									<label class="form-label" style="font-weight: bold;">Azienda</label>
+									<input type="text" class="form-control" placeholder="Azienda" value="' . e($row['nomeAzienda']) . '" readonly>
+								</div>
 							</div>
-						</div>
-						<div class="col-2">
-							<div class="py-2">
-								<label class="form-label" style="font-weight: bold;">Data di inizio</label>
-								<input type="date" class="form-control" value="' . e($row['dataInizio']) . '" readonly>
+							<div class="col-6 col-md-3">
+								<div class="py-1">
+									<label class="form-label" style="font-weight: bold;">Data di inizio</label>
+									<input type="date" class="form-control" value="' . e($row['dataInizio']) . '" readonly>
+								</div>
 							</div>
-						</div>
-						<div class="col-2">
-							<div class="py-2">
-								<label class="form-label" style="font-weight: bold;">Data di fine</label>
-								<input type="date" class="form-control" value="' . e($row['dataFine']) . '" readonly>
+							<div class="col-6 col-md-3">
+								<div class="py-1">
+									<label class="form-label" style="font-weight: bold;">Data di fine</label>
+									<input type="date" class="form-control" value="' . e($row['dataFine']) . '" readonly>
+								</div>
 							</div>
-						</div>
-						<div class="col-2">
-							<div class="py-2">
-								<label class="form-label" style="font-weight: bold;">PCTO</label>
-								<div class="form-check">
-									<input class="form-check-input pcto" style="height: 34px; width: 34px; opacity: 1;" type="checkbox" value="1" name="pcto[]"' . $pctoChecked . ' disabled>
+							<div class="col-12 col-md-1">
+								<div class="py-1">
+									<label class="form-label" style="font-weight: bold;">PCTO</label>
+									<div class="form-check">
+										<input class="form-check-input pcto" style="height: 34px; width: 34px; opacity: 1;" type="checkbox" value="1"' . $pctoChecked . ' disabled>
+									</div>
 								</div>
 							</div>
 						</div>';

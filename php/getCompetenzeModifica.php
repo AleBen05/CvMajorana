@@ -43,7 +43,7 @@ if ($resultp) {
 }
 $stmtp->close();
 
-$stmt = $conn->prepare('SELECT nomeCompetenza, descrizioneCompetenza FROM competenze WHERE nomeIndirizzo = ?');
+$stmt = $conn->prepare('SELECT nomeCompetenza, descrizioneCompetenza FROM competenze WHERE nomeIndirizzo = ? ORDER BY nomeCompetenza ASC');
 $stmt->bind_param('s', $indirizzo);
 $stmt->execute();
 $result = $stmt->get_result();

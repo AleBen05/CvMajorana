@@ -50,10 +50,11 @@ recordRateLimitAttempt($conn, 'password_reset_email', $email);
 // Messaggio generico anti-enumerazione account
 $genericSuccessMessage = "Se l'email è associata a un account studente attivo, riceverai entro pochi minuti un link valido per 1 ora per reimpostare la password. Controlla anche la cartella spam.";
 
+// Usa gli indici (collation case-insensitive) e accetta emailPersonale solo se già verificata
 $stmt = $conn->prepare(
     "SELECT email, emailPersonale
      FROM studenti
-     WHERE (LOWER(email) = ? OR LOWER(emailPersonale) = ?)
+     WHERE (email = ? OR (emailPersonale = ? AND (emailToken = '' OR emailToken IS NULL)))
        AND email <> 'admin'
        AND password IS NOT NULL
      LIMIT 1"
@@ -126,12 +127,7 @@ $messaggio .= "Imposta una nuova password cliccando su questo link (valido per 1
 $messaggio .= appBaseUrl() . '/resetPassword.php?token=' . urlencode($resetToken) . "\n\n";
 $messaggio .= "Se non hai richiesto tu questa operazione, puoi ignorare questa email.";
 
-$intestazioni = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
-$intestazioni .= "MIME-Version: 1.0\r\n";
-$intestazioni .= "Content-type: text/plain; charset=UTF-8\r\n";
-$intestazioni .= "Content-Language: it-IT\r\n";
-
-if (!mail($destEmail, $oggetto, $messaggio, $intestazioni)) {
+if (!sendAppEmail($destEmail, $oggetto, $messaggio)) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => "Si è verificato un errore durante l'invio dell'email."]);
     exit;

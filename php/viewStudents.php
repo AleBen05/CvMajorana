@@ -4,14 +4,13 @@ require_once __DIR__ . '/security.php';
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    http_response_code(500);
-    exit('Connessione al database fallita.');
+    renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', '../home.php', "Torna all'elenco");
 }
 
 $indirizzoParam = (string)($_GET['i'] ?? '%');
 
 $anniUscita = [];
-$anniResult = mysqli_query($conn, 'SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL ORDER BY annoUscita DESC');
+$anniResult = mysqli_query($conn, "SELECT DISTINCT annoUscita FROM studenti WHERE annoUscita IS NOT NULL AND nome IS NOT NULL AND email <> 'admin' ORDER BY annoUscita DESC");
 if ($anniResult) {
     while ($row = mysqli_fetch_assoc($anniResult)) {
         $anniUscita[] = (string)$row['annoUscita'];
@@ -28,7 +27,7 @@ if ($anniResult) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
-  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 351px;
@@ -42,10 +41,10 @@ if ($anniResult) {
 
     .navbar-brand {
       margin-left: 300px;
-      max-width: 100vh;
+      max-width: 100vw;
     }
 
-    @media (max-width: 1000px) {
+    @media (max-width: 999.98px) {
       .custom-filtri {
         display: none;
       }
@@ -58,8 +57,10 @@ if ($anniResult) {
     .custom-filtri {
       flex: 0 0 auto;
       width: 300px;
-      max-width: 100vh;
-      height: 94vh;
+      max-width: 100vw;
+      min-height: calc(100vh - 56px);
+      max-height: calc(100vh - 56px);
+      overflow-y: auto;
       background-color: #f8f9fa;
     }
 
@@ -80,7 +81,7 @@ if ($anniResult) {
     <div class="container-fluid">
       <div class="navbar-brand">
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="d-none d-sm-inline" id="home" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="d-none d-sm-inline fw-bold">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span><?php echo ($indirizzoParam === '%') ? 'Tutti gli indirizzi' : e($indirizzoParam); ?></span>
       </div>
@@ -190,10 +191,10 @@ if ($anniResult) {
         <nav class="navbar bg-body-tertiary mt-2 mb-2 rounded">
           <div class="container-fluid">
             <div class="d-flex w-100" role="search">
-              <input class="form-control me-2 flex-grow-1" type="search" placeholder="Nome Cognome" aria-label="Search" id="search">
+              <input class="form-control me-2 flex-grow-1" type="search" placeholder="Nome Cognome" aria-label="Cerca studente" id="search">
               <button class="btn btn-outline-success" type="button" id="searchB">Cerca</button>
-              <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle navigation">
-                <img src="../images/iconaFiltri.webp" alt="Custom Icon" style="width: 30px; height: 30px;">
+              <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Apri filtri">
+                <img src="../images/iconaFiltri.webp" alt="Icona filtri" style="width: 30px; height: 30px;">
               </button>
             </div>
             <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
@@ -380,27 +381,33 @@ if ($anniResult) {
               if (!collapseEl.classList.contains('accordion-collapse') || collapseEl.dataset.loaded === 'true' || collapseEl.dataset.loading === 'true') {
                 return;
               }
-              var email = collapseEl.dataset.email;
-              if (!email) {
+              var studentToken = collapseEl.dataset.student;
+              if (!studentToken) {
                 return;
               }
               collapseEl.dataset.loading = 'true';
               var bodyEl = collapseEl.querySelector('.accordion-body');
-              var detailXhr = new XMLHttpRequest();
-              detailXhr.onreadystatechange = function() {
-                if (this.readyState == 4) {
-                  collapseEl.dataset.loading = 'false';
-                  if (this.status == 200) {
-                    bodyEl.innerHTML = this.responseText;
-                    collapseEl.dataset.loaded = 'true';
-                  } else {
-                    bodyEl.innerHTML = '<div class="alert alert-danger mb-0">Errore durante il caricamento dei dettagli.</div>';
+              fetch('viewInfoStudent.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: 'token=' + encodeURIComponent(studentToken)
+              })
+                .then(function(response) {
+                  if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
                   }
-                }
-              };
-              detailXhr.open("POST", "viewInfoStudent.php", true);
-              detailXhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded; charset=UTF-8");
-              detailXhr.send("email=" + encodeURIComponent(email));
+                  return response.text();
+                })
+                .then(function(html) {
+                  bodyEl.innerHTML = html;
+                  collapseEl.dataset.loaded = 'true';
+                })
+                .catch(function() {
+                  bodyEl.innerHTML = '<div class="alert alert-danger mb-0">Errore durante il caricamento dei dettagli.</div>';
+                })
+                .finally(function() {
+                  collapseEl.dataset.loading = 'false';
+                });
             });
 
             window.addEventListener('load', inviaRichiesta);
@@ -408,9 +415,17 @@ if ($anniResult) {
             document.getElementById('applica').addEventListener('click', inviaRichiesta);
             document.getElementById('applicaM').addEventListener('click', inviaRichiesta);
             var searchTimeout;
-            document.getElementById('search').addEventListener('input', function() {
+            var searchEl = document.getElementById('search');
+            searchEl.addEventListener('input', function() {
               clearTimeout(searchTimeout);
               searchTimeout = setTimeout(inviaRichiesta, 300);
+            });
+            searchEl.addEventListener('keydown', function(event) {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                clearTimeout(searchTimeout);
+                inviaRichiesta();
+              }
             });
 
           </script>
@@ -418,9 +433,9 @@ if ($anniResult) {
       </div>
     </div>
   </div>
-  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="../javascript/linkNavBar.js"></script>
-  <script src="../javascript/filtri.js"></script>
+  <script src="../bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
+  <script src="../javascript/linkNavBar.js?v=<?php echo assetVersion('javascript/linkNavBar.js'); ?>"></script>
+  <script src="../javascript/filtri.js?v=<?php echo assetVersion('javascript/filtri.js'); ?>"></script>
 </body>
 
 </html>

@@ -75,6 +75,10 @@ if ($nomeLinguaOld === 'add') {
             http_response_code(409);
             exit('Lingua già presente.');
         }
+        if ($errno === 1406) {
+            http_response_code(400);
+            exit('Il nome della lingua supera la lunghezza massima consentita.');
+        }
         http_response_code(500);
         exit("Errore durante l'inserimento.");
     }
@@ -133,7 +137,15 @@ if ($nomeLinguaOld === 'add') {
         }
         $delLang->bind_param('s', $nomeLingua);
         executeStmtOrThrow($delLang, $conn);
+        $deletedRows = $delLang->affected_rows;
         $delLang->close();
+
+        if ($deletedRows === 0) {
+            $conn->rollback();
+            mysqli_close($conn);
+            http_response_code(404);
+            exit('Lingua non trovata.');
+        }
 
         if (!$conn->commit()) {
             throw new RuntimeException($conn->error ?: 'Errore commit.', (int)$conn->errno);
@@ -174,6 +186,9 @@ if (!$ok) {
     } elseif ($errno === 1062) {
         http_response_code(409);
         $msg = 'Lingua già presente.';
+    } elseif ($errno === 1406) {
+        http_response_code(400);
+        $msg = 'Il nome della lingua supera la lunghezza massima consentita.';
     } else {
         http_response_code(500);
     }

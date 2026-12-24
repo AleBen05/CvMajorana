@@ -100,12 +100,7 @@ $oggetto = 'Registrazione CVMajorana';
 $messaggio = "Completa la registrazione seguendo questo link:\n";
 $messaggio .= appBaseUrl() . '/modulo.php?token=' . urlencode($emailToken);
 
-$intestazioni = "From: CVMajorana <CVMajorana@majorana.org>\r\n";
-$intestazioni .= "MIME-Version: 1.0\r\n";
-$intestazioni .= "Content-type: text/plain; charset=UTF-8\r\n";
-$intestazioni .= "Content-Language: it-IT\r\n";
-
-if (mail($email, $oggetto, $messaggio, $intestazioni)) {
+if (sendAppEmail($email, $oggetto, $messaggio)) {
     header('Location: ../email.html');
     exit;
 }

@@ -60,6 +60,10 @@ if ($nomeIndirizzoOld === 'add') {
             http_response_code(409);
             exit('Indirizzo già presente.');
         }
+        if ($errno === 1406) {
+            http_response_code(400);
+            exit("Il nome dell'indirizzo supera la lunghezza massima consentita.");
+        }
         http_response_code(500);
         exit("Errore durante l'inserimento.");
     }
@@ -93,6 +97,7 @@ if ($nomeIndirizzoOld === 'del') {
     $stmt->bind_param('s', $nomeIndirizzo);
     $ok = $stmt->execute();
     $errno = (int)($stmt->errno ?: $conn->errno);
+    $affected = $stmt->affected_rows;
     $stmt->close();
     mysqli_close($conn);
 
@@ -103,6 +108,10 @@ if ($nomeIndirizzoOld === 'del') {
         }
         http_response_code(500);
         exit('Errore durante la cancellazione.');
+    }
+    if ($affected === 0) {
+        http_response_code(404);
+        exit('Indirizzo non trovato.');
     }
     exit('Indirizzo eliminato con successo.');
 }
@@ -137,6 +146,10 @@ try {
     if ($errno === 1062) {
         http_response_code(409);
         exit('Indirizzo già presente.');
+    }
+    if ($errno === 1406) {
+        http_response_code(400);
+        exit("Il nome dell'indirizzo supera la lunghezza massima consentita.");
     }
     http_response_code(500);
     exit('Errore durante la modifica.');

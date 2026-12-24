@@ -75,6 +75,10 @@ if ($nomeCertificazioneOld === 'add') {
             http_response_code(400);
             exit('Lingua selezionata non valida.');
         }
+        if ($errno === 1406) {
+            http_response_code(400);
+            exit('Il nome della certificazione supera la lunghezza massima consentita.');
+        }
         http_response_code(500);
         exit("Errore durante l'inserimento.");
     }
@@ -82,6 +86,23 @@ if ($nomeCertificazioneOld === 'add') {
 }
 
 if ($nomeCertificazioneOld === 'del') {
+    $chkStmt = $conn->prepare('SELECT COUNT(*) AS cnt FROM parla WHERE nomeLingua = ? AND certificazioni = ?');
+    if (!$chkStmt) {
+        mysqli_close($conn);
+        http_response_code(500);
+        exit('Errore interno del server.');
+    }
+    $chkStmt->bind_param('ss', $nomeLingua, $nomeCertificazione);
+    $chkStmt->execute();
+    $cntRow = $chkStmt->get_result()->fetch_assoc();
+    $chkStmt->close();
+
+    if ((int)($cntRow['cnt'] ?? 0) > 0) {
+        mysqli_close($conn);
+        http_response_code(409);
+        exit('Impossibile eliminare: certificazione linguistica associata a uno o più studenti.');
+    }
+
     $stmt = $conn->prepare('DELETE FROM certificazioniLingua WHERE nomeCertificazione = ? AND nomeLingua = ?');
     if (!$stmt) {
         mysqli_close($conn);
@@ -90,12 +111,17 @@ if ($nomeCertificazioneOld === 'del') {
     }
     $stmt->bind_param('ss', $nomeCertificazione, $nomeLingua);
     $ok = $stmt->execute();
+    $affected = $stmt->affected_rows;
     $stmt->close();
     mysqli_close($conn);
 
     if (!$ok) {
         http_response_code(500);
         exit('Errore durante la cancellazione.');
+    }
+    if ($affected === 0) {
+        http_response_code(404);
+        exit('Certificazione linguistica non trovata.');
     }
     exit('Certificazione linguistica eliminata con successo.');
 }
@@ -130,6 +156,10 @@ try {
     if ($errno === 1062) {
         http_response_code(409);
         exit('Certificazione già presente per questa lingua.');
+    }
+    if ($errno === 1406) {
+        http_response_code(400);
+        exit('Il nome della certificazione supera la lunghezza massima consentita.');
     }
     http_response_code(500);
     exit('Errore durante la modifica.');

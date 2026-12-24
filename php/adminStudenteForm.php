@@ -191,7 +191,7 @@ $regioni = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana - <?php echo $isAdd ? 'Aggiungi studente' : 'Modifica studente'; ?></title>
-  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 365px;
@@ -212,7 +212,7 @@ $regioni = [
     <div class="container">
       <div class="navbar-brand">
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="fw-bold d-none d-sm-inline">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
         <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
@@ -277,11 +277,16 @@ $regioni = [
           </div>
           <?php if (!$isAdd): ?>
           <div class="col-12 col-md-6 d-flex align-items-center">
-            <div class="form-check mt-3">
-              <input class="form-check-input" type="checkbox" value="1" id="segnaVerificato" name="segnaVerificato" <?php echo $emailToken !== '' ? 'checked' : ''; ?>>
-              <label class="form-check-label" for="segnaVerificato">
-                Segna email come verificata (azzera eventuale token pendente)
-              </label>
+            <div class="mt-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="1" id="segnaVerificato" name="segnaVerificato">
+                <label class="form-check-label" for="segnaVerificato">
+                  Segna email come verificata (azzera eventuale token pendente)
+                </label>
+              </div>
+              <?php if ($emailToken !== '' && ($nome === '' || !$hasPassword)): ?>
+                <div class="form-text text-warning-emphasis">Attenzione: questo account ha una registrazione pendente; spuntando questa casella invaliderai il link inviato via email allo studente.</div>
+              <?php endif; ?>
             </div>
           </div>
           <?php endif; ?>
@@ -578,9 +583,9 @@ $regioni = [
     </div>
   </div>
 
-  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="../javascript/linkNavBar.js"></script>
-  <script src="../javascript/cvFormCommon.js"></script>
+  <script src="../bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
+  <script src="../javascript/linkNavBar.js?v=<?php echo assetVersion('javascript/linkNavBar.js'); ?>"></script>
+  <script src="../javascript/cvFormCommon.js?v=<?php echo assetVersion('javascript/cvFormCommon.js'); ?>"></script>
   <script>
     const indirizzoSelect = document.getElementById('indirizzo');
     const savedRegione = <?php echo json_encode($regione, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;

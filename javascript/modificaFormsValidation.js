@@ -71,8 +71,8 @@ const salvaFeedback = document.getElementById('salvaFeedback');
           eta--;
         }
 
-        if (eta < 16) {
-          impostaErrore(dataNascita, dataNascitaFeedback, 'Lo studente deve avere almeno 16 anni.');
+        if (eta < 16 || eta > 100) {
+          impostaErrore(dataNascita, dataNascitaFeedback, "La data di nascita deve corrispondere a un'età compresa tra 16 e 100 anni.");
           haErroriCustom = true;
         } else {
           pulisciErrore(dataNascita, dataNascitaFeedback);

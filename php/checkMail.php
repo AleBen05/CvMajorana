@@ -16,10 +16,13 @@ if (!$conn) {
     renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', '../index.html', 'Torna alla home');
 }
 
+// Verifica che il token appartenga a un profilo già compilato (non a una registrazione ancora in sospeso)
 $stmt = $conn->prepare(
     "UPDATE studenti
      SET emailToken = '', emailTokenExpiresAt = NULL
      WHERE emailToken = ?
+       AND nome IS NOT NULL
+       AND password IS NOT NULL
        AND emailTokenExpiresAt IS NOT NULL
        AND emailTokenExpiresAt > NOW()"
 );
@@ -47,7 +50,7 @@ if (!$ok || $affected !== 1) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
-  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 310px;
@@ -69,10 +72,10 @@ if (!$ok || $affected !== 1) {
   <nav class="navbar bg-body-tertiary">
     <div class="container">
       <div class="navbar-brand">
-        <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30" class="d-inline-block align-text-top" style="cursor: pointer;">
+        <span class="fw-bold d-none d-sm-inline">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
-        <span class="" id="home">CVMajorana</span>
+        <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
       <a class="btn btn-primary" href="../index.html">Home</a>
     </div>
@@ -97,8 +100,8 @@ if (!$ok || $affected !== 1) {
     </div>
 
   </div>
-  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="../javascript/linkNavBar.js"></script>
+  <script src="../bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
+  <script src="../javascript/linkNavBar.js?v=<?php echo assetVersion('javascript/linkNavBar.js'); ?>"></script>
 
 </body>
 

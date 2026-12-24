@@ -30,16 +30,16 @@ if (!in_array($raggruppaPer, ['nessuno', 'anno'], true)) {
 }
 
 $orderClause = match ($ordinaPer) {
-    'voto_desc' => 's.votoMaturita DESC, s.lode DESC, s.cognome ASC, s.nome ASC',
-    'voto_asc' => 's.votoMaturita ASC, s.lode ASC, s.cognome ASC, s.nome ASC',
-    'anno_desc' => 's.annoUscita DESC, s.cognome ASC, s.nome ASC',
-    'anno_asc' => 's.annoUscita ASC, s.cognome ASC, s.nome ASC',
+    'voto_desc' => 's.votoMaturita IS NULL ASC, s.votoMaturita DESC, s.lode DESC, s.cognome ASC, s.nome ASC',
+    'voto_asc' => 's.votoMaturita IS NULL ASC, s.votoMaturita ASC, s.lode ASC, s.cognome ASC, s.nome ASC',
+    'anno_desc' => 's.annoUscita IS NULL ASC, s.annoUscita DESC, s.cognome ASC, s.nome ASC',
+    'anno_asc' => 's.annoUscita IS NULL ASC, s.annoUscita ASC, s.cognome ASC, s.nome ASC',
     default => 's.cognome ASC, s.nome ASC',
 };
 
 if ($raggruppaPer === 'anno') {
     $groupDir = ($ordinaPer === 'anno_asc') ? 'ASC' : 'DESC';
-    $orderClause = "s.annoUscita {$groupDir}, {$orderClause}";
+    $orderClause = "s.annoUscita IS NULL ASC, s.annoUscita {$groupDir}, {$orderClause}";
 }
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
@@ -48,7 +48,7 @@ if (!$conn) {
     exit('Connessione al database fallita.');
 }
 
-$sql = "SELECT DISTINCT s.email, s.nome, s.cognome, s.votoMaturita, s.lode, s.annoUscita
+$sql = "SELECT DISTINCT s.email, s.nome, s.cognome, s.votoMaturita, s.lode, s.annoUscita, s.indirizzoScolastico
         FROM studenti AS s
         LEFT JOIN frequenta AS u ON s.email = u.email
         WHERE s.nome IS NOT NULL
@@ -117,7 +117,8 @@ if ($lode === 'true') {
 if ($search !== '') {
     $searchTerms = array_filter(preg_split('/\s+/', $search) ?: [], static fn(string $t): bool => $t !== '');
     foreach ($searchTerms as $term) {
-        $like = '%' . $term . '%';
+        $escapedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+        $like = '%' . $escapedTerm . '%';
         $sql .= ' AND (s.nome LIKE ? OR s.cognome LIKE ?)';
         $types .= 'ss';
         $params[] = $like;
@@ -169,23 +170,37 @@ if ($results) {
 $stmt->close();
 mysqli_close($conn);
 
+$showIndirizzo = ($indirizzo === '%');
+
 if (count($rows) > 0) {
-    $renderStudentItem = static function (array $mainRow, int $contId): void {
+    $totalCount = count($rows);
+    $countLabel = $totalCount === 1 ? '1 studente trovato' : $totalCount . ' studenti trovati';
+    echo '<div class="small text-muted px-2 pb-2">' . $countLabel . '</div>';
+
+    $renderStudentItem = static function (array $mainRow, int $contId) use ($showIndirizzo): void {
         $nomeCognome = e(($mainRow['nome'] ?? '') . ' ' . ($mainRow['cognome'] ?? ''));
         $votoLabel = ($mainRow['votoMaturita'] !== null && $mainRow['votoMaturita'] !== '')
             ? e($mainRow['votoMaturita']) . '/100' . ((int)($mainRow['lode'] ?? 0) === 1 ? ' con lode' : '')
             : 'N/D';
         $anno = ($mainRow['annoUscita'] !== null && $mainRow['annoUscita'] !== '') ? e($mainRow['annoUscita']) : 'N/D';
-        $emailAttr = e((string)$mainRow['email']);
+        $indLabel = ($mainRow['indirizzoScolastico'] !== null && $mainRow['indirizzoScolastico'] !== '') ? e($mainRow['indirizzoScolastico']) : 'N/D';
+        $studentToken = e(encodeStudentPublicToken((string)$mainRow['email']));
         echo '<div class="accordion-item">';
         echo '<h2 class="accordion-header">';
         echo '<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse' . $contId . '" aria-expanded="false" aria-controls="collapse' . $contId . '">';
-        echo '<span class="col-5">' . $nomeCognome . '</span>';
-        echo '<span class="col-3">' . $votoLabel . '</span>';
-        echo '<span class="col-3">' . $anno . '</span>';
+        if ($showIndirizzo) {
+            echo '<span class="col-4 pe-2">' . $nomeCognome . '</span>';
+            echo '<span class="col-3 pe-2 text-muted small d-none d-sm-inline">' . $indLabel . '</span>';
+            echo '<span class="col-2 pe-2">' . $votoLabel . '</span>';
+            echo '<span class="col-2">' . $anno . '</span>';
+        } else {
+            echo '<span class="col-5">' . $nomeCognome . '</span>';
+            echo '<span class="col-3">' . $votoLabel . '</span>';
+            echo '<span class="col-3">' . $anno . '</span>';
+        }
         echo '</button>';
         echo '</h2>';
-        echo '<div id="collapse' . $contId . '" class="accordion-collapse collapse" data-email="' . $emailAttr . '">';
+        echo '<div id="collapse' . $contId . '" class="accordion-collapse collapse" data-student="' . $studentToken . '">';
         echo '<div class="accordion-body"><div class="text-center py-3 text-muted">Caricamento...</div></div>';
         echo '</div>';
         echo '</div>';

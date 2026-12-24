@@ -44,6 +44,14 @@ if (!$conn) {
 }
 
 $email = (string)$_SESSION['user'];
+$rateKey = getClientIp() . '|' . strtolower($email);
+if (isRateLimited($conn, 'change_password', $rateKey, 5, 300)) {
+    mysqli_close($conn);
+    http_response_code(429);
+    echo json_encode(['success' => false, 'message' => 'Troppi tentativi falliti. Riprova tra qualche minuto.']);
+    exit;
+}
+
 $stmt = $conn->prepare('SELECT password FROM studenti WHERE email = ? LIMIT 1');
 if (!$stmt) {
     mysqli_close($conn);
@@ -63,13 +71,17 @@ if (!$row) {
 }
 
 if (!verifyPasswordWithLegacyUpgrade($conn, $email, $oldPassword, $row['password'])) {
+    recordRateLimitAttempt($conn, 'change_password', $rateKey);
     mysqli_close($conn);
     echo json_encode(['success' => false, 'message' => 'La vecchia password non è corretta.']);
     exit;
 }
 
+clearRateLimitAttempts($conn, 'change_password', $rateKey);
+
 $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
-$updStmt = $conn->prepare('UPDATE studenti SET password = ? WHERE email = ?');
+// Invalida anche eventuali token di recupero password ancora pendenti
+$updStmt = $conn->prepare('UPDATE studenti SET password = ?, passwordResetToken = NULL, passwordResetExpiresAt = NULL WHERE email = ?');
 if (!$updStmt) {
     mysqli_close($conn);
     http_response_code(500);

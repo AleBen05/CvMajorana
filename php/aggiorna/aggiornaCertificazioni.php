@@ -75,6 +75,7 @@ if ($nomeCertificazioneOld === 'add') {
 }
 
 $errno = (int)($stmt->errno ?: $conn->errno);
+$affected = $stmt->affected_rows;
 $stmt->close();
 mysqli_close($conn);
 
@@ -85,8 +86,14 @@ if (!$ok) {
     } elseif ($errno === 1062) {
         http_response_code(409);
         $msg = 'Certificazione già presente.';
+    } elseif ($errno === 1406) {
+        http_response_code(400);
+        $msg = 'Il nome della certificazione supera la lunghezza massima consentita.';
     } else {
         http_response_code(500);
     }
+} elseif ($nomeCertificazioneOld === 'del' && $affected === 0) {
+    http_response_code(404);
+    $msg = 'Certificazione non trovata.';
 }
 echo $msg;

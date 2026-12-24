@@ -12,15 +12,13 @@
 
   $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
   if (!$conn) {
-      http_response_code(500);
-      exit('Connessione al database fallita.');
+      renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', '../index.html', 'Torna alla home');
   }
 
   $stmt = $conn->prepare('SELECT nome FROM studenti WHERE email = ? LIMIT 1');
   if (!$stmt) {
       mysqli_close($conn);
-      http_response_code(500);
-      exit('Errore interno del server.');
+      renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', '../index.html', 'Torna alla home');
   }
   $stmt->bind_param('s', $_SESSION['user']);
   $stmt->execute();
@@ -49,7 +47,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="../images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
-  <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 365px;
@@ -73,9 +71,9 @@
       <div class="navbar-brand">
         <img src="../images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30"
           class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="fw-bold d-none d-sm-inline">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
-        <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
+        <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
       <div>
         <div class="btn-group" role="group">
@@ -183,8 +181,8 @@
     </div>
 
   </div>
-  <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="../javascript/linkNavBar.js"></script>
+  <script src="../bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
+  <script src="../javascript/linkNavBar.js?v=<?php echo assetVersion('javascript/linkNavBar.js'); ?>"></script>
   <script>
     /*const modificaPasswordBtn = document.getElementById("modificaPassword");
     const hideSection = document.getElementById("hideSelection");
@@ -286,6 +284,11 @@
         return;
       }
 
+      const salvaBtn = document.getElementById('salva');
+      if (salvaBtn) {
+        salvaBtn.disabled = true;
+      }
+
       const csrfInput = document.querySelector('input[name="csrf_token"]');
       const body = new URLSearchParams({
         csrf_token: csrfInput ? csrfInput.value : '',
@@ -309,13 +312,16 @@
               oldPasswordField.classList.add('is-invalid');
               oldPasswordFeedback.textContent = msg;
               oldPasswordFeedback.style.display = 'block';
-            } else {
+            } else if (msg.includes('nuova password') || msg.includes('coincidono')) {
               newPasswordField.classList.add('is-invalid');
               confermaPasswordField.classList.add('is-invalid');
               newPasswordFeedback.textContent = msg;
               confermaPasswordFeedback.textContent = msg;
               newPasswordFeedback.style.display = 'block';
               confermaPasswordFeedback.style.display = 'block';
+            } else {
+              formFeedback.className = 'alert alert-danger mt-3';
+              formFeedback.textContent = msg;
             }
           } else {
             oldPasswordField.value = '';
@@ -328,6 +334,11 @@
         .catch(function() {
           formFeedback.className = 'alert alert-danger mt-3';
           formFeedback.textContent = 'Errore durante il cambio della password. Riprova.';
+        })
+        .finally(function() {
+          if (salvaBtn) {
+            salvaBtn.disabled = false;
+          }
         });
     });
 

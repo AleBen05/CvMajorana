@@ -13,8 +13,7 @@ if ($emailToken === '') {
 
 $conn = openDbConnection($dbhost, $dbuser, $dbpwd, $dbname);
 if (!$conn) {
-    http_response_code(500);
-    exit('Connessione al database fallita.');
+    renderErrorPage(500, 'Errore di connessione', 'Connessione al database fallita. Riprova più tardi.', './registration.html', 'Torna alla registrazione', '.');
 }
 
 $stmt = $conn->prepare(
@@ -29,8 +28,7 @@ $stmt = $conn->prepare(
 );
 if (!$stmt) {
     mysqli_close($conn);
-    http_response_code(500);
-    exit('Errore interno del server.');
+    renderErrorPage(500, 'Errore interno', 'Si è verificato un errore interno del server. Riprova più tardi.', './registration.html', 'Torna alla registrazione', '.');
 }
 $stmt->bind_param('s', $emailToken);
 $stmt->execute();
@@ -56,7 +54,7 @@ $email = $row['email'];
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="./images/logoMajorana.webp" type="image/webp">
   <title>CVMajorana</title>
-  <link href="./bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="./bootstrap/css/bootstrap.min.css?v=5.3.9" rel="stylesheet">
   <style>
     body {
       min-width: 365px;
@@ -80,9 +78,9 @@ $email = $row['email'];
       <div class="navbar-brand">
         <img src="./images/logoMajorana.webp" alt="Logo" id="logoNavBar" width="30" height="30"
           class="d-inline-block align-text-top" style="cursor: pointer;">
-        <span class="font-weight-bold d-none d-sm-inline" id="5@Solution" style="font-weight: bold; cursor: pointer;">5@ Solutions</span>
+        <span class="fw-bold d-none d-sm-inline">5@ Solutions</span>
         <span class="d-none d-sm-inline"> - </span>
-        <span class="" id="home" style="cursor: pointer;">CVMajorana</span>
+        <span id="home" style="cursor: pointer;">CVMajorana</span>
       </div>
       <a class="btn btn-primary" href="./index.html">Home</a>
     </div>
@@ -119,10 +117,15 @@ $email = $row['email'];
         <div class="row">
           <div class="col">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Password</label>
-              <input type="password" class="form-control" id="password" name="password" aria-describedby="passwordHelpBlock" required>
-              <div id="passwordFeedback" class="invalid-feedback">
-                La password deve avere almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio.
+              <label class="form-label" for="password" style="font-weight: bold;">Password</label>
+              <div class="input-group has-validation">
+                <input type="password" class="form-control" id="password" name="password" aria-describedby="passwordHelpBlock" autocomplete="new-password" required>
+                <button type="button" class="input-group-text toggle-pwd" data-target="password" aria-label="Mostra o nascondi password">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16"><path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/><path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/><path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/></svg>
+                </button>
+                <div id="passwordFeedback" class="invalid-feedback">
+                  La password deve avere almeno 8 caratteri, una maiuscola, un numero, un carattere speciale e nessuno spazio.
+                </div>
               </div>
               <div id="passwordHelpBlock" class="form-text">
                 La password deve essere di almeno 8 caratteri, contenere almeno un numero, una lettera maiuscola e un
@@ -132,10 +135,15 @@ $email = $row['email'];
           </div>
           <div class="col">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Conferma password</label>
-              <input type="password" class="form-control" id="confermaPassword" aria-describedby="confermaPasswordHelpBlock" required>
-              <div id="confermaPasswordFeedback" class="invalid-feedback">
-                I valori dei campi password non corrispondono.
+              <label class="form-label" for="confermaPassword" style="font-weight: bold;">Conferma password</label>
+              <div class="input-group has-validation">
+                <input type="password" class="form-control" id="confermaPassword" aria-describedby="confermaPasswordHelpBlock" autocomplete="new-password" required>
+                <button type="button" class="input-group-text toggle-pwd" data-target="confermaPassword" aria-label="Mostra o nascondi conferma password">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16"><path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/><path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/><path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/></svg>
+                </button>
+                <div id="confermaPasswordFeedback" class="invalid-feedback">
+                  I valori dei campi password non corrispondono.
+                </div>
               </div>
               <div id="confermaPasswordHelpBlock" class="form-text">
                 Reinserisci la stessa password per conferma.
@@ -240,9 +248,9 @@ $email = $row['email'];
                   <select id="indirizzo" class="form-select" name="indirizzo" required onchange="loadCompetenze()">
                   <?php
 
-                    $sql="SELECT nomeIndirizzo FROM indirizzi";    
+                    $sql="SELECT nomeIndirizzo FROM indirizzi ORDER BY nomeIndirizzo ASC";    
                     $result = mysqli_query($conn, $sql);
-                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                    while ($result && ($row = mysqli_fetch_array($result, MYSQLI_ASSOC))) {
                       $val = e($row['nomeIndirizzo']);
                       echo "<option value=\"{$val}\">{$val}</option>";
                     }
@@ -314,23 +322,24 @@ $email = $row['email'];
             <div class="py-2">
               <div>
                   <?php
-                      $sql="SELECT nomeCertificazione FROM certificazioniTecniche";    
+                      $sql = "SELECT nomeCertificazione FROM certificazioniTecniche ORDER BY nomeCertificazione ASC";    
                       $result = mysqli_query($conn, $sql);
-                      $totalCert = $result ? mysqli_num_rows($result) : 0;
-                      $riga = (int)ceil($totalCert / 2);
-                      $cont = 1;
-                      $id = 0;
-
-                      if ($result && $totalCert > 0) {
-                          while (($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) && ($cont <= $riga)) {
-                              $cert = e($row['nomeCertificazione']);
-                              echo "<div class=\"form-check\">";
-                              echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\">";
-                              echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
-                              echo "</div>";
-                              $cont++;
-                              $id++;
+                      $tutteCertificazioni = [];
+                      if ($result) {
+                          while ($row = mysqli_fetch_assoc($result)) {
+                              $tutteCertificazioni[] = (string)$row['nomeCertificazione'];
                           }
+                          mysqli_free_result($result);
+                      }
+                      $totalCert = count($tutteCertificazioni);
+                      $riga = (int)ceil($totalCert / 2);
+
+                      for ($id = 0; $id < $riga; $id++) {
+                          $cert = e($tutteCertificazioni[$id]);
+                          echo "<div class=\"form-check\">";
+                          echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\">";
+                          echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
+                          echo "</div>";
                       }
                       
                   ?>
@@ -341,16 +350,12 @@ $email = $row['email'];
           <div class="col">
             <div class="py-2">
               <?php
-                if ($result && $totalCert > $riga) {
-                    mysqli_data_seek($result, $riga);
-                    while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-                        $cert = e($row['nomeCertificazione']);
-                        echo "<div class=\"form-check\">";
-                        echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\">";
-                        echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
-                        echo "</div>";
-                        $id++;
-                    }
+                for ($id = $riga; $id < $totalCert; $id++) {
+                    $cert = e($tutteCertificazioni[$id]);
+                    echo "<div class=\"form-check\">";
+                    echo "<input class=\"form-check-input\" type=\"checkbox\" value=\"{$cert}\" id=\"certificazione$id\" name=\"certificazione[]\">";
+                    echo "<label class=\"form-check-label\" for=\"certificazione$id\">{$cert}</label>";
+                    echo "</div>";
                 }
               ?>
             </div>
@@ -373,9 +378,9 @@ $email = $row['email'];
 
                         <!-- Opzioni verranno caricate dinamicamente tramite PHP -->
                         <?php
-                          $sql = "SELECT nomeLingua FROM lingue";    
+                          $sql = "SELECT nomeLingua FROM lingue ORDER BY nomeLingua ASC";    
                           $result = mysqli_query($conn, $sql);
-                          while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                          while ($result && ($row = mysqli_fetch_array($result, MYSQLI_ASSOC))) {
                             $linguaVal = e($row['nomeLingua']);
                             echo "<option value=\"{$linguaVal}\">{$linguaVal}</option>";
                           }
@@ -391,9 +396,9 @@ $email = $row['email'];
                     <div>
                       <select class="form-select livello" name="livello[]" required>
                         <option value="Principiante">Principiante</option>
-                        <option value="Intermedio">Intermedio</option>
+                        <option value="Intermedio" selected>Intermedio</option>
                         <option value="Avanzato">Avanzato</option>
-                        <option value="Madrelingua" selected>Madrelingua</option>
+                        <option value="Madrelingua">Madrelingua</option>
                       </select>
                     </div>
                   </div>
@@ -495,9 +500,9 @@ $email = $row['email'];
                       <select class="form-select universita" name="universita[]" required>
                         <option value="Nessuna" selected>Nessuna</option>
                         <?php
-                          $sql="SELECT nomeUniversita FROM universita";    
+                          $sql="SELECT nomeUniversita FROM universita ORDER BY nomeUniversita ASC";    
                           $result = mysqli_query($conn, $sql);
-                          while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+                          while ($result && ($row = mysqli_fetch_array($result, MYSQLI_ASSOC))) {
                             $uniVal = e($row['nomeUniversita']);
                             echo "<option value=\"{$uniVal}\">{$uniVal}</option>";
                           }
@@ -584,6 +589,7 @@ $email = $row['email'];
         </div>
 
         <div class="py-3"></div>
+        <div id="salvaFeedback" class="alert alert-danger d-none" role="alert"></div>
         <div class="text-end">
           <input class="btn btn-danger mt-2" type="button" onclick="window.location.href='./index.html';" id="annulla" value="Annulla">
           <input class="btn btn-success mt-2" type="submit" id="registrati" value="Salva">
@@ -596,11 +602,27 @@ $email = $row['email'];
     </div>
 
   </div>
-  <script src="./bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="./javascript/linkNavBar.js"></script>
-  <script src="./javascript/cvFormCommon.js"></script>
-  <script src="./javascript/module.js"></script>
-  <script src="./javascript/formsValidation.js"></script>
+  <script src="./bootstrap/js/bootstrap.bundle.min.js?v=5.3.9"></script>
+  <script src="./javascript/linkNavBar.js?v=<?php echo assetVersion('javascript/linkNavBar.js'); ?>"></script>
+  <script src="./javascript/cvFormCommon.js?v=<?php echo assetVersion('javascript/cvFormCommon.js'); ?>"></script>
+  <script src="./javascript/module.js?v=<?php echo assetVersion('javascript/module.js'); ?>"></script>
+  <script src="./javascript/formsValidation.js?v=<?php echo assetVersion('javascript/formsValidation.js'); ?>"></script>
+  <script>
+    (function() {
+      const eyeSlashIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16"><path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/><path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/><path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/></svg>';
+      const eyeIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></svg>';
+      document.querySelectorAll('.toggle-pwd').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const target = document.getElementById(btn.dataset.target);
+          if (target) {
+            const mostra = target.type === 'password';
+            target.type = mostra ? 'text' : 'password';
+            btn.innerHTML = mostra ? eyeIcon : eyeSlashIcon;
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 
 </html>

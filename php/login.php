@@ -42,9 +42,9 @@ if (!$conn) {
 $clientIp = getClientIp();
 $ipEmailKey = $clientIp . '|' . strtolower($email);
 
-// Rate limiting: max 10 tentativi per IP o 5 per coppia IP+email ogni 5 minuti
+// Rate limiting: max 35 tentativi per IP (per laboratori scolastici NAT) o 5 per coppia IP+email ogni 5 minuti
 if (
-    isRateLimited($conn, 'login_ip', $clientIp, 10, 300)
+    isRateLimited($conn, 'login_ip', $clientIp, 35, 300)
     || isRateLimited($conn, 'login', $ipEmailKey, 5, 300)
 ) {
     mysqli_close($conn);
@@ -53,7 +53,14 @@ if (
     exit;
 }
 
-$stmt = $conn->prepare('SELECT email, password FROM studenti WHERE email = ? OR emailPersonale = ? LIMIT 1');
+// Consente l'accesso con email scolastica/admin oppure con email personale solo se verificata (emailToken vuoto)
+$stmt = $conn->prepare(
+    "SELECT email, password
+     FROM studenti
+     WHERE email = ?
+        OR (emailPersonale = ? AND (emailToken = '' OR emailToken IS NULL))
+     LIMIT 1"
+);
 if (!$stmt) {
     mysqli_close($conn);
     http_response_code(500);
