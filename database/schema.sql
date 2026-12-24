@@ -37,6 +37,7 @@ CREATE TABLE `certificazioniLingua` (
 --
 
 INSERT INTO `certificazioniLingua` (`nomeCertificazione`, `nomeLingua`) VALUES
+('ALPT', 'Arabo'),
 ('Altro', 'Arabo'),
 ('Ilà', 'Arabo'),
 ('Nessuna', 'Arabo'),
@@ -57,19 +58,25 @@ INSERT INTO `certificazioniLingua` (`nomeCertificazione`, `nomeLingua`) VALUES
 ('Nessuna', 'Inglese'),
 ('OTE', 'Inglese'),
 ('TOEFL', 'Inglese'),
+('TOEIC', 'Inglese'),
+('Trinity ISE', 'Inglese'),
 ('Altro', 'Italiano'),
 ('CELI', 'Italiano'),
+('CILS', 'Italiano'),
 ('Nessuna', 'Italiano'),
+('PLIDA', 'Italiano'),
 ('Altro', 'Russo'),
 ('Nessuna', 'Russo'),
 ('TORFL', 'Russo'),
 ('Altro', 'Spagnolo'),
 ('DELE', 'Spagnolo'),
 ('Nessuna', 'Spagnolo'),
+('SIELE', 'Spagnolo'),
 ('Altro', 'Tedesco'),
 ('Goethe Certificate', 'Tedesco'),
 ('Nessuna', 'Tedesco'),
-('TELC', 'Tedesco');
+('TELC', 'Tedesco'),
+('ÖSD', 'Tedesco');
 
 -- --------------------------------------------------------
 
@@ -86,11 +93,14 @@ CREATE TABLE `certificazioniTecniche` (
 --
 
 INSERT INTO `certificazioniTecniche` (`nomeCertificazione`) VALUES
-('Certificazione Siemens SCE'),
 ('Certificazione di programmazione e conduzione Robot ABB'),
+('Certificazione Siemens SCE'),
+('CISCO CCNA'),
 ('CISCO CCNA Discovery 1'),
 ('CISCO IT Essentials'),
 ('EUCIP IT Administrator'),
+('ICDL Base'),
+('ICDL Full Standard'),
 ('Patentino della robotica Comau/Pearson');
 
 -- --------------------------------------------------------
@@ -113,12 +123,27 @@ INSERT INTO `competenze` (`nomeCompetenza`, `descrizioneCompetenza`, `nomeIndiri
 ('c1', 'Ha competenze specifiche nel campo dei sistemi informatici, dell’elaborazione dell’informazione, delle applicazioni e tecnologie Web, delle reti e degli apparati di comunicazione.', 'Informatica'),
 ('c2', 'Ha competenze e conoscenze che, a seconda delle diverse articolazioni, si rivolgono all’analisi, progettazione, installazione e gestione di sistemi informatici, basi di dati, reti di sistemi di elaborazione, sistemi multimediali e apparati di trasmissione e ricezione dei segnali.', 'Informatica'),
 ('c3', 'Ha competenze orientate alla gestione del ciclo di vita delle applicazioni che possono rivolgersi al software.', 'Informatica'),
-('c4', 'Collabora nella gestione di progetti, operando nel quadro di normative nazionali e internazionali, concernenti la sicurezza\r\nin tutte le sue accezioni e la protezione delle informazioni (“privacy”).', 'Informatica'),
-('Competenza0', 'Ha competenze specifiche nel campo dei materiali e delle tecnologie costruttive dei sistemi elettrici, elettronici e delle macchine elettriche, della generazione, elaborazione e trasmissione dei segnali elettrici ed elettronici, dei sistemi per la generazione, conversione e trasporto dell’energia elettrica e dei relativi impianti di distribuzione;', 'Turismo'),
-('Competenza1', 'Sviluppare e utilizzare sistemi di acquisizione dati, dispositivi, circuiti, apparecchi e apparati elettronici;', 'Turismo'),
-('Competenza2', 'Ha competenze specifiche nel campo dei sistemi informatici, dell’elaborazione dell’informazione, delle applicazioni e tecnologie Web, delle reti e degli apparati di comunicazione.', 'Elettronica Elettrotecnica'),
-('Competenza3', 'Ha competenze e conoscenze che, a seconda delle diverse articolazioni, si rivolgono all’analisi, progettazione, installazione e gestione di sistemi informatici, basi di dati, reti di sistemi di elaborazione, sistemi multimediali e apparati di trasmissione e ricezione dei segnali.', 'Professionale Elettrico'),
-('Competenza4', 'Ha competenze orientate alla gestione del ciclo di vita delle applicazioni che possono rivolgersi al software: gestionale \r\norientato ai servizi – per i sistemi dedicati “incorporati”.', 'Turismo');
+('c4', 'Collabora nella gestione di progetti, operando nel quadro di normative nazionali e internazionali, concernenti la sicurezza in tutte le sue accezioni e la protezione delle informazioni (“privacy”).', 'Informatica'),
+('ee1', 'Ha competenze specifiche nel campo dei materiali e delle tecnologie costruttive dei sistemi elettrici, elettronici e delle macchine elettriche, della generazione, elaborazione e trasmissione dei segnali elettrici ed elettronici, dei sistemi per la generazione, conversione e trasporto dell’energia elettrica e dei relativi impianti di distribuzione.', 'Elettronica Elettrotecnica'),
+('ee2', 'Collabora nella progettazione, costruzione e collaudo di sistemi elettrici ed elettronici, di impianti elettrici e sistemi di automazione.', 'Elettronica Elettrotecnica'),
+('ee3', 'Utilizza la strumentazione di laboratorio e applica i metodi di misura per verifiche, controlli e collaudi, analizzando tipologie e caratteristiche tecniche delle macchine elettriche e delle apparecchiature elettroniche.', 'Elettronica Elettrotecnica'),
+('ee4', 'Integra conoscenze di elettrotecnica, elettronica e informatica per intervenire nell’automazione industriale e nel controllo dei processi produttivi, contribuendo all’efficienza energetica, alla sicurezza sul lavoro e alla tutela ambientale.', 'Elettronica Elettrotecnica'),
+('log1', 'Gestisce le tipologie, le funzioni e il funzionamento dei mezzi e dei sistemi di trasporto e organizza i servizi logistici e operativo-gestionali nel campo delle infrastrutture.', 'Logistica'),
+('log2', 'Cura l’organizzazione dei flussi delle merci in tutte le fasi della distribuzione dal fornitore al cliente finale, pianificando percorsi, movimentazione e attività di stoccaggio.', 'Logistica'),
+('log3', 'Utilizza sistemi informativi dedicati per la gestione del magazzino, il tracciamento, il monitoraggio del traffico e l’ottimizzazione dei cicli operativi e dei rapporti con clienti e fornitori.', 'Logistica'),
+('log4', 'Opera nel rispetto delle normative nazionali, comunitarie e internazionali in materia di sicurezza dei trasporti, tutela del lavoro, sistemi di qualità e salvaguardia ambientale.', 'Logistica'),
+('lsa1', 'Possiede una conoscenza approfondita dei contenuti fondamentali delle scienze matematiche, fisiche, chimiche, biologiche e della Terra, applicando i metodi di indagine sperimentale (osservazione, ipotesi, sperimentazione e verifica).', 'Liceo Scienze Applicate'),
+('lsa2', 'Comprende il ruolo metodologico dell’informatica nella formalizzazione e modellizzazione dei processi complessi, nella gestione dei dati e nella risoluzione di problemi scientifici e tecnologici.', 'Liceo Scienze Applicate'),
+('lsa3', 'Utilizza il laboratorio come strumento di ricerca attiva, indagine empirica e problem solving, integrando teoria scientifica e dimensione applicativa.', 'Liceo Scienze Applicate'),
+('lsa4', 'Ragiona con rigore logico, padroneggia la lingua italiana e una lingua straniera moderna (almeno livello B2 QCER) e legge criticamente le trasformazioni scientifiche e tecnologiche contemporanee.', 'Liceo Scienze Applicate'),
+('pe1', 'Analizza e interpreta schemi di apparati, impianti e dispositivi, predisponendo le relative attività operative.', 'Professionale Elettrico'),
+('pe2', 'Installa apparati e impianti, anche programmabili, secondo le specifiche tecniche e nel rispetto della normativa di settore.', 'Professionale Elettrico'),
+('pe3', 'Esegue attività di assistenza tecnica e manutenzione ordinaria e straordinaria di apparati e impianti, individuando guasti o anomalie e ripristinandone funzionalità e sicurezza.', 'Professionale Elettrico'),
+('pe4', 'Collabora alle attività di verifica, regolazione e collaudo provvedendo alla relativa certificazione, gestisce le scorte di magazzino e opera nel rispetto delle norme su salute, sicurezza e ambiente.', 'Professionale Elettrico'),
+('tur1', 'Opera nelle imprese del settore turistico (strutture ricettive, agenzie di viaggio, tour operator ed enti di promozione) gestendo servizi e prodotti turistici.', 'Turismo'),
+('tur2', 'Possiede competenze nei macrofenomeni economici nazionali e internazionali e nella normativa civilistica, fiscale e amministrativa applicata al comparto turistico.', 'Turismo'),
+('tur3', 'Interviene nella valorizzazione integrata e sostenibile del patrimonio culturale, artistico, artigianale, enogastronomico, paesaggistico ed ambientale.', 'Turismo'),
+('tur4', 'Integra le competenze professionali con l’uso di più lingue straniere e degli strumenti informatici e multimediali per la comunicazione e la promozione digitale dell’offerta turistica.', 'Turismo');
 
 -- --------------------------------------------------------
 
