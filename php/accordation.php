@@ -17,7 +17,7 @@ if (!is_array($data)) {
 }
 
 $votoUscita = max(60, min(100, (int)($data['votoUscita'] ?? 60)));
-$annoUscita = isset($data['annoUscita']) && $data['annoUscita'] !== '' ? (string)$data['annoUscita'] : '%';
+$rawAnno = $data['annoUscita'] ?? '%';
 $lode = (string)($data['lode'] ?? 'false');
 $indirizzo = isset($data['indirizzo']) && $data['indirizzo'] !== '' ? (string)$data['indirizzo'] : '%';
 $search = trim((string)($data['search'] ?? ''));
@@ -67,10 +67,41 @@ if ($votoUscita > 60) {
     $params[] = $votoUscita;
 }
 
-if ($annoUscita !== '%') {
-    $sql .= ' AND s.annoUscita = ?';
-    $types .= 's';
-    $params[] = $annoUscita;
+if (is_array($rawAnno)) {
+    $selectedAnni = [];
+    $allYears = false;
+    foreach ($rawAnno as $a) {
+        if (!is_string($a) && !is_int($a)) {
+            continue;
+        }
+        $aStr = trim((string)$a);
+        if ($aStr === '%') {
+            $allYears = true;
+            break;
+        }
+        if ($aStr !== '' && preg_match('/^\d{4}$/', $aStr)) {
+            $selectedAnni[] = $aStr;
+        }
+    }
+    if (!$allYears) {
+        if (!empty($selectedAnni)) {
+            $placeholders = implode(', ', array_fill(0, count($selectedAnni), '?'));
+            $sql .= " AND s.annoUscita IN ({$placeholders})";
+            $types .= str_repeat('s', count($selectedAnni));
+            foreach ($selectedAnni as $aVal) {
+                $params[] = $aVal;
+            }
+        } else {
+            $sql .= ' AND 1 = 0';
+        }
+    }
+} else {
+    $annoStr = trim((string)$rawAnno);
+    if ($annoStr !== '' && $annoStr !== '%') {
+        $sql .= ' AND s.annoUscita = ?';
+        $types .= 's';
+        $params[] = $annoStr;
+    }
 }
 
 if ($indirizzo !== '%') {

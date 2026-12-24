@@ -116,17 +116,18 @@ if ($anniResult) {
           </div>
           <div class="col-12">
             <div class="py-2">
-              <label class="form-label" style="font-weight: bold;">Anno del Diploma</label>
-              <div>
-                <select id="annoUscita" class="form-select" name="annoUscita">
-                  <option value="%">Tutti</option>
-                  <?php
-                    foreach ($anniUscita as $annoRaw) {
-                      $anno = e($annoRaw);
-                      echo "<option value=\"{$anno}\">{$anno}</option>";
-                    }
-                  ?>
-                </select>
+              <div id="annoUscitaGroup">
+                <label class="form-label" style="font-weight: bold;">Anno del Diploma</label>
+                <?php if (empty($anniUscita)): ?>
+                  <div class="small text-muted">Nessun anno disponibile</div>
+                <?php else: ?>
+                  <?php foreach ($anniUscita as $annoRaw): $anno = e($annoRaw); ?>
+                    <div class="form-check">
+                      <input class="form-check-input anno-uscita-check" type="checkbox" id="annoUscita_<?php echo $anno; ?>" value="<?php echo $anno; ?>" checked>
+                      <label class="form-check-label" for="annoUscita_<?php echo $anno; ?>"><?php echo $anno; ?></label>
+                    </div>
+                  <?php endforeach; ?>
+                <?php endif; ?>
               </div>
             </div>
           </div>
@@ -213,17 +214,18 @@ if ($anniResult) {
                 </li>
                 <li class="nav-item">
                   <div class="py-2">
-                    <label class="form-label" style="font-weight: bold;">Anno del Diploma</label>
-                    <div>
-                      <select id="annoUscitaM" class="form-select" name="annoUscitaM">
-                        <option value="%">Tutti</option>
-                        <?php
-                          foreach ($anniUscita as $annoRaw) {
-                            $anno = e($annoRaw);
-                            echo "<option value=\"{$anno}\">{$anno}</option>";
-                          }
-                        ?>
-                      </select>
+                    <div id="annoUscitaGroupM">
+                      <label class="form-label" style="font-weight: bold;">Anno del Diploma</label>
+                      <?php if (empty($anniUscita)): ?>
+                        <div class="small text-muted">Nessun anno disponibile</div>
+                      <?php else: ?>
+                        <?php foreach ($anniUscita as $annoRaw): $anno = e($annoRaw); ?>
+                          <div class="form-check">
+                            <input class="form-check-input anno-uscita-check-m" type="checkbox" id="annoUscitaM_<?php echo $anno; ?>" value="<?php echo $anno; ?>" checked>
+                            <label class="form-check-label" for="annoUscitaM_<?php echo $anno; ?>"><?php echo $anno; ?></label>
+                          </div>
+                        <?php endforeach; ?>
+                      <?php endif; ?>
                     </div>
                   </div>
                 </li>
@@ -290,7 +292,17 @@ if ($anniResult) {
 
             function inviaRichiesta() {
               var votoUscita = document.getElementById('votoUscita').textContent;
-              var annoUscita = document.getElementById('annoUscita').value;
+              var annoCheckboxes = document.querySelectorAll('#annoUscitaGroup .anno-uscita-check');
+              var selectedAnni = [];
+              annoCheckboxes.forEach(function(checkbox) {
+                if (checkbox.checked) {
+                  selectedAnni.push(checkbox.value);
+                }
+              });
+              // Se tutti gli anni sono selezionati (o non ci sono anni), invia ['%'] per includere eventuali profili senza anno
+              var annoUscita = (annoCheckboxes.length === 0 || selectedAnni.length === annoCheckboxes.length)
+                ? ['%']
+                : selectedAnni;
               var lode = document.getElementById('lode').checked ? 'true' : 'false';
               var urlParams = new URLSearchParams(window.location.search);
               var indirizzo = urlParams.get('i');

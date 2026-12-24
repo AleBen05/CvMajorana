@@ -4,8 +4,8 @@ const rangeM = document.getElementById('rangeM');
 const votoM = document.getElementById('votoUscitaM');
 const lode = document.getElementById('lode');
 const lodeM = document.getElementById('lodeM');
-const annoUscita = document.getElementById('annoUscita');
-const annoUscitaM = document.getElementById('annoUscitaM');
+const annoCheckboxes = document.querySelectorAll('#annoUscitaGroup .anno-uscita-check');
+const annoCheckboxesM = document.querySelectorAll('#annoUscitaGroupM .anno-uscita-check-m');
 const statusLaureaTriennale = document.getElementById('statusLaureaTriennale');
 const statusLaureaMagistrale = document.getElementById('statusLaureaMagistrale');
 const statusLaureaInCorso = document.getElementById('statusLaureaInCorso');
@@ -44,12 +44,24 @@ rangeM.addEventListener('input', function() {
   sincronizzaSlider(rangeM, votoM, range, voto);
 });
 
-// Sincronizzazione dell'anno di uscita desktop con l'anno di uscita mobile
-annoUscita.addEventListener('input', function() {
-  annoUscitaM.value = annoUscita.value;
+// Sincronizzazione degli anni di uscita desktop ↔ mobile
+annoCheckboxes.forEach(function(cb) {
+  cb.addEventListener('change', function() {
+    annoCheckboxesM.forEach(function(cbM) {
+      if (cbM.value === cb.value) {
+        cbM.checked = cb.checked;
+      }
+    });
+  });
 });
-annoUscitaM.addEventListener('input', function() {
-  annoUscita.value = annoUscitaM.value;
+annoCheckboxesM.forEach(function(cbM) {
+  cbM.addEventListener('change', function() {
+    annoCheckboxes.forEach(function(cb) {
+      if (cb.value === cbM.value) {
+        cb.checked = cbM.checked;
+      }
+    });
+  });
 });
 
 // Sincronizzazione della checkbox "Lode" desktop con la checkbox "Lode" mobile
@@ -121,8 +133,8 @@ function resetFiltri() {
   lode.disabled = true;
   lodeM.checked = false;
   lodeM.disabled = true;
-  annoUscita.selectedIndex = 0;
-  annoUscitaM.selectedIndex = 0;
+  annoCheckboxes.forEach(function(cb) { cb.checked = true; });
+  annoCheckboxesM.forEach(function(cbM) { cbM.checked = true; });
   statusLaureaTriennale.checked = true;
   statusLaureaMagistrale.checked = true;
   statusLaureaInCorso.checked = true;
