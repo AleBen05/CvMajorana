@@ -58,7 +58,8 @@ CvMajorana/
 │   ├── indirizzoLogistica.webp
 │   ├── indirizzoProfessionale.webp
 │   ├── indirizzoTuristico.webp
-│   └── logoMajorana.webp
+│   ├── logoMajorana.webp
+│   └── logoMajoranaEmail.png                   # Logo PNG usato nelle email HTML
 ├── imagesPNG/                                  # Sorgenti PNG originali
 │   ├── IndirizzoElettronica.png
 │   ├── check.png
@@ -104,6 +105,7 @@ CvMajorana/
     │   ├── aggiornaLingue.php                  # CRUD lingue
     │   ├── aggiornaUniversita.php              # CRUD università
     │   ├── eliminaStudenteAdmin.php            # Eliminazione studente da admin
+    │   ├── inviaPromemoriaAdmin.php            # Invio promemoria email da admin
     │   └── salvaStudenteAdmin.php              # Salvataggio studente da admin
     ├── cambiaPassword.php                      # Pagina cambio password
     ├── checkMail.php                           # Verifica token email personale
@@ -128,7 +130,7 @@ CvMajorana/
 
 ## Autori e crediti
 
-- **Alessandro Benigni** — sviluppo · [@AleBenUni](https://github.com/AleBenUni)
+- **Alessandro Benigni** — sviluppo · [@AleBenUni](https://github.com/AleBenUni) · [alebenuni.github.io](https://alebenuni.github.io)
 - **Team 5@ Solutions** — IIS Ettore Majorana, Seriate
 - [Bootstrap](https://getbootstrap.com) 5.3.9 — licenza MIT
 
